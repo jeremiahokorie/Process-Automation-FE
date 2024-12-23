@@ -1,0 +1,104 @@
+export const TITLE = [
+  {
+    label: "Mr",
+    value: "Mr",
+  },
+  {
+    label: "Miss",
+    value: "Miss",
+  },
+  {
+    label: "Mrs",
+    value: "Mrs",
+  },
+];
+
+export const MaritalStatus = [
+  {
+    label: "Single",
+    value: "SINGLE",
+  },
+  {
+    label: "Married",
+    value: "MARRIED",
+  },
+  {
+    label: "Divorced",
+    value: "DIVORCED",
+  },
+  {
+    label: "Widowed",
+    value: "WIDOWED",
+  },
+  {
+    label: "Separated",
+    value: "SEPARATED",
+  },
+];
+
+export const Status = [
+  {
+    label: "All",
+    value: "",
+  },
+  {
+    label: "Active",
+    value: "ACTIVE",
+  },
+  {
+    label: "Inactive",
+    value: "DISABLED",
+  },
+];
+
+export const Gender = [
+  {
+    label: "Male",
+    value: "MALE",
+  },
+  {
+    label: "Female",
+    value: "FEMALE",
+  },
+];
+export const MinistryClass = [
+  {
+    label: "UP",
+    value: "UP",
+  },
+  {
+    label: "IN",
+    value: "IN",
+  },
+  {
+    label: "OUT",
+    value: "OUT",
+  },
+  {
+    label: "OTHERS",
+    value: "OTHERS",
+  },
+];
+
+export const pickuplocation = [
+  {
+    label: "Pickup from my Address",
+    value: "address",
+  },
+  {
+    label: "Drop-Off in RSE Location",
+    value: "location",
+  },
+];
+
+
+export const insured = [
+    {
+        label: "No",
+        value:"no"
+    },
+    {
+        label: "Yes",
+        value:"yes"
+    },
+]

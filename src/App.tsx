@@ -1,9 +1,12 @@
-import { Button } from "@/components/ui/button";
+import Provider from "./providers";
+import RouteRenderer from "@/routes/route-renderer";
 
-export default function Home() {
+function App() {
   return (
-    <div>
-      <Button>Click me</Button>
-    </div>
+    <Provider>
+      <RouteRenderer />
+    </Provider>
   );
 }
+
+export default App;
