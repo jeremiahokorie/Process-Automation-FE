@@ -33,7 +33,7 @@ export default function TextField(props: InputProps) {
   } = props;
 
   const baseClass = cn(
-    `input-control`,
+    `input-control ont-jarkartaBold`,
     "placeholder:text-sm placeholder:text-gray-400 placeholder:font-light pl-2",
     icon && iconPosition === "left" && "pl-8",
     icon && iconPosition === "right" && "pr-8",

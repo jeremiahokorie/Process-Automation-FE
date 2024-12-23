@@ -27,14 +27,14 @@ const services = [
 
 const Services = () => {
   return (
-    <section className="md:-mt-16">
+    <section className="">
       <div className="md:px-10 px-5 bg-[#FAE1BA80]">
         <div className="container py-10">
-          <h3 className="text-center pt-0 font-extrabold md:text-2xl md:leading-7 tracking-[-5%] text-xl leading-5">
-            Why should you use our services?ssssss
+          <h3 className="text-center pt-0 md:text-2xl text-xl font-jarkartaBold">
+            Why should you use our services?
           </h3>
           <div className="max-w-xl mx-auto">
-            <p className="md:text-[14px] text-sm text-center font-light pt-3">
+            <p className="md:text-[14px] text-sm text-center font-light pt-3 font-jarkartaRegular">
               Why you have to use our services, because you will get a very
               satisfying service and goods are guaranteed safe
             </p>

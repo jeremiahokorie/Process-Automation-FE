@@ -1,5 +1,6 @@
 import imageTes from "../../assets/memoji.svg";
 import { Fragment } from "react/jsx-runtime";
+import { FaStar } from "react-icons/fa";
 
 const testimonials = [
   {
@@ -56,12 +57,19 @@ const Testimonial = () => {
                       key={testimonial.name}
                       className="border rounded-3xl p-6 max-w-xs md:max-w-md md:p-7 hover:-rotate-3 transition duration-300"
                     >
+                      <div className="flex gap-1 pb-2">
+                        <FaStar color="#FFD700" />
+                        <FaStar color="#FFD700" />
+                        <FaStar color="#FFD700" />
+                        <FaStar color="#FFD700" />
+                        <FaStar color="#FFD700" />
+                      </div>
                       <div className="text-sm md:text-base">
                         {testimonial.message}
                       </div>
                       <div className="flex gap-2 md:justify-between items-center mt-4 md:mt-6">
                         <div className="flex gap-2 items-center">
-                          <div className="size-14 bg-gray-700 inline-flex items-center justify-center rounded-full flex-shrink-0">
+                          <div className="size-8 bg-gray-700 inline-flex items-center justify-center rounded-full flex-shrink-0">
                             <img
                               src={testimonial.avatar}
                               alt={testimonial.name}
@@ -91,12 +99,19 @@ const Testimonial = () => {
                       key={testimonial.name}
                       className="border rounded-3xl p-6 max-w-xs md:max-w-md md:p-7 hover:-rotate-3 transition duration-300"
                     >
+                      <div className="flex gap-1 pb-2">
+                        <FaStar color="#FFD700" />
+                        <FaStar color="#FFD700" />
+                        <FaStar color="#FFD700" />
+                        <FaStar color="#FFD700" />
+                        <FaStar color="#FFD700" />
+                      </div>
                       <div className="text-sm md:text-base">
                         {testimonial.message}
                       </div>
                       <div className="flex gap-2 md:justify-between items-center mt-4 md:mt-6">
                         <div className="flex gap-2 items-center">
-                          <div className="size-14 bg-gray-700 inline-flex items-center justify-center rounded-full flex-shrink-0">
+                          <div className="size-8 bg-gray-700 inline-flex items-center justify-center rounded-full flex-shrink-0">
                             <img
                               src={testimonial.avatar}
                               alt={testimonial.name}
@@ -126,12 +141,19 @@ const Testimonial = () => {
                       key={testimonial.name}
                       className="border rounded-3xl p-6 max-w-xs md:max-w-md md:p-7 hover:-rotate-3 transition duration-300"
                     >
+                      <div className="flex gap-1 pb-2">
+                        <FaStar color="#FFD700" />
+                        <FaStar color="#FFD700" />
+                        <FaStar color="#FFD700" />
+                        <FaStar color="#FFD700" />
+                        <FaStar color="#FFD700" />
+                      </div>
                       <div className="text-sm md:text-base">
                         {testimonial.message}
                       </div>
                       <div className="flex gap-2 md:justify-between items-center mt-4 md:mt-6">
                         <div className="flex gap-2 items-center">
-                          <div className="size-14 bg-gray-700 inline-flex items-center justify-center rounded-full flex-shrink-0">
+                          <div className="size-8 bg-gray-700 inline-flex items-center justify-center rounded-full flex-shrink-0">
                             <img
                               src={testimonial.avatar}
                               alt={testimonial.name}

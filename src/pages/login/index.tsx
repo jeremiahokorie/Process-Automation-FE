@@ -3,18 +3,17 @@ import { useNavigate } from "react-router-dom";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 // import SuccessAlert from "@/components/ui/alert-dialog/success-alert";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
 import { PasswordField, TextField } from "@/components/ui/forms";
 import { LoginInputs, LoginSchema } from "@/validations/login-schema";
+import { Button } from "@/components/ui/button";
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
@@ -53,11 +52,11 @@ export default function Login() {
               </div>
             </div> */}
             <CardTitle className="text-center text-2xl font-medium text-gray-700">
-              Login to your account
+              Login
             </CardTitle>
-            <CardDescription className="text-center text-lg">
+            {/* <CardDescription className="text-center text-lg">
               Enter your email and password to login
-            </CardDescription>
+            </CardDescription> */}
           </CardHeader>
           <CardContent className="grid gap-4">
             <div>
@@ -84,6 +83,43 @@ export default function Login() {
             </div>
           </CardContent>
           <CardFooter className="flex flex-col space-y-4">
+            <div className="flex w-full items-center justify-between">
+              <div className="flex items-center space-x-2">
+                <input type="checkbox" />
+                <span>Remember me</span>
+              </div>
+              <Button
+                type="button"
+                onClick={() => navigate("/forgot-password")}
+                variant="link"
+                className="text-gray-700"
+              >
+                Forget Password?
+              </Button>
+            </div>
+            <Button
+              className="w-full text-white hover:bg-flame"
+              type="submit"
+              onClick={handleSubmit(processForm)}
+            >
+              Sign In
+            </Button>
+
+            <p>
+              Don't have an account?{" "}
+              <span
+                className="text-flame underliner cursor-pointer"
+                onClick={() => navigate("/register")}
+              >
+                Sign up
+              </span>
+            </p>
+          </CardFooter>
+          {/* <CardFooter className="flex flex-col space-y-4">
+            <div className="flex items-center space-x-2">
+              <input type="checkbox" />
+              <span>Remember me</span>
+            </div>
             <Button
               className="w-full"
               type="submit"
@@ -91,7 +127,7 @@ export default function Login() {
               onClick={handleSubmit(processForm)}
               //   isLoading={isPending}
             />
-          </CardFooter>
+          </CardFooter> */}
         </Card>
       </form>
     </div>

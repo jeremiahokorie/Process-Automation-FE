@@ -19,6 +19,11 @@
   src: url("../src/fonts/PlusJakartaSans-Regular.ttf");
 }
 
+@font-face {
+  font-family: "jarkarta-light";
+  src: url("../src/fonts/PlusJakartaSans-Light.ttf");
+}
+
 @layer base {
   :root {
     --background: 0 0% 100%;

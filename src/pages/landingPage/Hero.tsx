@@ -28,15 +28,15 @@ const Hero = () => {
   return (
     <section className="overflow-hidden">
       <LandingHeader />
-      <div className="grid grid-cols-1 md:grid-cols-2 min-h-[650px]">
+      <div className="grid grid-cols-1 md:grid-cols-2 sm:min-h-[650px]">
         {/* Brand Info */}
-        <div className="flex flex-col justify-center py-14 md:py-0 relative z-20">
+        <div className="flex flex-col justify-center py-24 md:py-0 relative z-20">
           <div className="container text-center md:text-left lg:max-w-[520px]">
             <motion.h1
               variants={FadeUp(0.6)}
               initial="initial"
               animate="animate"
-              className="text-3xl lg:text-6xl font-jarkartaBold"
+              className="text-4xl md:text-5xl lg:text-6xl font-jarkartaBold"
             >
               Your <span className="text-flame">reliable </span>, fast and
               quality
@@ -45,10 +45,17 @@ const Hero = () => {
               variants={FadeUp(0.6)}
               initial="initial"
               animate="animate"
-              className="text-3xl lg:text-6xl flex items-center gap-2 font-jarkartaBold"
+              className="text-4xl md:text-5xl lg:text-6xl flex items-center gap-2 font-jarkartaBold"
             >
               <span className="relative text-flame p-2">courier</span> service
-              <img src={path} alt="box" className="absolute w-56 " />
+              <motion.img
+                initial={{ x: -50, opacity: 0 }}
+                animate={{ x: 0, opacity: 1 }}
+                transition={{ duration: 1, delay: 1, ease: "easeInOut" }}
+                src={path}
+                alt="box"
+                className="absolute sm:w-56 w-36"
+              />
             </motion.h1>
             <motion.p
               variants={FadeUp(0.8)}

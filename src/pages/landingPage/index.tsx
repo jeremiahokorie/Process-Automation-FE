@@ -1,5 +1,7 @@
 import Courier from "./Courier";
+import Footer from "./Footer";
 import Hero from "./Hero";
+import How from "./How";
 import Services from "./Services";
 import Testimonial from "./Testimonial";
 
@@ -14,19 +16,11 @@ const LandingPage = () => {
         <div>
           <Hero />
           <Services />
+          <How />
           <Courier />
           <Testimonial />
+          <Footer />
         </div>
-
-        {/* Footer */}
-        <footer className="bg-gray-800 text-gray-300 py-6">
-          <div className="container mx-auto text-center">
-            <p className="text-sm">
-              &copy; {new Date().getFullYear()} Click Ship Company. All rights
-              reserved.
-            </p>
-          </div>
-        </footer>
       </div>
     </>
   );

@@ -29,6 +29,7 @@ export const Service = ({
   });
   return (
     <div className="border border-gray-400  px-5 py-10 text-center rounded-3xl sm:flex-1 relative">
+      {/* <div className="border-2 border-transparent [background:linear-gradient(#FF4403,#1E324A)_padding-box,conic-gradient(from_45deg,#FF4403,#1E324A)_border-box]  px-5 py-10 text-center rounded-3xl sm:flex-1 relative"> */}
       <motion.div
         className="absolute inset-0 border-2 border-flame/50 rounded-3xl"
         style={{
@@ -40,8 +41,12 @@ export const Service = ({
       <div className="inline-flex h-14 w-14 bg-deepblue rounded-full text-white justify-center items-center">
         <p> {icon} </p>
       </div>
-      <h3 className="mt-6 font-bold">{title}</h3>
+      <h3 className="mt-6 font-jarkartaBold">{title}</h3>
       <p className="mt-2 font-jarkartaRegular text-sm">{description}</p>
     </div>
   );
 };
+
+// #FF4403
+
+// #1E324A

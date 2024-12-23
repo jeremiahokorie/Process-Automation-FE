@@ -52,6 +52,7 @@ const shwPlugin = plugin(
           jarkartaBold: ["jarkarta-bold", "cursive"],
           jarkartaMedium: ["jarkarta-medium", "cursive"],
           jarkartaRegular: ["jarkarta-regular", "cursive"],
+          jarkartaLight: ["jarkarta-light", "cursive"],
         },
       },
     },
