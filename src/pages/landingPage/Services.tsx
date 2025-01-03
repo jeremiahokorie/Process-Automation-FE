@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { HiOutlineMenuAlt3 } from "react-icons/hi";
 import { motion } from "framer-motion";
-import serveImage from "../../assets/group.png";
+import gre from "../../assets/gre.png";
 import { Service } from "./Service";
 
 const services = [
@@ -29,7 +29,7 @@ const Services = () => {
   return (
     <section className="">
       <div className="md:px-10 px-5 bg-[#FAE1BA80]">
-        <div className="container py-10">
+        <div className="container py-16">
           <h3 className="text-center pt-0 md:text-2xl text-xl font-jarkartaBold">
             Why should you use our services?
           </h3>
@@ -60,10 +60,18 @@ const Services = () => {
                 initial={{ x: 50, opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
                 transition={{ duration: 0.6, delay: 0.4, ease: "easeInOut" }}
-                src={serveImage}
+                src={gre}
                 alt=""
                 className=""
               />
+              {/* <motion.img
+                initial={{ x: 50, opacity: 0 }}
+                animate={{ x: 0, opacity: 1 }}
+                transition={{ duration: 0.6, delay: 0.4, ease: "easeInOut" }}
+                src={serveImage}
+                alt=""
+                className="absolute"
+              /> */}
             </div>
             <div className="max-w-xl flex flex-col items-center justify-center">
               <div>
@@ -71,7 +79,7 @@ const Services = () => {
                   Click and Ship Service at your door
                 </h3>
                 <div className="max-w-xl mx-auto">
-                  <p className="md:text-[14px] text-sm font-light py-3">
+                  <p className="md:text-base text-sm font-jarkartaLight font-light py-3">
                     Lorem Ipsum adalah contoh teks atau dummy dalam industri
                     percetakan dan penataan huruf atau typesetting. Lorem Ipsum
                     telah menjadi standar contoh teks sejak tahun 1500an, saat

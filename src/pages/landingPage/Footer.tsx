@@ -1,5 +1,4 @@
 import { Button } from "@/components/ui/button";
-import React from "react";
 
 const Footer = () => {
   return (
@@ -15,7 +14,7 @@ const Footer = () => {
         </div>
         <div className="border-t-2 mt-6"></div>
         <div className="flex flex-col sm:flex-row sm:justify-between">
-          <div className="py-4 max-w-xl">
+          <div className="py-4 max-w-md">
             <h3 className="text-base font-jarkartaBold font-bold py-4">
               About Click and Ship
             </h3>
@@ -25,7 +24,7 @@ const Footer = () => {
               sodales in volutpat ullamcorper amet adipiscing fermentum.
             </p>
           </div>
-          <div className="flex flex-col sm:flex-row sm:gap-32 py-6">
+          <div className="flex justify-between lg:flex-row lg:gap-32 md:gap-20 py-6">
             <div>
               <h3 className="text-base font-jarkartaBold font-bold py-3">
                 Company

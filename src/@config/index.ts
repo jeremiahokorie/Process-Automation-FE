@@ -9,6 +9,9 @@ const config = {
   httpTimeout: 1000 * 60 * 2,
   idleTimeout: 1000 * 60 * 5,
   promptBeforeIdleTimeOut: 1000 * 60 * 1,
+  origin:
+    "Tower, 4th/5th Floor, Fortune, 27/29 Adeyemo Alakija St, Victoria Island, Lagos 106104, Lagos",
+  destination: "14 Theo Okunisi street, Ketu",
 };
 
 export default config;

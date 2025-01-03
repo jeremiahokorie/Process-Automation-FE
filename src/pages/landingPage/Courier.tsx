@@ -1,5 +1,6 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import RateForm from "./RateForm";
+import TrackMap from "./TrackMap";
 
 const Courier = () => {
   return (
@@ -18,7 +19,9 @@ const Courier = () => {
             <TabsContent value="rates">
               <RateForm />
             </TabsContent>
-            <TabsContent value="tracking">Track your order here.</TabsContent>
+            <TabsContent value="tracking">
+              <TrackMap />
+            </TabsContent>
           </div>
         </Tabs>
       </div>

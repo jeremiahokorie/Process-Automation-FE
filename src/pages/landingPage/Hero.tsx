@@ -3,6 +3,14 @@ import { motion } from "framer-motion";
 import herobg from "../../../public/hero.svg";
 import phone from "../../../public/screen1.svg";
 import path from "../../../public/path24.svg";
+import { SubmitHandler, useForm } from "react-hook-form";
+import { Inputs, trackSchema } from "@/validations/track-shema";
+import { yupResolver } from "@hookform/resolvers/yup";
+import { TextField } from "@/components/ui/forms";
+import { Button } from "@/components/ui/button";
+import client1 from "../../assets/11.png";
+import client2 from "../../assets/22.png";
+import client3 from "../../assets/33.png";
 
 export const FadeUp = (delay: any) => {
   return {
@@ -25,79 +33,139 @@ export const FadeUp = (delay: any) => {
 };
 
 const Hero = () => {
+  const { control, handleSubmit } = useForm<Inputs>({
+    resolver: yupResolver(trackSchema),
+    defaultValues: {
+      trackingNumber: "",
+    },
+  });
+
+  const processForm: SubmitHandler<Inputs> = async (data) => {
+    // loginUser(data);
+    console.log({ data });
+  };
   return (
-    <section className="overflow-hidden">
+    <>
       <LandingHeader />
-      <div className="grid grid-cols-1 md:grid-cols-2 sm:min-h-[650px]">
-        {/* Brand Info */}
-        <div className="flex flex-col justify-center py-24 md:py-0 relative z-20">
-          <div className="container text-center md:text-left lg:max-w-[520px]">
-            <motion.h1
-              variants={FadeUp(0.6)}
-              initial="initial"
-              animate="animate"
-              className="text-4xl md:text-5xl lg:text-6xl font-jarkartaBold"
-            >
-              Your <span className="text-flame">reliable </span>, fast and
-              quality
-            </motion.h1>
-            <motion.h1
-              variants={FadeUp(0.6)}
-              initial="initial"
-              animate="animate"
-              className="text-4xl md:text-5xl lg:text-6xl flex items-center gap-2 font-jarkartaBold"
-            >
-              <span className="relative text-flame p-2">courier</span> service
+      <section className="">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:min-h-[650px]">
+          {/* Brand Info */}
+          <div className="flex flex-col lg:justify-center py-16 md:py-10 lg:py-0 relative z-20">
+            <div className="container text-center md:text-left lg:max-w-[520px]">
+              <motion.h1
+                variants={FadeUp(0.6)}
+                initial="initial"
+                animate="animate"
+                className="text-4xl md:text-4xl lg:text-6xl font-jarkartaBold"
+              >
+                Your <span className="text-flame">reliable</span>, fast and
+                quality
+              </motion.h1>
+              <motion.h1
+                variants={FadeUp(0.6)}
+                initial="initial"
+                animate="animate"
+                className="text-4xl md:text-4xl lg:text-6xl flex items-center gap-2 font-jarkartaBold"
+              >
+                <span className="relative text-flame p-2">courier</span> service
+                <motion.img
+                  initial={{ x: -50, opacity: 0 }}
+                  animate={{ x: 0, opacity: 1 }}
+                  transition={{ duration: 1, delay: 1, ease: "easeInOut" }}
+                  src={path}
+                  alt="box"
+                  className="absolute lg:w-56 w-36"
+                />
+              </motion.h1>
+              <motion.p
+                variants={FadeUp(0.8)}
+                initial="initial"
+                animate="animate"
+                className="flex mt-5 lg:text-base justify-center md:justify-start font-jarkartaRegular"
+              >
+                Deliver your package quickly, cheaply and easily only here, we
+                prioritize the safety of your package.
+              </motion.p>
+              <div className="flex gap-3 items-center py-4">
+                <div>
+                  <TextField
+                    // label="From"
+                    name="trackingNumber"
+                    control={control}
+                    // icon={<CiLocationOn size={24} />}
+                    iconPosition="left"
+                    placeholder="Tracking Number"
+                    className="rounded-full max-w-md"
+                  />
+                </div>
+                <Button
+                  onClick={handleSubmit(processForm)}
+                  className=" px-6 py-1 rounded-full text-white hover:bg-flame font-medium tracking-tight md:w-32 w-auto"
+                >
+                  Check
+                </Button>
+              </div>
+              <div className="flex gap-2">
+                <div>
+                  <h3 className="font-jarkartaBold font-extrabold text-4xl">
+                    2000+
+                  </h3>
+                  <span className="font-light">People trust us</span>
+                </div>
+                <div className="flex relative">
+                  <img
+                    src={client1}
+                    alt="client"
+                    className="h-[46px] border-2 shadow-sm border-white rounded-full"
+                  />
+                  <img
+                    src={client2}
+                    alt="client2"
+                    className="absolute left-8 h-[46px] border-2 shadow-sm border-white rounded-full"
+                  />
+                  <img
+                    src={client3}
+                    alt="client3"
+                    className="absolute left-16 h-[46px] border-2 shadow-sm border-white rounded-full"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+          {/* Hero Image */}
+          <div className="relative hidden md:block">
+            {/* Background Image */}
+            <div className="">
               <motion.img
-                initial={{ x: -50, opacity: 0 }}
+                initial={{ x: 50, opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
-                transition={{ duration: 1, delay: 1, ease: "easeInOut" }}
-                src={path}
-                alt="box"
-                className="absolute sm:w-56 w-36"
+                transition={{ duration: 0.6, delay: 0.4, ease: "easeInOut" }}
+                src={herobg}
+                alt=""
+                className="md:-mt-40 ml-auto"
               />
-            </motion.h1>
-            <motion.p
-              variants={FadeUp(0.8)}
-              initial="initial"
-              animate="animate"
-              className="flex mt-5 lg:text-base justify-center md:justify-start font-jarkartaRegular"
-            >
-              Deliver your package quickly, cheaply and easily only here, we
-              prioritize the safety of your package.
-            </motion.p>
+            </div>
+
+            {/* Phone Image */}
+
+            <motion.img
+              src={phone}
+              alt="phone screen"
+              className="absolute top-1/4 left-0 transform -translate-x-1/2 -translate-y-1/2 w-[80%] z-20"
+              animate={{
+                translateY: [-30, 30],
+              }}
+              transition={{
+                repeat: Infinity,
+                repeatType: "mirror",
+                duration: 3,
+                ease: "easeInOut",
+              }}
+            />
           </div>
         </div>
-        {/* Hero Image */}
-        <div className="relative md:-mr-52 hidden md:block">
-          {/* Background Image */}
-          <motion.img
-            initial={{ x: 50, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.4, ease: "easeInOut" }}
-            src={herobg}
-            alt=""
-            className="w-screen h-screen md:-mt-40"
-          />
-          {/* Phone Image */}
-
-          <motion.img
-            src={phone}
-            alt="phone screen"
-            className="absolute top-1/4 left-10 transform -translate-x-1/2 -translate-y-1/2 w-[60%] z-20"
-            animate={{
-              translateY: [-30, 30],
-            }}
-            transition={{
-              repeat: Infinity,
-              repeatType: "mirror",
-              duration: 3,
-              ease: "easeInOut",
-            }}
-          />
-        </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 };
 
