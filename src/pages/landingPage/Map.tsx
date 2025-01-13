@@ -4,7 +4,7 @@ import { MdLocationOff } from "react-icons/md";
 
 const MapTrack = ({ allowedMap }: { allowedMap: boolean }) => {
   return (
-    <div className="max-w-full list-none transition-none overflow-hidden w-[600px] h-[600px]">
+    <div className="max-w-full list-none transition-none overflow-hidden w-[700px] h-[600px]">
       {allowedMap ? (
         <div id="gmap-canvas" className="h-full w-full max-w-full">
           <iframe
@@ -16,7 +16,7 @@ const MapTrack = ({ allowedMap }: { allowedMap: boolean }) => {
           ></iframe>
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 text-gray-700">
+        <div className="flex flex-col items-center justify-center h-full bg-gray-100 text-gray-700">
           <div className="flex flex-col items-center p-8 bg-white shadow-md rounded-lg">
             <MdLocationOff className="text-red-500 text-6xl mb-4" />
             <h1 className="text-2xl font-semibold mb-2">Map Not Available</h1>

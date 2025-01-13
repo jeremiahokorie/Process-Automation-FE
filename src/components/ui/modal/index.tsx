@@ -183,3 +183,28 @@ export default function Modal({
     </Transition>
   );
 }
+
+// {
+//   "senderName": "Judith Blankenship",
+//   "senderPhone": "+1 (701) 426-6988",
+//   "senderEmail": "kahehi@mailinator.com",
+//   "senderCity": {
+//       "value": "ABA",
+//       "label": "ABA"
+//   },
+//   "senderAddress": "eeeeee",
+//   "pickup": "my-address",
+//   "recipientName": "Haley Rodriguez",
+//   "recipientEmail": "cabalapyg@mailinator.com",
+//   "recipientAddress": "hijk33",
+//   "recipientCity": {
+//       "value": "IJB",
+//       "label": "IJEBU ODE"
+//   },
+//   "recipientPhone": "+1 (726) 786-2914",
+//   "pickup2": "my-address",
+//   "description": "Minim qui dolor aliq",
+//   "weight": "98",
+//   "paymentType": "Pay On Delivery",
+//   "deliveryType": "Normal Delivery",
+//   "orderNo": "34",

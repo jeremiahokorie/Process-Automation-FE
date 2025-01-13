@@ -9,7 +9,9 @@ type StepperControlType = {
   // }[];
   prevStep: () => void;
   nextStep: () => void;
+  // triggerAlert: () => void;
   beforeLastStep: boolean;
+  secongToLastStep: boolean;
   isLastStep: boolean;
 };
 
@@ -19,7 +21,9 @@ export default function StepperControl({
   prevStep,
   nextStep,
   beforeLastStep,
+  // secongToLastStep,
   isLastStep,
+  // triggerAlert,
 }: StepperControlType) {
   return (
     !isLastStep && (
@@ -33,7 +37,9 @@ export default function StepperControl({
         >
           Go Back
         </Button>
-
+        {/* {secongToLastStep ? (
+          <Button onClick={triggerAlert}>Get Delivery Fee</Button>
+        ) : ( */}
         <Button onClick={nextStep}>
           {beforeLastStep ? "Confirm" : "Next Step"}
         </Button>

@@ -7,7 +7,7 @@
 const config = {
   baseUrl: import.meta.env.VITE_SHW_BASE_URL,
   httpTimeout: 1000 * 60 * 2,
-  idleTimeout: 1000 * 60 * 5,
+  idleTimeout: 1000 * 60 * 10,
   promptBeforeIdleTimeOut: 1000 * 60 * 1,
   origin:
     "Tower, 4th/5th Floor, Fortune, 27/29 Adeyemo Alakija St, Victoria Island, Lagos 106104, Lagos",

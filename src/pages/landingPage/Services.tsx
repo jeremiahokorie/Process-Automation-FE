@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { HiOutlineMenuAlt3 } from "react-icons/hi";
 import { motion } from "framer-motion";
-import gre from "../../assets/gre.png";
+import gre from "../../assets/group.png";
 import { Service } from "./Service";
 
 const services = [
@@ -27,17 +27,21 @@ const services = [
 
 const Services = () => {
   return (
-    <section className="">
+    <section id="services" className="">
       <div className="md:px-10 px-5 bg-[#FAE1BA80]">
         <div className="container py-16">
-          <h3 className="text-center pt-0 md:text-2xl text-xl font-jarkartaBold">
-            Why should you use our services?
-          </h3>
-          <div className="max-w-xl mx-auto">
-            <p className="md:text-[14px] text-sm text-center font-light pt-3 font-jarkartaRegular">
-              Why you have to use our services, because you will get a very
-              satisfying service and goods are guaranteed safe
-            </p>
+          <div className="flex flex-col items-center">
+            <div className="w-[390px]">
+              <h3 className="text-center pt-0 md:text-4xl text-xl font-jarkartaBold text-deepblue">
+                Why should you use our services?
+              </h3>
+            </div>
+            <div className="max-w-xl mx-auto md:w-[400px]">
+              <p className="md:text-[14px] text-sm text-center font-light pt-3 font-jarkartaRegular">
+                Why you have to use our services, because you will get a very
+                satisfying service and goods are guaranteed safe
+              </p>
+            </div>
           </div>
 
           <div className="mt-16 flex flex-col sm:flex-row gap-4">
@@ -64,22 +68,14 @@ const Services = () => {
                 alt=""
                 className=""
               />
-              {/* <motion.img
-                initial={{ x: 50, opacity: 0 }}
-                animate={{ x: 0, opacity: 1 }}
-                transition={{ duration: 0.6, delay: 0.4, ease: "easeInOut" }}
-                src={serveImage}
-                alt=""
-                className="absolute"
-              /> */}
             </div>
             <div className="max-w-xl flex flex-col items-center justify-center">
-              <div>
-                <h3 className="pt-0 font-extrabold md:text-2xl md:leading-7 tracking-[-5%] text-xl leading-5">
+              <div className="lg:w-[478px]">
+                <h3 className="pt-0 font-extrabold lg:text-4xl md:text-2xl lg:leading-10 text-xl leading-5 text-deepblue">
                   Click and Ship Service at your door
                 </h3>
                 <div className="max-w-xl mx-auto">
-                  <p className="md:text-base text-sm font-jarkartaLight font-light py-3">
+                  <p className="md:text-base text-sm font-jarkartaLight font-light lg:py-7 py-4">
                     Lorem Ipsum adalah contoh teks atau dummy dalam industri
                     percetakan dan penataan huruf atau typesetting. Lorem Ipsum
                     telah menjadi standar contoh teks sejak tahun 1500an, saat

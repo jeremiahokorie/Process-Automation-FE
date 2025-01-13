@@ -83,11 +83,11 @@ export const MinistryClass = [
 export const pickuplocation = [
   {
     label: "Pickup from my Address",
-    value: "address",
+    value: "my-address",
   },
   {
     label: "Drop-Off in RSE Location",
-    value: "location",
+    value: "rse-location",
   },
 ];
 

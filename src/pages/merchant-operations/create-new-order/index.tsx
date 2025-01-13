@@ -1,5 +1,10 @@
-import React, { useCallback, useEffect, useState } from "react";
-import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
+import { useCallback, useEffect, useState } from "react";
+import {
+  FormProvider,
+  SubmitHandler,
+  useForm,
+  // useFormContext,
+} from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Inputs, shipping } from "@/validations/shipping-schema";
 import SenderInformation from "./sender-information";
@@ -12,28 +17,54 @@ import Sidebar from "@/components/form-stepper/sidebar";
 import StepperControl from "@/components/form-stepper/stepper-control";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
+import ReviewInformation from "./review-information";
+import { DisplayIcon } from "@/components";
+import { MessagesSquare } from "lucide-react";
 
 type FieldName = keyof Inputs;
 
 const initialValues = {
+  senderName: "",
+  senderPhone: "",
+  senderEmail: "",
+  senderCity: {},
+  senderAddress: "",
+  // senderTownID: "",
+  pickup: "",
+
+  recipientName: "",
+  recipientEmail: "",
+  recipientAddress: "",
+  recipientCity: {},
+  recipientPhone: "",
+  // recipientTownID: "",
+  pickup2: "",
+
   description: "",
   weight: "",
-  promoCode: "",
-  declaredValue: "",
-  insure: "",
-  recipientName: "",
-  recipientPhoneNumber: "",
-  recipientEmail: "",
-  deliveryAddress: "",
-  name: "",
-  phoneNumber: "",
-  email: "",
-  pickup: "",
+  paymentType: "",
+  deliveryType: "",
+  orderNo: "",
+
+  shiptmentItems: [
+    {
+      itemName: "",
+      itemUnitCost: "",
+      itemQuantity: "",
+      itemColour: "",
+      itemSize: "",
+    },
+  ],
 };
 
 const Shipping = () => {
+  // const getValues = useFormContext()?.getValues();
+  const [calculatedFee, setCalculatedFee] = useState({});
   const [activeStep, setActiveStep] = useState(1);
   const beforeLastStep = activeStep === steps.length - 1;
+  const secongToLastStep = activeStep === steps.length - 2;
+  // const handleNext = () =>
+  //   setActiveStep((prevActiveStep) => prevActiveStep + 1);
   const isLastStep = activeStep === steps.length;
   const [alert, setAlert] = useState(false);
 
@@ -42,6 +73,14 @@ const Shipping = () => {
     mode: "onChange",
     defaultValues: initialValues,
   });
+
+  // const triggerAlert = () => {
+  //   setAlert(true);
+  //   handleNext();
+  //   console.log({ getValues });
+  // };
+
+  console.log({ calculatedFee });
 
   const { trigger } = methods;
 
@@ -52,7 +91,9 @@ const Shipping = () => {
       case 2:
         return <RecipientInfo />;
       case 3:
-        return <PackageInfo />;
+        return <PackageInfo setCalculatedFee={setCalculatedFee} />;
+      case 4:
+        return <ReviewInformation />;
       case 6:
         return <SuccessPage setActiveStep={setActiveStep} />;
       default:
@@ -73,6 +114,11 @@ const Shipping = () => {
       setActiveStep((prevStep: any) => prevStep + 1);
       return;
     }
+
+    // if (secongToLastStep) {
+    //   setAlert(true);
+    // }
+
     if (beforeLastStep) {
       setAlert(true);
     }
@@ -91,6 +137,15 @@ const Shipping = () => {
     <>
       <div>
         <div className="w-full">
+          <div className="flex items-center gap-5 py-5">
+            <DisplayIcon icon={<MessagesSquare size={18} color="black" />} />
+            <div>
+              <p className="text-lg font-medium">Create New Order</p>
+              <p className="text-sm text-gray-500">
+                Create new order for delivery{" "}
+              </p>
+            </div>
+          </div>
           {/* <MobileSidebar activeStep={activeStep} /> */}
           {/* <main className="bg-white text-foreground h-auto w-full max-w-7xl flex gap-0 rounded-sm flex-col md:flex-row "> */}
           <main className="lg:flex">
@@ -111,12 +166,13 @@ const Shipping = () => {
             </div>
           </main>
           <StepperControl
-            // steps={steps}
             activeStep={activeStep}
             prevStep={prevStep}
             nextStep={nextStep}
             beforeLastStep={beforeLastStep}
+            secongToLastStep={secongToLastStep}
             isLastStep={isLastStep}
+            // triggerAlert={triggerAlert}
           />
         </div>
       </div>

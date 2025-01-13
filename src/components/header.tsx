@@ -1,18 +1,36 @@
+import { useEffect } from "react";
 import { BsList } from "react-icons/bs";
 import { useSideBarToggle } from "@/hooks/use-sidebar-toggle";
 import ThemeSwitcher from "./theme-switcher";
 import UserNav from "./usenav";
 import { cn } from "@/lib/utils";
-// import useAuthStore from "@/stores/user-store";
 
 export default function Header() {
-  const { toggleCollapse, invokeToggleCollapse } = useSideBarToggle();
-  // const logout = useAuthStore((state) => state.reset);
+  const { toggleCollapse, invokeToggleCollapse, setInitialCollapse } =
+    useSideBarToggle();
+
+  useEffect(() => {
+    const updateToggleCollapse = () => {
+      const isMobileOrTablet = window.matchMedia("(max-width: 1024px)").matches;
+      setInitialCollapse(isMobileOrTablet);
+    };
+
+    // Initial setup
+    updateToggleCollapse();
+
+    // Add event listener to handle screen resize
+    window.addEventListener("resize", updateToggleCollapse);
+
+    // Cleanup event listener
+    return () => {
+      window.removeEventListener("resize", updateToggleCollapse);
+    };
+  }, [setInitialCollapse]);
+
   const sidebarToggle = () => {
     invokeToggleCollapse();
   };
 
-  // sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60
   const headerStyle = cn(
     "bg-sidebar fixed top-0 z-10 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 px-4 shadow-sm shadow-slate-500/40",
     {
@@ -37,14 +55,6 @@ export default function Header() {
           <div className="">
             <ThemeSwitcher />
           </div>
-          {/* <div>
-            <RiNotification2Line size={20} cursor="pointer" />
-          </div> */}
-          {/* <div>
-            <Button variant="outline" size="icon" onClick={() => logout()}>
-              <IoLogInOutline size={23} color="red" cursor="pointer" />
-            </Button>
-          </div> */}
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-sidebar-muted text-center">
             <UserNav />
           </div>

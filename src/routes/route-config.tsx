@@ -5,9 +5,14 @@ import ProtectedRoute from "./protected-route";
 import Dashboard from "@/pages/dashboard";
 import TrackOrder from "@/pages/trackOrder";
 import Login from "@/pages/login";
-import Shipping from "@/pages/shipping";
+import CreateNewOrder from "@/pages/merchant-operations/create-new-order";
 import Register from "@/pages/register";
 import LandingPage from "@/pages/landingPage";
+import OrderEdit from "@/pages/OrderEdit";
+import WalletTopUp from "@/pages/wallet-topup";
+import WayBill from "@/pages/waybill";
+import RequeryTopUp from "@/pages/rquery-topup";
+import BatchUpload from "@/pages/batch-upload";
 
 const routeConfig = [
   {
@@ -55,8 +60,33 @@ const routeConfig = [
       },
       {
         // index: true,
-        path: "/shipping",
-        element: <Shipping />,
+        path: "/merchant/new-order",
+        element: <CreateNewOrder />,
+      },
+      {
+        // index: true,
+        path: "/merchant/wallet-topup",
+        element: <WalletTopUp />,
+      },
+      {
+        // index: true,
+        path: "/merchant/requery-topup",
+        element: <RequeryTopUp />,
+      },
+      {
+        // index: true,
+        path: "/merchant/edit-order",
+        element: <OrderEdit />,
+      },
+      {
+        // index: true,
+        path: "/merchant/upload",
+        element: <BatchUpload />,
+      },
+      {
+        // index: true,
+        path: "/merchant/waybill",
+        element: <WayBill />,
       },
     ],
   },

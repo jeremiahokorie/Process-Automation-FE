@@ -17,7 +17,7 @@ function ProgressStep({ activeStep, step, title }: ProgressStepType) {
       {step > activeStep && <Circle size={20} color="white" fill="#d1d5db" />}
       <div
         className={cn("hidden md:flex gap-2", {
-          "text-blue-600": step === activeStep,
+          "text-flame": step === activeStep,
           "text-green-600": step < activeStep,
         })}
       >
@@ -38,7 +38,7 @@ type SidebarType = {
 export default function Sidebar({ activeStep, steps }: SidebarType) {
   return (
     // <div className="w-[22%] border-r border-r-gray-100">
-    <div className="w-[25%] bg-secondary/50 pt-4 grid place-items-center">
+    <div className="w-[20%] bg-secondary/50 pt-4 grid place-items-center">
       <div className="px-8 flex md:flex-col gap-4">
         {steps.map((d: any) => {
           return (

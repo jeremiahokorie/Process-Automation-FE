@@ -1,7 +1,7 @@
 import LandingHeader from "@/components/landing-header";
 import { motion } from "framer-motion";
-import herobg from "../../../public/hero.svg";
-import phone from "../../../public/screen1.svg";
+import herobg from "../../../public/hero3.svg";
+import phone from "../../../public/screen2.png";
 import path from "../../../public/path24.svg";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { Inputs, trackSchema } from "@/validations/track-shema";
@@ -47,7 +47,7 @@ const Hero = () => {
   return (
     <>
       <LandingHeader />
-      <section className="">
+      <section id="home" className="">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:min-h-[650px]">
           {/* Brand Info */}
           <div className="flex flex-col lg:justify-center py-16 md:py-10 lg:py-0 relative z-20">
@@ -56,7 +56,7 @@ const Hero = () => {
                 variants={FadeUp(0.6)}
                 initial="initial"
                 animate="animate"
-                className="text-4xl md:text-4xl lg:text-6xl font-jarkartaBold"
+                className="text-4xl md:text-4xl lg:text-6xl font-jarkartaBold text-deepblue"
               >
                 Your <span className="text-flame">reliable</span>, fast and
                 quality
@@ -65,7 +65,7 @@ const Hero = () => {
                 variants={FadeUp(0.6)}
                 initial="initial"
                 animate="animate"
-                className="text-4xl md:text-4xl lg:text-6xl flex items-center gap-2 font-jarkartaBold"
+                className="text-4xl md:text-4xl lg:text-6xl flex items-center gap-2 font-jarkartaBold text-deepblue"
               >
                 <span className="relative text-flame p-2">courier</span> service
                 <motion.img
@@ -107,7 +107,7 @@ const Hero = () => {
               </div>
               <div className="flex gap-2">
                 <div>
-                  <h3 className="font-jarkartaBold font-extrabold text-4xl">
+                  <h3 className="font-jarkartaBold font-extrabold text-4xl text-deepblue">
                     2000+
                   </h3>
                   <span className="font-light">People trust us</span>

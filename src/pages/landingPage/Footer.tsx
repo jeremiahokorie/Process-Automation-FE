@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 
 const Footer = () => {
   return (
-    <footer className="bg-deepblue py-10">
+    <footer id="contact" className="bg-deepblue py-10">
       <div className="container text-white">
         <div className="flex flex-col sm:flex-row items-center sm:justify-between">
           <h3 className="font-jarkartaBold text-3xl py-5 max-w-sm">

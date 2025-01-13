@@ -1,26 +1,47 @@
 import * as yup from "yup";
 
 export const shipping = yup.object({
-  description: yup.string().required("Description is required"),
-  weight: yup.string().required("Weight is required"),
-  promoCode: yup.string().required("Promo Code is required"),
-  declaredValue: yup.string().required("declared Value is required"),
-  insure: yup.string(),
-  recipientName: yup.string().required("recipientName is required"),
-  recipientPhoneNumber: yup.string().required("recipientPhoneNumber is required"),
-  deliveryAddress: yup.string().required("deliveryAddress is required"),
+  senderName: yup.string().required("Sender Name is required"),
+  senderPhone: yup.string().required("Sender Phone is required"),
+  senderEmail: yup
+    .string()
+    .required("email is required")
+    .email("Must be a valid email address"),
+  senderCity: yup.object().required("Sender City is required"),
+  senderAddress: yup.string().required("Sender Address is required"),
+  // senderTownID: yup.string().required("Sender Town is required"),
+  pickup: yup.string(),
+
+  recipientName: yup.string().required("Recipient Name is required"),
   recipientEmail: yup
     .string()
     .required("Recipient email is required")
     .email("Must be a valid email address"),
-  name: yup.string().required("Name is required"),
-  phoneNumber: yup.string().required("phoneNumber is required"),
-  email: yup
-    .string()
-    .required("email is required")
-    .email("Must be a valid email address"),
-  pickup: yup.string(),
-});
+  recipientAddress: yup.string().required("Recipient Address is required"),
+  recipientCity: yup.object().required("Recipient City is required"),
+  recipientPhone: yup.string().required("Recipient Phone is required"),
+  // recipientTownID: yup.string().required("Recipient Town is required"),
+  pickup2: yup.string(),
 
+  description: yup.string().required("Description is required"),
+  weight: yup.string().required("Weight is required"),
+  paymentType: yup.string().required("Payment Type is required"),
+  deliveryType: yup.string().required("Delivery Type is required"),
+  orderNo: yup.string().required("Order No is required"),
+
+  // promoCode: yup.string().required("Promo Code is required"),
+  // declaredValue: yup.string().required("declared Value is required"),
+  // insure: yup.string(),
+
+  shiptmentItems: yup.array().of(
+    yup.object({
+      itemName: yup.string().required("Item Name is required"),
+      itemUnitCost: yup.string().required("Item Unit Cost is required"),
+      itemQuantity: yup.string().required("Item Quantity is required"),
+      itemColour: yup.string().required("Item Color is required"),
+      itemSize: yup.string().required("Item Size is required"),
+    })
+  ),
+});
 
 export type Inputs = yup.InferType<typeof shipping>;

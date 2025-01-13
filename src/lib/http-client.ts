@@ -24,18 +24,24 @@ export const refreshAccessToken = async () => {
   const addUserToStore = useAuthStore.getState().setUser;
   const logout = useAuthStore.getState().reset;
   try {
-    const { accessToken } = useAuthStore.getState();
-    const res = await HTTP.post("/api/v1/user/refresh", {
-      refreshToken: accessToken,
+    const { accessToken, refreshToken } = useAuthStore.getState();
+    const res = await HTTP.post("/api/authentication/refresh", {
+      refreshToken: refreshToken,
+      accessToken: accessToken,
     });
-    const { token, ...rest } = res.data.data;
-    const decodedToken = jwtDecode(token);
+    const {
+      accessToken: newToken,
+      refreshToken: newRefresh,
+      ...rest
+    } = res.data.token;
+    const decodedToken = jwtDecode(newToken);
     addUserToStore({
-      token,
+      newToken,
+      newRefresh,
       ...rest,
       ...decodedToken,
     } as any);
-    return token;
+    return newToken;
   } catch (err: any) {
     logout();
     toast.error(err?.response?.data?.error);
@@ -65,7 +71,11 @@ AuthHTTP.interceptors.response.use(
     const logout = useAuthStore.getState().reset;
     const originalRequest = error.config;
 
-    if (error.response && error.response.status === 401 && !originalRequest._retry) {
+    if (
+      error.response &&
+      error.response.status === 401 &&
+      !originalRequest._retry
+    ) {
       try {
         originalRequest._retry = true;
         const token = await refreshAccessToken();

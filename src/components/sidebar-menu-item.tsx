@@ -18,30 +18,30 @@ export default function SideBarMenuItem({ item }: { item: MenuList }) {
   };
 
   const inactiveLink = cn(
-    "flex items-center min-h-[40px] h-full text-white  py-2 px-4",
-    " rounded-md transition duration-200",
+    "flex items-center min-h-[40px] h-full text-white py-2 px-4",
+    "rounded-md transition duration-200",
     { "justify-center": toggleCollapse },
   );
 
   const activeLink = cn(
     "bg-[#1e3348] text-foreground shadow-md border border-gray-400",
+  );
+
+  const navMenuDropdownItem = cn(
+    "text-red py-2 px-4 hover:text-caution transition duration-200 rounded-md",
     {
-      // "bg-sidebar-muted": !modalIsOpen,
+      "font-medium text-caution": true,
     },
   );
 
-  const navMenuDropdownItem =
-    "text-red py-2 px-4 hover:text-caution transition duration-200 rounded-md";
-
   const dropdownMenuHeaderLink = cn(inactiveLink, {
-    " rounded-b-none": subMenuOpen,
+    "rounded-b-none": subMenuOpen,
     "w-full": true,
   });
 
   return (
     <div>
       {item.submenu ? (
-        // <div className="min-w-[18px]">
         <div className="min-w-[18px]">
           <button
             type="button"
@@ -67,16 +67,17 @@ export default function SideBarMenuItem({ item }: { item: MenuList }) {
             )}
           </button>
           {subMenuOpen && !toggleCollapse && (
-            <div className="border-l-4 bg-sidebar-muted">
-              <div className="grid gap-y-3 px-8 py-0 leading-3">
+            <div className="border-l-4 bg-sidebar-muted rounded-2xl">
+              <div className="grid gap-y-0 px-2 py-0 leading-3">
                 {item.subMenuItems?.map((subItem) => {
+                  const isActiveSubItem = pathname === subItem.path;
                   return (
                     <Link
                       key={subItem.path}
                       to={subItem.path}
                       className={`${navMenuDropdownItem} ${
-                        subItem.path === pathname
-                          ? "font-medium text-caution"
+                        isActiveSubItem
+                          ? "border border-deepblue text-caution"
                           : ""
                       }`}
                     >
@@ -93,7 +94,6 @@ export default function SideBarMenuItem({ item }: { item: MenuList }) {
       ) : (
         <Link
           to={item.path}
-          // className={`${inactiveLink} ${item.path === pathname ? activeLink : ""}`}
           className={`${inactiveLink} ${pathname.includes(item.path) ? activeLink : ""}`}
         >
           <div className="min-w-[20px]">{item.icon}</div>

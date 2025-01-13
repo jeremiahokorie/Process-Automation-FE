@@ -1,21 +1,21 @@
+import { useState } from "react";
 import logo from "../../public/logo.jpeg";
 import { HiOutlineMenuAlt3 } from "react-icons/hi";
-import { Button } from "./ui/button";
 import { useNavigate } from "react-router-dom";
 import { Mail } from "lucide-react";
-import { useState } from "react"; // Import useState
-import { HiX } from "react-icons/hi"; // Import close (X) icon
+import { FaTimes } from "react-icons/fa";
+import { Button } from "./ui/button";
 
 const LandingHeader = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false); // Add state to manage menu visibility
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const navigate = useNavigate();
 
   const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen); // Toggle menu visibility
+    setIsMenuOpen(!isMenuOpen);
   };
 
   const closeMenu = () => {
-    setIsMenuOpen(false); // Close the menu
+    setIsMenuOpen(false);
   };
 
   return (
@@ -26,69 +26,85 @@ const LandingHeader = () => {
             <img src={logo} alt="logo" className="h-16 w-16 rounded" />
 
             {/* Mobile Menu Icon */}
-            <HiOutlineMenuAlt3
-              className="h-5 w-5 md:hidden cursor-pointer"
-              onClick={toggleMenu} // Toggle the menu when clicked
-            />
+            <div
+              onClick={toggleMenu}
+              className="cursor-pointer pr-4 z-10 text-gray-500 lg:hidden"
+            >
+              {isMenuOpen ? (
+                <FaTimes className="text-white" size={30} />
+              ) : (
+                <HiOutlineMenuAlt3 size={30} />
+              )}
+            </div>
 
             {/* Navigation Links for Desktop */}
-            <nav className="hidden md:flex gap-6 text-black/60 items-center font-jarkartaRegular">
-              <a href="#about">About us</a>
+            <nav className="hidden lg:flex md:hidden gap-6 text-deepblue items-center font-jarkartaMedium font-bold">
+              <a onClick={closeMenu} href="#home">
+                About us
+              </a>
               <a href="#services">Services</a>
+              <a href="#how">How</a>
               <a href="#solutions">Solutions</a>
+              <a href="#testimonial">Testimonials</a>
               <a href="#contact">Contact us</a>
               <Button
                 icon={<Mail size={24} />}
                 iconPosition="start"
                 onClick={() => navigate("/login")}
-                className=" px-6 py-1 rounded-full text-black bg-white hover:bg-flame font-medium inline-flex items-center justify-center tracking-tight"
+                className="px-6 py-1 rounded-full text-black bg-white hover:bg-flame font-medium inline-flex items-center justify-center tracking-tight"
               >
                 Login
               </Button>
               <Button
+                // icon={<HiOutlineMenuAlt3 size={30}/>}
+                label="Signup"
                 onClick={() => navigate("/register")}
-                className=" px-6 py-1 rounded-full text-white hover:bg-deepblue font-medium inline-flex items-center justify-center tracking-tight"
-              >
-                Signup
-              </Button>
+                className="px-6 py-1 rounded-full text-white hover:bg-deepblue font-medium inline-flex items-center justify-center tracking-tight"
+              />
             </nav>
 
             {/* Mobile Navigation Menu */}
-            <div
-              className={`md:hidden absolute mt-20 left-0 w-full bg-gray-200 rounded-b-xl transform transition-transform z-20 ${
-                isMenuOpen ? "translate-y-0" : "-translate-y-full"
-              }`}
-            >
-              {/* Close Button */}
-              <button
-                className="absolute top-4 right-4 text-2xl text-black"
-                onClick={closeMenu} // Close the menu
-              >
-                <HiX />
-              </button>
+            {isMenuOpen && (
+              <ul className="flex flex-col justify-center items-center absolute top-0 left-0 w-full h-screen bg-gradient-to-b from-[#FF4403] to-[#1E324A] text-white">
+                <div className="flex flex-col gap-6 items-center">
+                  <a onClick={closeMenu} href="#home">
+                    About us
+                  </a>
+                  <a onClick={closeMenu} href="#services">
+                    Services
+                  </a>
+                  <a onClick={closeMenu} href="#how">
+                    How
+                  </a>
+                  <a onClick={closeMenu} href="#solutions">
+                    Solutions
+                  </a>
+                  <a onClick={closeMenu} href="#testimonial">
+                    Testimonials
+                  </a>
+                  <a onClick={closeMenu} href="#contact">
+                    Contact us
+                  </a>
+                </div>
 
-              {/* Mobile Navigation Links */}
-              <nav className="flex flex-col gap-4 text-black/60 items-center py-4">
-                <a href="#about">About us</a>
-                <a href="#services">Services</a>
-                <a href="#solutions">Solutions</a>
-                <a href="#contact">Contact us</a>
-                <Button
-                  icon={<Mail size={24} />}
-                  iconPosition="start"
-                  onClick={() => navigate("/login")}
-                  className=" px-6 py-1 rounded-full text-black bg-white hover:bg-flame font-medium inline-flex items-center justify-center tracking-tight"
-                >
-                  Login
-                </Button>
-                <Button
-                  onClick={() => navigate("/register")}
-                  className=" px-6 py-1 rounded-full text-white hover:bg-deepblue font-medium inline-flex items-center justify-center tracking-tight"
-                >
-                  Signup
-                </Button>
-              </nav>
-            </div>
+                <div className="flex gap-4 pt-10">
+                  <Button
+                    icon={<Mail size={24} />}
+                    iconPosition="start"
+                    onClick={() => navigate("/login")}
+                    className=" px-6 py-1 rounded-full text-black bg-white hover:bg-flame font-medium inline-flex items-center justify-center tracking-tight"
+                  >
+                    Login
+                  </Button>
+                  <Button
+                    onClick={() => navigate("/register")}
+                    className=" px-6 py-1 rounded-full text-white hover:bg-deepblue font-medium inline-flex items-center justify-center tracking-tight"
+                  >
+                    Signup
+                  </Button>
+                </div>
+              </ul>
+            )}
           </div>
         </div>
       </div>

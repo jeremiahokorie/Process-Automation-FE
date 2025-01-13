@@ -35,7 +35,7 @@ const testimonials = [
 
 const Testimonial = () => {
   return (
-    <section>
+    <section id="testimonial">
       <div className="md:px-10 px-5">
         <div className="py-10 lg:py-24">
           {/* add container here */}

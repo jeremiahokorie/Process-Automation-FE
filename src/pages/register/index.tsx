@@ -1,4 +1,6 @@
 import { Mail } from "lucide-react";
+import { CiUser } from "react-icons/ci";
+import { MdOutlinePhone } from "react-icons/md";
 import { useNavigate } from "react-router-dom";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -21,9 +23,11 @@ export default function Register() {
   const { control, handleSubmit } = useForm<RegisterInputs>({
     resolver: zodResolver(RegisterSchema),
     defaultValues: {
-      email: "",
+      firstName: "",
+      lastName: "",
       password: "",
-      username: "",
+      userName: "",
+      mobileNo: "",
     },
   });
 
@@ -49,17 +53,49 @@ export default function Register() {
             </CardTitle>
           </CardHeader>
           <CardContent className="grid gap-4">
+            <div className="flex gap-3">
+              <div>
+                <TextField
+                  // label="Username"
+                  name="firstName"
+                  control={control}
+                  icon={<CiUser size={18} />}
+                  iconPosition="left"
+                  placeholder="First Name"
+                />
+              </div>
+              <div>
+                <TextField
+                  // label="Username"
+                  name="lastName"
+                  control={control}
+                  icon={<CiUser size={18} />}
+                  iconPosition="left"
+                  placeholder="Last Name"
+                />
+              </div>
+            </div>
             <div>
               <TextField
-                label="Username"
-                name="username"
+                // label="Username"
+                name="userName"
                 control={control}
                 icon={<Mail size={18} />}
                 iconPosition="left"
-                placeholder="xxxxxxxxxxxxxxxxxx"
+                placeholder="Username"
               />
             </div>
             <div>
+              <TextField
+                // label="Username"
+                name="mobileNo"
+                control={control}
+                icon={<MdOutlinePhone size={18} />}
+                iconPosition="left"
+                placeholder="Mobile Number"
+              />
+            </div>
+            {/* <div>
               <TextField
                 label="Email"
                 name="email"
@@ -68,7 +104,7 @@ export default function Register() {
                 iconPosition="left"
                 placeholder="Enter your email address"
               />
-            </div>
+            </div> */}
             <div>
               <PasswordField
                 label="Password"
