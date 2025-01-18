@@ -7,7 +7,7 @@ import SIDENAV_ITEMS from "@/routes/menu-list";
 import { cn } from "@/lib/utils";
 import { SideNavItem } from "@/types/sidenav-item";
 import IdleTimerModal from "./idle-timer-modal";
-import logo from "../../public/logo.jpeg";
+// import logo from "../../public/logo.jpeg";
 
 function SideBar() {
   // const [mounted, setMounted] = useState(false);
@@ -40,7 +40,7 @@ function SideBar() {
         {/* {mounted && <h2>LOGO</h2>} */}
         <div className="flex gap-3">
           {/* <h3>Click & Ship</h3> */}
-          <img src={logo} alt="logo" className="h-16 w-16 rounded" />
+          {/* <img src={logo} alt="logo" className="h-16 w-16 rounded" /> */}
           <div
             className={cn("min-w-max pl-2 pt-2 text-white", {
               hidden: toggleCollapse,
@@ -49,7 +49,7 @@ function SideBar() {
             <h3 className="text-2xl font-thin leading-5">
               Click<span className="font-extrabold">&Ship</span>
             </h3>
-            <p className="w-40 pt-2 text-xs font-extralight leading-3">
+            <p className="w-full pt-2 text-xs font-extralight leading-3">
               Your number one shipping company
             </p>
           </div>
@@ -69,6 +69,9 @@ function SideBar() {
           })}
         </div>
       </nav>
+      {/* <div style={{position:'absolute', bottom:'8px', left:'8px'}} className="p-10 w-auto">
+        <img src={logo} alt="logo" className="" />
+      </div> */}
       <IdleTimerModal />
     </aside>
   );

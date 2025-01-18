@@ -20,6 +20,10 @@ import { cn } from "@/lib/utils";
 import ReviewInformation from "./review-information";
 import { DisplayIcon } from "@/components";
 import { MessagesSquare } from "lucide-react";
+import useMutateDeliveryPickup from "@/api/shipping/use-mutate-pickup-delivery";
+// import { RequestMethod } from "@/types/enum";
+import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
 
 type FieldName = keyof Inputs;
 
@@ -29,7 +33,7 @@ const initialValues = {
   senderEmail: "",
   senderCity: {},
   senderAddress: "",
-  // senderTownID: "",
+  senderTownID: {},
   pickup: "",
 
   recipientName: "",
@@ -37,7 +41,7 @@ const initialValues = {
   recipientAddress: "",
   recipientCity: {},
   recipientPhone: "",
-  // recipientTownID: "",
+  recipientTownID: {},
   pickup2: "",
 
   description: "",
@@ -45,12 +49,13 @@ const initialValues = {
   paymentType: "",
   deliveryType: "",
   orderNo: "",
+  pickupType: "",
 
-  shiptmentItems: [
+  shipmentItems: [
     {
       itemName: "",
-      itemUnitCost: "",
-      itemQuantity: "",
+      itemUnitCost: 0,
+      itemQuantity: 0,
       itemColour: "",
       itemSize: "",
     },
@@ -58,6 +63,7 @@ const initialValues = {
 };
 
 const Shipping = () => {
+  const navigate = useNavigate();
   // const getValues = useFormContext()?.getValues();
   const [calculatedFee, setCalculatedFee] = useState({});
   const [activeStep, setActiveStep] = useState(1);
@@ -68,19 +74,13 @@ const Shipping = () => {
   const isLastStep = activeStep === steps.length;
   const [alert, setAlert] = useState(false);
 
+  const { isPending, mutate: createDeliveryPickup } = useMutateDeliveryPickup();
+
   const methods = useForm<Inputs>({
     resolver: yupResolver(shipping),
     mode: "onChange",
     defaultValues: initialValues,
   });
-
-  // const triggerAlert = () => {
-  //   setAlert(true);
-  //   handleNext();
-  //   console.log({ getValues });
-  // };
-
-  console.log({ calculatedFee });
 
   const { trigger } = methods;
 
@@ -91,18 +91,50 @@ const Shipping = () => {
       case 2:
         return <RecipientInfo />;
       case 3:
-        return <PackageInfo setCalculatedFee={setCalculatedFee} />;
+        return (
+          <PackageInfo
+            setCalculatedFee={setCalculatedFee}
+            calculatedFee={calculatedFee}
+          />
+        );
       case 4:
-        return <ReviewInformation />;
+        return <ReviewInformation calculatedFee={calculatedFee} />;
       case 6:
         return <SuccessPage setActiveStep={setActiveStep} />;
       default:
         return null;
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeStep, setActiveStep]);
 
   const processForm: SubmitHandler<Inputs> = async (data) => {
-    console.log({ data });
+    const { pickup, pickup2, pickupType, ...remainData } = data;
+    console.log(pickup, pickup2, pickupType);
+
+    const formattedData = {
+      ...remainData,
+      senderCity: remainData?.senderCity?.value,
+      senderTownID: String(remainData?.senderTownID?.value),
+      recipientCity: remainData?.recipientCity?.value,
+      recipientTownID: String(remainData?.recipientTownID?.value),
+      pickupType: "1",
+    };
+
+    createDeliveryPickup(formattedData, {
+      onSuccess: (res) => {
+        if (res?.data?.transStatus === "Successful") {
+          toast.success("Successful", {
+            description: res?.data?.transStatusDetails,
+          });
+          navigate("/dashboard");
+        } else if (res?.data?.transStatus === "Failed") {
+          toast.error("Failed", { description: res?.data?.transStatusDetails });
+        }
+      },
+      onError: (err: any) => {
+        toast.success("Failed", { description: err?.data?.transStatusDetails });
+      },
+    });
   };
 
   const nextStep = async () => {
@@ -180,7 +212,7 @@ const Shipping = () => {
         open={alert}
         handleSubmit={methods.handleSubmit(processForm)}
         handleClose={() => setAlert(false)}
-        // isPending={isPending}
+        isPending={isPending}
       />
     </>
   );

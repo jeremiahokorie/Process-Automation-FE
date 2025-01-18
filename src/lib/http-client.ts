@@ -1,3 +1,4 @@
+
 /* eslint-disable no-underscore-dangle */
 import axios from "axios";
 import { jwtDecode } from "jwt-decode";
@@ -36,15 +37,15 @@ export const refreshAccessToken = async () => {
     } = res.data.token;
     const decodedToken = jwtDecode(newToken);
     addUserToStore({
-      newToken,
-      newRefresh,
+      accessToken: newToken,
+      refreshToken: newRefresh,
       ...rest,
       ...decodedToken,
     } as any);
     return newToken;
   } catch (err: any) {
     logout();
-    toast.error(err?.response?.data?.error);
+    toast.error(err?.response?.data?.title);
     return Promise.reject(err);
   }
 };

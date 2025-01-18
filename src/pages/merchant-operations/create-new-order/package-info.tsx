@@ -1,50 +1,55 @@
+import { Trash2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { useFieldArray, useFormContext } from "react-hook-form";
 import useGetDeliveryOption from "@/api/shipping/use-get-delivery-option";
 import useGetPaymentTypes from "@/api/shipping/use-get-payment-types";
 import { Button } from "@/components/ui/button";
 import { SelectField, TextField } from "@/components/ui/forms";
-import { Trash2 } from "lucide-react";
-import { useEffect, useMemo } from "react";
-
-import { useFieldArray, useFormContext } from "react-hook-form";
+import { nairaFormat } from "@/lib/helpers";
+import AuthHTTP from "@/lib/http-client";
+import { pickupType } from "@/lib/constants";
 
 const PackageInfo = ({ setCalculatedFee }: any) => {
   const { control, getValues, watch } = useFormContext();
+  const [feeDetails, setFeeDetails] = useState<any>({});
 
   const { fields, append, remove } = useFieldArray({
     control,
-    name: "shiptmentItems",
+    name: "shipmentItems",
   });
 
   const { data: paymentTypes } = useGetPaymentTypes();
   const { data: deliveryTypes } = useGetDeliveryOption();
-  // const watchWeight = watch("weight");
-  // const data = getValues();
 
-  // const calculateFee = {
-  //   destination: data?.recipientCity,
-  //   origin: data?.senderCity,
-  //   weight: watchWeight,
-  //   // onForwardingTownID: data?.
-  // };
-
-  // useEffect(() => {
-  //   setCalculatedFee(calculateFee);
-  // }, [setCalculatedFee, calculateFee]);
   const watchWeight = watch("weight");
-
-  console.log({ watchWeight });
 
   useEffect(() => {
     const data = getValues();
 
     const calculateFee = {
-      destination: data?.recipientCity,
-      origin: data?.senderCity,
+      destination: data?.recipientCity?.value,
+      origin: data?.senderCity?.value,
       weight: watchWeight,
+      pickupType: "1",
+      onForwardingTownID: data.senderTownID?.value,
     };
 
-    setCalculatedFee(calculateFee);
-  }, [watch, getValues, setCalculatedFee, watchWeight]);
+    const fetchDeliveryFee = async () => {
+      try {
+        const response = await AuthHTTP.post(
+          "/api/operations/DeliveryFee",
+          calculateFee,
+        );
+        console.log("Delivery fee response:", response);
+        setCalculatedFee(response);
+        setFeeDetails(response);
+      } catch (error) {
+        console.error("Error fetching delivery fee:", error);
+      }
+    };
+
+    fetchDeliveryFee(); // Trigger the mutation
+  }, [getValues, setCalculatedFee, watchWeight]);
 
   const formatPaymentTypes = useMemo(() => {
     return paymentTypes?.map((item: any) => ({
@@ -70,7 +75,7 @@ const PackageInfo = ({ setCalculatedFee }: any) => {
           Please provide package Information.
         </p>
 
-        <div className="md:mt-10 mt-5 grid lg:grid-cols-1 md:grid-cols-1 gap-x-6 md:gap-y-4 gap-y-2 sm:grid-cols-2">
+        <div className="mt-5 grid lg:grid-cols-1 md:grid-cols-1 gap-x-6 md:gap-y-4 gap-y-2 sm:grid-cols-2">
           <div className=" grid lg:grid-cols-2 grid-cols-1 gap-3">
             <div className="mt-2">
               <TextField
@@ -80,16 +85,20 @@ const PackageInfo = ({ setCalculatedFee }: any) => {
               />
             </div>
             <div className="mt-2">
-              <TextField
-                label="Package Weight(KG)"
-                control={control}
-                name="weight"
-                type="number"
-              />
+              <TextField label="Order No" control={control} name="orderNo" />
             </div>
           </div>
 
           <div className="grid lg:grid-cols-2 grid-cols-1 gap-3">
+            <div className="mt-1">
+              <SelectField
+                label="Delivery Type"
+                // disabled
+                control={control}
+                options={formatDeliveryTypes}
+                name="deliveryType"
+              />
+            </div>
             <div className="mt-1">
               <SelectField
                 label="Payment Option"
@@ -99,27 +108,57 @@ const PackageInfo = ({ setCalculatedFee }: any) => {
                 name="paymentType"
               />
             </div>
-            <div className="mt-1">
-              <SelectField
-                label="Delivery Option"
-                // disabled
-                control={control}
-                options={formatDeliveryTypes}
-                name="deliveryType"
-              />
-            </div>
           </div>
           <div className="grid lg:grid-cols-2 grid-cols-1 gap-3">
             <div className="mt-1">
-              <TextField
-                label="Order No"
+              <SelectField
+                label="Pickup Type"
+                // disabled
                 control={control}
-                name="orderNo"
+                options={pickupType}
+                name="pickupType"
+              />
+            </div>
+            <div className="mt-1">
+              <TextField
+                label="Package Weight(KG)"
+                control={control}
+                name="weight"
                 type="number"
               />
             </div>
           </div>
         </div>
+
+        {feeDetails?.data?.totalAmount && (
+          <>
+            <h2 className="text-base font-semibold leading-7 text-gray-900 py-3">
+              Delivery Fee Details
+            </h2>
+            <div className="flex md:flex-row flex-col justify-around gap-10 border p-3">
+              <div className="flex gap-4 items-center justify-between">
+                <h3 className="text-gray-500 text-base xl:text-base/5">
+                  Delivery Fee:
+                </h3>
+                <p className="text-base">
+                  {nairaFormat.format(feeDetails?.data?.deliveryFee)}
+                </p>
+              </div>
+              <div className="flex gap-4 items-center justify-between">
+                <h3 className="text-gray-500 text-base xl:text-base/5">
+                  VAT Amount:
+                </h3>
+                {nairaFormat.format(feeDetails?.data?.vatAmount)}
+              </div>
+              <div className="flex gap-4 items-cente justify-between">
+                <h3 className="text-gray-500 text-base xl:text-base/5">
+                  Total Amount (Delivery Fee + VAT Amount):
+                </h3>
+                {nairaFormat.format(feeDetails?.data?.totalAmount)}
+              </div>
+            </div>
+          </>
+        )}
 
         <h2 className="text-base font-semibold leading-7 text-gray-900 py-5">
           Item Details
@@ -169,15 +208,14 @@ const PackageInfo = ({ setCalculatedFee }: any) => {
                   <TextField
                     label="Item Name"
                     control={control}
-                    name={`shiptmentItems.${index}.itemName`}
-                    // type="number"
+                    name={`shipmentItems.${index}.itemName`}
                   />
                 </div>
                 <div className="mt-2">
                   <TextField
                     label="Item Unit Cost"
                     control={control}
-                    name={`shiptmentItems.${index}.itemUnitCost`}
+                    name={`shipmentItems.${index}.itemUnitCost`}
                     type="number"
                   />
                 </div>
@@ -185,7 +223,7 @@ const PackageInfo = ({ setCalculatedFee }: any) => {
                   <TextField
                     label="Item Quantity"
                     control={control}
-                    name={`shiptmentItems.${index}.itemQuantity`}
+                    name={`shipmentItems.${index}.itemQuantity`}
                     type="number"
                   />
                 </div>
@@ -193,15 +231,14 @@ const PackageInfo = ({ setCalculatedFee }: any) => {
                   <TextField
                     label="Item Color"
                     control={control}
-                    name={`shiptmentItems.${index}.itemColour`}
-                    // type="number"
+                    name={`shipmentItems.${index}.itemColour`}
                   />
                 </div>
                 <div className="mt-2">
                   <TextField
                     label="Item Size"
                     control={control}
-                    name={`shiptmentItems.${index}.itemSize`}
+                    name={`shipmentItems.${index}.itemSize`}
                     type="number"
                   />
                 </div>

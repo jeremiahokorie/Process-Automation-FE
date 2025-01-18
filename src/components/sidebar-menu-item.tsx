@@ -6,7 +6,7 @@ import { useSideBarToggle } from "@/hooks/use-sidebar-toggle";
 import { cn } from "@/lib/utils";
 
 export default function SideBarMenuItem({ item }: { item: MenuList }) {
-  const { toggleCollapse } = useSideBarToggle();
+  const { toggleCollapse, invokeToggleCollapse } = useSideBarToggle();
 
   const location = useLocation();
   const { pathname } = location;
@@ -15,6 +15,14 @@ export default function SideBarMenuItem({ item }: { item: MenuList }) {
 
   const toggleSubMenu = () => {
     setSubMenuOpen(!subMenuOpen);
+  };
+
+  // Handle sidebar closing on mobile/tablet when navigating
+  const handleNavigation = () => {
+    const isMobileOrTablet = window.matchMedia("(max-width: 1024px)").matches;
+    if (isMobileOrTablet && !toggleCollapse) {
+      invokeToggleCollapse();
+    }
   };
 
   const inactiveLink = cn(
@@ -67,14 +75,15 @@ export default function SideBarMenuItem({ item }: { item: MenuList }) {
             )}
           </button>
           {subMenuOpen && !toggleCollapse && (
-            <div className="border-l-4 bg-sidebar-muted rounded-2xl">
-              <div className="grid gap-y-0 px-2 py-0 leading-3">
+            <div className="bg-[#748397] rounded-none">
+              <div className="grid gap-y-0 px-2 py-0 leading-3 text-white">
                 {item.subMenuItems?.map((subItem) => {
                   const isActiveSubItem = pathname === subItem.path;
                   return (
                     <Link
                       key={subItem.path}
                       to={subItem.path}
+                      onClick={handleNavigation}
                       className={`${navMenuDropdownItem} ${
                         isActiveSubItem
                           ? "border border-deepblue text-caution"
@@ -94,6 +103,7 @@ export default function SideBarMenuItem({ item }: { item: MenuList }) {
       ) : (
         <Link
           to={item.path}
+          onClick={handleNavigation}
           className={`${inactiveLink} ${pathname.includes(item.path) ? activeLink : ""}`}
         >
           <div className="min-w-[20px]">{item.icon}</div>

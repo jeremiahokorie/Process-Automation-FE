@@ -6,7 +6,7 @@ interface IParameters {
   [key: string]: any;
 }
 
-const url = `/api/Setup/DropOffAddresses`;
+const url = `/api/Setup/DeliveryTowns`;
 
 export default function useGetDropOffAddress(requestParams: IParameters = {}) {
   return useQuery({

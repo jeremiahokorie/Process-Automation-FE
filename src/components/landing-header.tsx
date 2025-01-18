@@ -23,7 +23,7 @@ const LandingHeader = () => {
       <div className="lg:mt-10 md:mt-4 mt-10">
         <div className="container border rounded-3xl py-4 px-14 bg-gray-100">
           <div className="flex items-center justify-between">
-            <img src={logo} alt="logo" className="h-16 w-16 rounded" />
+            <img src={logo} alt="logo" className="h-16 w-24" />
 
             {/* Mobile Menu Icon */}
             <div

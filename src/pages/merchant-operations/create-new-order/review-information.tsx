@@ -1,13 +1,41 @@
 import { useFormContext } from "react-hook-form";
 import ShipmentItems from "./shipment-item";
+import { nairaFormat } from "@/lib/helpers";
 
-const ReviewInformation = () => {
+const ReviewInformation = ({ calculatedFee }: any) => {
   const { getValues } = useFormContext();
-  console.log(getValues());
-  const shipmentItems = getValues().shiptmentItems;
+  const shipmentItems = getValues()?.shipmentItems;
 
   return (
     <>
+      <div className="pb-8">
+        <h2 className="text-base font-semibold leading-7 text-gray-900 py-3">
+          Delivery Fee Details
+        </h2>
+        <div className="flex md:flex-row flex-col justify-around gap-10 border p-3">
+          <div className="flex gap-4 items-center justify-between">
+            <h3 className="text-gray-500 text-base xl:text-base/5">
+              Delivery Fee:
+            </h3>
+            <p className="text-base">
+              {nairaFormat.format(calculatedFee?.data?.deliveryFee)}
+            </p>
+          </div>
+          <div className="flex gap-4 items-center justify-between">
+            <h3 className="text-gray-500 text-base xl:text-base/5">
+              VAT Amount:
+            </h3>
+            {nairaFormat.format(calculatedFee?.data?.vatAmount)}
+          </div>
+          <div className="flex gap-4 items-cente justify-between">
+            <h3 className="text-gray-500 text-base xl:text-base/5">
+              Total Amount (Delivery Fee + VAT Amount):
+            </h3>
+            {nairaFormat.format(calculatedFee?.data?.totalAmount)}
+          </div>
+        </div>
+      </div>
+
       <section className="grid lg:grid-cols-3 grid-cols-2 lg:gap-20">
         <div className="flex flex-col gap-5">
           <div className="flex flex-col gap-1 flex-wrap">
@@ -110,6 +138,16 @@ const ReviewInformation = () => {
             </div>
             <span className="text-sm xl:text-base font-normal break-all">
               {getValues()?.recipientCity?.label}
+            </span>
+          </div>
+          <div className="flex flex-col gap-1 flex-wrap">
+            <div className="flex gap-1">
+              <span className="text-gray-500 text-sm xl:text-base/5">
+                Recipient Delivery Town
+              </span>
+            </div>
+            <span className="text-sm xl:text-base font-normal break-all">
+              {getValues()?.recipientTownID?.label}
             </span>
           </div>
         </div>

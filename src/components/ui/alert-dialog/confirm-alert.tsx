@@ -32,7 +32,7 @@ export default function ConfirmAlert({
           <AlertDialogHeader className="flex">
             <AlertDialogTitle>Confirm Details</AlertDialogTitle>
             <AlertDialogDescription className="flex flex-col space-y-2">
-              <span>Would you like to proceed to submit the form ?</span>
+              <span>Would you like to proceed with the shipment ?</span>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

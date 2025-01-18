@@ -9,7 +9,7 @@ const steps = [
       "pickup",
       "senderCity",
       "senderAddress",
-      // "senderTownID",
+      "senderTownID",
     ],
     show: true,
   },
@@ -23,7 +23,7 @@ const steps = [
       "pickup2",
       "recipientCity",
       "recipientAddress",
-      // "recipientTownID",
+      "recipientTownID",
     ],
     show: true,
   },
@@ -36,6 +36,7 @@ const steps = [
       "paymentType",
       "deliveryType",
       "orderNo",
+      "pickupType",
       "shiptmentItems",
     ],
     show: true,
@@ -55,7 +56,6 @@ const steps = [
 ];
 
 export default steps;
-
 
 // {
 //   "senderName": "Laith Rice",

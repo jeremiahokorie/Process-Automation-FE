@@ -10,6 +10,11 @@ export interface ItemProps {
   cityName: number;
 }
 
+export interface DeliveryProps {
+  townId: string;
+  townName: string;
+}
+
 const RecipientInfo = () => {
   const {
     control,
@@ -29,9 +34,15 @@ const RecipientInfo = () => {
   }, [cityCode]);
 
   const { data: cities, isLoading } = useGetCities();
-  const { data: dropoffaddress } = useGetDropOffAddress(fetchDataOption);
+  const { data: dropoffaddress, isLoading: isLoadingDeliveryTown } =
+    useGetDropOffAddress(fetchDataOption);
 
-  console.log({ dropoffaddress });
+  const formatDeliveryTown = useMemo(() => {
+    return dropoffaddress?.map((item: DeliveryProps) => ({
+      value: item.townId,
+      label: item.townName,
+    }));
+  }, [dropoffaddress]);
 
   const formatCities = useMemo(() => {
     return cities?.map((item: ItemProps) => ({
@@ -89,16 +100,28 @@ const RecipientInfo = () => {
             </div>
           </div>
           {selected === "my-address" ? (
-            <div className="grid lg:grid-cols-2 grid-cols-1 gap-3">
-              <div>
-                <ReactSelect
-                  label="Select Delivery City"
-                  control={control}
-                  name="recipientCity"
-                  options={formatCities}
-                  isLoading={isLoading}
-                  isDisabled={isLoading}
-                />
+            <>
+              <div className="grid lg:grid-cols-2 grid-cols-1 gap-3">
+                <div>
+                  <ReactSelect
+                    label="Delivery City"
+                    control={control}
+                    name="recipientCity"
+                    options={formatCities}
+                    isLoading={isLoading}
+                    isDisabled={isLoading}
+                  />
+                </div>
+                <div>
+                  <ReactSelect
+                    label="Delivery Town"
+                    control={control}
+                    name="recipientTownID"
+                    options={formatDeliveryTown}
+                    isLoading={isLoadingDeliveryTown}
+                    isDisabled={isLoadingDeliveryTown}
+                  />
+                </div>
               </div>
               <div className="">
                 <TextField
@@ -107,20 +130,30 @@ const RecipientInfo = () => {
                   name="recipientAddress"
                 />
               </div>
-            </div>
+            </>
           ) : selected === "rse-location" ? (
-            <div className="grid lg:grid-cols-2 grid-cols-1 gap-3">
-              <div>
-                <ReactSelect
-                  label="Select Delivery City"
-                  control={control}
-                  name="recipientCity"
-                  options={formatCities}
-                  isLoading={isLoading}
-                  isDisabled={isLoading}
-                  // closeMenuOnSelect={false}
-                  // isMulti
-                />
+            <>
+              <div className="grid lg:grid-cols-2 grid-cols-1 gap-3">
+                <div>
+                  <ReactSelect
+                    label="Delivery City"
+                    control={control}
+                    name="recipientCity"
+                    options={formatCities}
+                    isLoading={isLoading}
+                    isDisabled={isLoading}
+                  />
+                </div>
+                <div>
+                  <ReactSelect
+                    label="Delivery Town"
+                    control={control}
+                    name="recipientTownID"
+                    options={formatDeliveryTown}
+                    isLoading={isLoadingDeliveryTown}
+                    isDisabled={isLoadingDeliveryTown}
+                  />
+                </div>
               </div>
               <div className="">
                 <TextField
@@ -129,7 +162,7 @@ const RecipientInfo = () => {
                   name="recipientAddress"
                 />
               </div>
-            </div>
+            </>
           ) : (
             ""
           )}

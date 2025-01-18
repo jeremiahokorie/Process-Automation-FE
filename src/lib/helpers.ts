@@ -54,3 +54,10 @@ export function fullNameInitials(fullName: string) {
   const initials = _.map(fullName?.split(" "), (word) => _.upperFirst(word[0])).join("");
   return initials;
 }
+
+
+export const nairaFormat = new Intl.NumberFormat('en-NG', {
+  style: 'currency',
+  currency: 'NGN',
+  currencyDisplay: 'symbol',
+});

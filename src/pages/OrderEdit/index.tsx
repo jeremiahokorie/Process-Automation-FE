@@ -18,7 +18,7 @@ const OrderEdit = () => {
     console.log({ data });
   };
   return (
-    <section>
+    <section className="p-4">
       <div className="flex items-center gap-5 py-5">
         <DisplayIcon icon={<MessagesSquare size={18} color="black" />} />
         <div>

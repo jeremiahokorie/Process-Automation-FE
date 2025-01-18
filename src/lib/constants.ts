@@ -91,14 +91,13 @@ export const pickuplocation = [
   },
 ];
 
-
-export const insured = [
-    {
-        label: "No",
-        value:"no"
-    },
-    {
-        label: "Yes",
-        value:"yes"
-    },
-]
+export const pickupType = [
+  {
+    label: "For  Pickup",
+    value: "1",
+  },
+  {
+    label: "For DropOff",
+    value: "2",
+  },
+];

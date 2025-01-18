@@ -1,38 +1,55 @@
+import { nairaFormat } from "@/lib/helpers";
+
 const ShipmentItems = ({ shipmentItems }: any) => {
   return (
-    <div className="container mx-auto p-6">
+    <div className="md:p-6">
       <h2 className="text-2xl font-bold mb-6">Shipment Items</h2>
-      <div className="space-y-6 grid lg:grid-cols-3 grid-cols-1 gap-4">
-        {shipmentItems.map((item: any, index: any) => (
-          <div
-            key={index}
-            className="p-6 border border-gray-300 rounded-lg shadow-md hover:bg-gray-100 transition duration-200"
-          >
-            {/* <h3 className="text-xl font-semibold mb-4">{item.itemName}</h3> */}
-            <div className="flex justify-between">
-              <span className="font-medium text-gray-700">Item Name</span>
-              <span className="text-gray-600">${item.itemName}</span>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="flex justify-between">
-                <span className="font-medium text-gray-700">Unit Cost:</span>
-                <span className="text-gray-600">${item.itemUnitCost}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="font-medium text-gray-700">Quantity:</span>
-                <span className="text-gray-600">{item.itemQuantity}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="font-medium text-gray-700">Color:</span>
-                <span className="text-gray-600">{item.itemColour}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="font-medium text-gray-700">Size:</span>
-                <span className="text-gray-600">{item.itemSize}</span>
-              </div>
-            </div>
-          </div>
-        ))}
+      <div className="overflow-x-auto max-w-sm md:max-w-md">
+        <table className="min-w-full border-collapse border border-gray-300">
+          <thead>
+            <tr className="bg-gray-100">
+              <th className="border border-gray-300 px-4 py-2 text-left text-sm font-semibold text-gray-700">
+                Item Name
+              </th>
+              <th className="border border-gray-300 px-4 py-2 text-left text-sm font-semibold text-gray-700">
+                Unit Cost
+              </th>
+              <th className="border border-gray-300 px-4 py-2 text-left text-sm font-semibold text-gray-700">
+                Quantity
+              </th>
+              <th className="border border-gray-300 px-4 py-2 text-left text-sm font-semibold text-gray-700">
+                Color
+              </th>
+              <th className="border border-gray-300 px-4 py-2 text-left text-sm font-semibold text-gray-700">
+                Size
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {shipmentItems.map((item: any, index: number) => (
+              <tr
+                key={index}
+                className={`border-t border-gray-300 ${index % 2 === 0 ? "bg-white" : "bg-gray-50"}`}
+              >
+                <td className="border border-gray-300 px-4 py-2 text-sm text-gray-600">
+                  {item.itemName}
+                </td>
+                <td className="border border-gray-300 px-4 py-2 text-sm text-gray-600">
+                  {nairaFormat.format(item.itemUnitCost)}
+                </td>
+                <td className="border border-gray-300 px-4 py-2 text-sm text-gray-600">
+                  {item.itemQuantity}
+                </td>
+                <td className="border border-gray-300 px-4 py-2 text-sm text-gray-600">
+                  {item.itemColour}
+                </td>
+                <td className="border border-gray-300 px-4 py-2 text-sm text-gray-600">
+                  {item.itemSize}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );
