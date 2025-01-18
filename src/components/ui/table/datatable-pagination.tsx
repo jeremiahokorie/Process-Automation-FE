@@ -67,7 +67,7 @@ export default function DataTablePagination<TData>({
               key={item}
               variant={`${
                 table.getState().pagination.pageIndex + 1 === item
-                  ? "royal"
+                  ? "flame"
                   : "outline"
               }`}
               onClick={() => table.setPageIndex(+item - 1)}

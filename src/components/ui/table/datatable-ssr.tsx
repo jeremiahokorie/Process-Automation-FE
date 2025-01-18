@@ -177,12 +177,12 @@ export default function DataTableSSR<TData, TValue>({
           </TableHeader>
           <TableBody>
             {table?.getRowModel().rows?.length ? (
-              table?.getRowModel()?.rows?.map((row) => (
+              table?.getRowModel()?.rows?.map((row: any) => (
                 <TableRow
                   key={row.id}
                   data-state={row.getIsSelected() && "selected"}
                 >
-                  {row.getVisibleCells().map((cell) => (
+                  {row.getVisibleCells().map((cell: any) => (
                     <TableCell className="cursor-pointer" key={cell.id}>
                       {flexRender(
                         cell.column.columnDef.cell,
@@ -205,9 +205,9 @@ export default function DataTableSSR<TData, TValue>({
           </TableBody>
           {showFooter && data?.length > 10 && (
             <TableFooter>
-              {table?.getFooterGroups()?.map((footerGroup) => (
+              {table?.getFooterGroups()?.map((footerGroup: any) => (
                 <TableRow key={footerGroup.id} className="">
-                  {footerGroup.headers.map((header) => (
+                  {footerGroup.headers.map((header: any) => (
                     <TableHead key={header.id}>
                       {header.isPlaceholder
                         ? null

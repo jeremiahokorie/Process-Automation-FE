@@ -26,6 +26,7 @@ const buttonVariants = cva(
           "bg-danger text-danger-foreground shadow-custom-inset hover:bg-danger/90",
         flame:
           "bg-flame text-flame-foreground hover:bg-flame/90 active:bg-flame/80",
+        cancel: "text-base",
       },
       size: {
         md: "h-10 px-4 py-2",

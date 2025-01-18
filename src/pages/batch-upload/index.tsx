@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import EventFileUpload from "./batch-file-upload";
 import { Button } from "@/components/ui/button";
 import { DisplayIcon } from "@/components";

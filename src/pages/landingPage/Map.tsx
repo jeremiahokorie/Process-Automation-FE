@@ -1,6 +1,5 @@
 import config from "@/@config";
 import { MdLocationOff } from "react-icons/md";
-// import React, { useEffect } from 'react';
 
 const MapTrack = ({ allowedMap }: { allowedMap: boolean }) => {
   return (
@@ -36,7 +35,7 @@ const MapTrack = ({ allowedMap }: { allowedMap: boolean }) => {
       >
         Premium Bootstrap Themes
       </a>
-      <style jsx>{`
+      <style>{`
         #gmap-canvas img {
           max-width: none !important;
           background: none !important;

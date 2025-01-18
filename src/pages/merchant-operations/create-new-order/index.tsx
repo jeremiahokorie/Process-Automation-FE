@@ -76,7 +76,7 @@ const Shipping = () => {
 
   const { isPending, mutate: createDeliveryPickup } = useMutateDeliveryPickup();
 
-  const methods = useForm<Inputs>({
+  const methods = useForm<any>({
     resolver: yupResolver(shipping),
     mode: "onChange",
     defaultValues: initialValues,
@@ -107,7 +107,7 @@ const Shipping = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeStep, setActiveStep]);
 
-  const processForm: SubmitHandler<Inputs> = async (data) => {
+  const processForm: SubmitHandler<any> = async (data) => {
     const { pickup, pickup2, pickupType, ...remainData } = data;
     console.log(pickup, pickup2, pickupType);
 
