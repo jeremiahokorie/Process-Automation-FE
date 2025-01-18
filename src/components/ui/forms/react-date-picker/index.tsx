@@ -1,5 +1,5 @@
 import ReactDatePicker from "react-datepicker";
-import type { DatePickerProps as ReactDatePickerProps } from "react-datepicker";
+// import type { DatePickerProps as ReactDatePickerProps } from "react-datepicker";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ErrorMessage } from "@hookform/error-message";
 import { Control, Controller } from "react-hook-form";
@@ -15,7 +15,7 @@ import { buttonVariants } from "@/components/ui/button";
 import CustomDateInput from "./custom-date-input";
 
 export interface DatePickerProps<selectsRange extends boolean | undefined>
-  extends Omit<ReactDatePickerProps, "selectsRange" | "onChange"> {
+  extends Omit<any, "selectsRange" | "onChange"> {
   selectsRange?: selectsRange | any;
   control: Control<any>;
   name: string;
