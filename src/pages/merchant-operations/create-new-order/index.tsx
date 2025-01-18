@@ -24,6 +24,7 @@ import useMutateDeliveryPickup from "@/api/shipping/use-mutate-pickup-delivery";
 // import { RequestMethod } from "@/types/enum";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
+import SummaryAlert from "@/components/ui/alert-dialog/summary-alert";
 
 type FieldName = keyof Inputs;
 
@@ -73,6 +74,8 @@ const Shipping = () => {
   //   setActiveStep((prevActiveStep) => prevActiveStep + 1);
   const isLastStep = activeStep === steps.length;
   const [alert, setAlert] = useState(false);
+  const [summary, setSummary] = useState(false);
+  const [successDetails, setSuccessDetails] = useState({});
 
   const { isPending, mutate: createDeliveryPickup } = useMutateDeliveryPickup();
 
@@ -126,7 +129,10 @@ const Shipping = () => {
           toast.success("Successful", {
             description: res?.data?.transStatusDetails,
           });
-          navigate("/dashboard");
+          setSummary(true);
+          setAlert(false);
+          setSuccessDetails(res.data);
+          // navigate("/dashboard");
         } else if (res?.data?.transStatus === "Failed") {
           toast.error("Failed", { description: res?.data?.transStatusDetails });
         }
@@ -213,6 +219,12 @@ const Shipping = () => {
         handleSubmit={methods.handleSubmit(processForm)}
         handleClose={() => setAlert(false)}
         isPending={isPending}
+      />
+      <SummaryAlert
+        open={summary}
+        handleClose={() => navigate("/dashboard")}
+        reload={() => window.location.reload()}
+        successDetails={successDetails}
       />
     </>
   );
