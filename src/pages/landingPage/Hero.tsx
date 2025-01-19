@@ -51,7 +51,7 @@ const Hero = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:min-h-[650px]">
           {/* Brand Info */}
           <div className="flex flex-col lg:justify-center py-16 md:py-10 lg:py-0 relative z-20">
-            <div className="container text-center md:text-left lg:max-w-[520px]">
+            <div className="container text-center md:text-left lg:max-w-[520px] lg:w-[520px] w-[340px]">
               <motion.h1
                 variants={FadeUp(0.6)}
                 initial="initial"
@@ -105,14 +105,14 @@ const Hero = () => {
                   Check
                 </Button>
               </div>
-              <div className="flex gap-2">
+              <div className="flex gap-2 w-full px-4">
                 <div>
                   <h3 className="font-jarkartaBold font-extrabold text-4xl text-deepblue">
                     2000+
                   </h3>
                   <span className="font-light">People trust us</span>
                 </div>
-                <div className="flex relative">
+                <div className="inline-flex relative">
                   <img
                     src={client1}
                     alt="client"
