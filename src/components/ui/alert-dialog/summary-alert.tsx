@@ -1,7 +1,7 @@
 import {
   AlertDialog,
   AlertDialogAction,
-  AlertDialogCancel,
+  // AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
   AlertDialogFooter,
@@ -9,6 +9,7 @@ import {
   AlertDialogTitle,
   // AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Button } from "../button";
 
 interface IProps {
   open: boolean;
@@ -52,13 +53,21 @@ export default function SummaryAlert({
             </div>
           </div>
           <AlertDialogFooter>
-            <AlertDialogCancel onClick={reload}>
-              New Shipment Request
-            </AlertDialogCancel>
-            <AlertDialogAction onClick={handleClose}>
+            <AlertDialogAction
+              onClick={handleClose}
+              className="bg-deepblue hover:bg-deepblue text-white"
+            >
               Dashboard
             </AlertDialogAction>
-            <AlertDialogAction>Print WayBill</AlertDialogAction>
+            <Button
+              onClick={reload}
+              className="bg-flame text-white hover:bg-flame"
+            >
+              New Shipment Request
+            </Button>
+            <AlertDialogAction className="bg-flame text-white hover:bg-flame">
+              Print WayBill
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

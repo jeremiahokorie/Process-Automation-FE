@@ -39,7 +39,11 @@ export default function ConfirmAlert({
             <AlertDialogCancel disabled={isPending} onClick={handleClose}>
               Cancel
             </AlertDialogCancel>
-            <AlertDialogAction disabled={isPending} onClick={handleSubmit}>
+            <AlertDialogAction
+              disabled={isPending}
+              onClick={handleSubmit}
+              className="bg-flame text-white hover:bg-flame"
+            >
               {isPending ? (
                 <div className="flex items-center gap-2">
                   <LoadingSpinner className="text-blue-brand" />

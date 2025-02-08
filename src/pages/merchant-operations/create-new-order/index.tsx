@@ -35,7 +35,7 @@ const initialValues = {
   senderCity: {},
   senderAddress: "",
   senderTownID: {},
-  pickup: "",
+  // pickup: "",
 
   recipientName: "",
   recipientEmail: "",
@@ -43,7 +43,7 @@ const initialValues = {
   recipientCity: {},
   recipientPhone: "",
   recipientTownID: {},
-  pickup2: "",
+  // pickup2: "",
 
   description: "",
   weight: "",
@@ -111,8 +111,8 @@ const Shipping = () => {
   }, [activeStep, setActiveStep]);
 
   const processForm: SubmitHandler<any> = async (data) => {
-    const { pickup, pickup2, pickupType, ...remainData } = data;
-    console.log(pickup, pickup2, pickupType);
+    const { pickupType, ...remainData } = data;
+    console.log(pickupType);
 
     const formattedData = {
       ...remainData,
@@ -138,7 +138,7 @@ const Shipping = () => {
         }
       },
       onError: (err: any) => {
-        toast.success("Failed", { description: err?.data?.transStatusDetails });
+        toast.error("Failed", { description: err?.data?.transStatusDetails });
       },
     });
   };
@@ -166,6 +166,12 @@ const Shipping = () => {
     if (activeStep === 1) return;
     setActiveStep(activeStep - 1);
   }, [activeStep]);
+
+  // const newShipment = () => {
+  //   setSummary(false);
+  //   reset();
+  //   // setActiveStep(1);
+  // };
 
   useEffect(() => {
     if (!open) methods.reset({ ...initialValues });

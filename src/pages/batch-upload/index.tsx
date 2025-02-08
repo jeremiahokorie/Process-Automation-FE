@@ -3,6 +3,8 @@ import EventFileUpload from "./batch-file-upload";
 import { Button } from "@/components/ui/button";
 import { DisplayIcon } from "@/components";
 import { MessagesSquare } from "lucide-react";
+import useMutateBatchUploadShipmentsPickup from "@/api/shipping/use-mutate-bulkpickup";
+import { toast } from "sonner";
 
 const initialState = {
   result: {},
@@ -14,10 +16,22 @@ const initialState = {
 const BatchUpload = () => {
   const [file, setFile] = useState<any>(initialState);
   const resetFile = () => setFile(initialState);
+  const { isPending, mutate: batchUploadPickUp } =
+    useMutateBatchUploadShipmentsPickup();
 
   const processForm = (e: any) => {
     e.preventDefault();
-    console.log({ file });
+    const formData: any = new FormData();
+    formData.append("file", file?.result);
+    batchUploadPickUp(formData, {
+      onSuccess: (res) => {
+        console.log({ res });
+      },
+      onError: (err: any) => {
+        console.log({ err });
+        toast.error("Failed", { description: err?.response?.data?.Message });
+      },
+    });
   };
   return (
     <section>
@@ -43,7 +57,7 @@ const BatchUpload = () => {
               type="submit"
               label="Upload"
               onClick={processForm}
-              // isLoading={isPending}
+              isLoading={isPending}
             />
           </div>
         </form>

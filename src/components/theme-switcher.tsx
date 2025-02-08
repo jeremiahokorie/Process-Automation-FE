@@ -11,9 +11,9 @@ import useTheme from "@/hooks/useTheme";
 export default function ThemeSwitcher() {
   const { setTheme, theme } = useTheme();
 
-  const isActive = (themeName: string) => {
-    return theme === themeName && <CheckIcon className="ml-2 h-4 w-4" />;
-  };
+  // const isActive = (themeName: string) => {
+  //   return theme === themeName && <CheckIcon className="ml-2 h-4 w-4" />;
+  // };
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -30,10 +30,10 @@ export default function ThemeSwitcher() {
           <span>Light</span>
           {theme === "light" && <CheckIcon className="ml-2 h-4 w-4" />}
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setTheme("dark")}>
+        {/* <DropdownMenuItem onClick={() => setTheme("dark")}>
           <span>Dark</span>
           {isActive("dark")}
-        </DropdownMenuItem>
+        </DropdownMenuItem> */}
         <DropdownMenuItem onClick={() => setTheme("custom")}>
           <span>Custom</span>
           {theme === "custom" && <CheckIcon className="ml-2 h-4 w-4" />}

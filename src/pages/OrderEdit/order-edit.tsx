@@ -1,0 +1,733 @@
+import { getOrderByWayBillNumber } from "@/api/shipping/use-get-order-edit";
+import { Button } from "@/components/ui/button";
+import { SelectField, TextField } from "@/components/ui/forms";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useFieldArray, useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import { editshipping } from "@/validations/edit-order-schema";
+import ConfirmAlert from "@/components/ui/alert-dialog/confirm-alert";
+import SummaryAlert from "@/components/ui/alert-dialog/summary-alert";
+import useMutateEditPickup from "@/api/shipping/use-mutate-edit-pickup";
+import { useNavigate } from "react-router-dom";
+// import { toast } from "sonner";
+import useGetCities from "@/api/shipping/use-get-cities";
+import useGetDropOffAddress from "@/api/shipping/use-get-dropoff-address";
+import useGetPaymentTypes from "@/api/shipping/use-get-payment-types";
+import useGetDeliveryOption from "@/api/shipping/use-get-delivery-option";
+import { nairaFormat } from "@/lib/helpers";
+import { pickupType } from "@/lib/constants";
+import AuthHTTP from "@/lib/http-client";
+import { Trash2 } from "lucide-react";
+
+export interface ItemProps {
+  cityCode?: string;
+  cityName: number;
+}
+export interface DeliveryProps {
+  townId: string;
+  townName: string;
+}
+
+// const formatSenderTownID = (senderTownID: any) => {
+//   return senderTownID ? { value: senderTownID, label: senderTownID } : null;
+// };
+// const formatRecipientTownID = (recipientTownID: any) => {
+//   return recipientTownID
+//     ? { value: recipientTownID, label: recipientTownID }
+//     : null;
+// };
+
+const OrderEdit = () => {
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const [waybill, setWayBill] = useState("");
+  const [orderResponse, setOrderResponse] = useState({}) as any;
+  const [showStepper, setShowStepper] = useState(false);
+  const [alert, setAlert] = useState(false);
+  const [summary] = useState(false);
+  const [feeDetails, setFeeDetails] = useState<any>({});
+  const [successDetails] = useState({});
+
+  const { isPending } = useMutateEditPickup();
+
+  const shipOrderItems = orderResponse.shipmentItems;
+
+  const { watch, control, handleSubmit, setValue } = useForm<any>({
+    resolver: yupResolver(editshipping),
+    mode: "onChange",
+    defaultValues: {
+      senderName: "",
+      senderPhone: "",
+      senderEmail: "",
+      senderCity: {},
+      senderAddress: "",
+      senderTownID: {},
+      recipientName: "",
+      recipientEmail: "",
+      recipientAddress: "",
+      recipientCity: {},
+      recipientPhone: "",
+      recipientTownID: {},
+      description: "",
+      weight: "",
+      paymentType: "",
+      deliveryType: "",
+      orderNo: "",
+      pickupType: "",
+      shipmentItems: shipOrderItems,
+    },
+  });
+
+  //   package information starts here
+  const { fields, append, remove, replace } = useFieldArray({
+    control,
+    name: "shipmentItems",
+  });
+
+  const { data: paymentTypes } = useGetPaymentTypes();
+  const { data: deliveryTypes } = useGetDeliveryOption();
+
+  const watchWeight = watch("weight");
+  const watchSenderTown = watch("senderTownID");
+  const watchSenderCity = watch("senderCity");
+  const watchRecipientCity = watch("recipientCity");
+
+  const handleWayBillSubmit = async (e: any) => {
+    e.preventDefault();
+    try {
+      setLoading(true);
+      const response = await getOrderByWayBillNumber({
+        waybillNumber: waybill,
+      });
+
+      console.log({ response });
+
+      setOrderResponse(response[0]);
+      if (response?.length > 0) {
+        setShowStepper(true);
+      }
+      setLoading(false);
+    } catch (error) {
+      console.log({ error });
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    // const data = getValues();
+
+    const calculateFee = {
+      destination: watchRecipientCity,
+      origin: watchSenderCity,
+      // destination: watchRecipientCity?.value,
+      // origin: watchSenderCity?.value,
+      weight: Number(watchWeight),
+      pickupType: "1",
+      onForwardingTownID: watchSenderTown,
+      // onForwardingTownID: watchSenderTown?.value,
+    };
+
+    const fetchDeliveryFee = async () => {
+      try {
+        const response = await AuthHTTP.post(
+          "/api/operations/DeliveryFee",
+          calculateFee,
+        );
+        console.log("Delivery fee response:", response);
+        // setCalculatedFee(response);
+        setFeeDetails(response);
+      } catch (error) {
+        console.error("Error fetching delivery fee:", error);
+      }
+    };
+
+    fetchDeliveryFee(); // Trigger the mutation
+  }, [watchRecipientCity, watchSenderCity, watchSenderTown, watchWeight]);
+
+  const formatPaymentTypes = useMemo(() => {
+    return paymentTypes?.map((item: any) => ({
+      value: item.paymentType,
+      label: item.paymentType,
+    }));
+  }, [paymentTypes]);
+
+  const formatDeliveryTypes = useMemo(() => {
+    return deliveryTypes?.map((item: any) => ({
+      value: item.deliveryTypeName,
+      label: item.deliveryTypeName,
+    }));
+  }, [deliveryTypes]);
+
+  //   sender information starts here
+  const cityCode = watch("senderCity");
+
+  const fetchSenderDataOption = useMemo(() => {
+    const params: any = {};
+    if (cityCode) {
+      params.cityCode = cityCode;
+    }
+    return params;
+  }, [cityCode]);
+
+  const { data: senderCities } = useGetCities();
+  const { data: senderdropoffaddress } = useGetDropOffAddress(
+    fetchSenderDataOption,
+  );
+
+  const formatSenderDeliveryTown = useMemo(() => {
+    return senderdropoffaddress?.map((item: DeliveryProps) => ({
+      value: item.townId,
+      label: item.townName,
+    }));
+  }, [senderdropoffaddress]);
+
+  const formatSenderCities = useMemo(() => {
+    return senderCities?.map((item: ItemProps) => ({
+      value: item.cityCode,
+      label: item.cityName,
+    }));
+  }, [senderCities]);
+
+  const formatSenderCity = useCallback(
+    (senderCity: any) => {
+      const matchedCity = formatSenderCities?.find(
+        (city: any) => city.value === senderCity,
+      );
+      return matchedCity
+        ? matchedCity
+        : { value: senderCity, label: senderCity };
+    },
+    [formatSenderCities],
+  );
+
+  //   recipient information starts here.
+  const recipientCityCode = watch("recipientCity");
+
+  const fetchDataOption = useMemo(() => {
+    const params: any = {};
+    if (recipientCityCode) {
+      params.cityCode = recipientCityCode;
+    }
+    return params;
+  }, [recipientCityCode]);
+
+  const { data: cities } = useGetCities();
+  const { data: dropoffaddress } = useGetDropOffAddress(fetchDataOption);
+
+  const formatDeliveryTown = useMemo(() => {
+    return dropoffaddress?.map((item: DeliveryProps) => ({
+      value: item.townId,
+      label: item.townName,
+    }));
+  }, [dropoffaddress]);
+
+  const formatCities = useMemo(() => {
+    return cities?.map((item: ItemProps) => ({
+      value: item.cityCode,
+      label: item.cityName,
+    }));
+  }, [cities]);
+
+  const formatRecipientCity = useCallback(
+    (recipientCity: any) => {
+      const matchedCity = formatCities?.find(
+        (city: any) => city.value === recipientCity,
+      );
+      return matchedCity
+        ? matchedCity
+        : { value: recipientCity, label: recipientCity };
+    },
+    [formatCities],
+  );
+
+  useEffect(() => {
+    setValue("senderName", orderResponse?.senderName);
+    setValue("senderPhone", orderResponse?.senderPhone);
+    setValue("senderEmail", orderResponse?.senderEmail);
+    setValue("senderAddress", orderResponse?.senderAddress);
+    setValue("senderCity", orderResponse.senderCity);
+    setValue("senderTownID", Number(orderResponse.senderTownID));
+    // setValue("senderCity", formatSenderCity(orderResponse.senderCity));
+    // setValue("senderTownID", formatSenderTownID(orderResponse.senderTownID));
+
+    setValue("recipientName", orderResponse?.recipientName);
+    setValue("recipientCity", orderResponse?.recipientCity);
+    setValue("recipientTownID", Number(orderResponse?.recipientTownID));
+    // setValue(
+    //   "recipientCity",
+    //   formatRecipientCity(orderResponse?.recipientCity)
+    // );
+    // setValue(
+    //   "recipientTownID",
+    //   formatRecipientTownID(orderResponse?.recipientTownID)
+    // );
+    setValue("recipientAddress", orderResponse?.recipientAddress);
+    setValue("recipientPhone", orderResponse?.recipientPhone);
+    setValue("recipientEmail", orderResponse?.recipientEmail);
+
+    setValue("weight", orderResponse?.weight);
+    setValue("description", orderResponse?.description);
+    setValue("orderNo", orderResponse?.orderNo);
+    setValue("pickupType", orderResponse?.pickupType);
+    setValue("paymentType", orderResponse?.paymentType);
+    setValue("deliveryType", orderResponse?.deliveryType);
+
+    if (orderResponse.shipmentItems && orderResponse.shipmentItems.length > 0) {
+      replace(orderResponse.shipmentItems);
+    }
+  }, [formatSenderCity, setValue, orderResponse, formatRecipientCity, replace]);
+
+  const processFormEdit = async (data: any) => {
+    const { pickupType, ...remainData } = data;
+    console.log(pickupType);
+
+    const formattedData = {
+      ...remainData,
+      senderCity: remainData?.senderCity,
+      senderTownID: String(remainData?.senderTownID),
+      recipientCity: remainData?.recipientCity,
+      recipientTownID: String(remainData?.recipientTownID),
+      // senderCity: remainData?.senderCity?.value,
+      // senderTownID: String(remainData?.senderTownID?.value),
+      // recipientCity: remainData?.recipientCity?.value,
+      // recipientTownID: String(remainData?.recipientTownID?.value),
+      pickupType: "1",
+      waybillNumber: orderResponse?.waybillNumber,
+      orderDate: orderResponse?.orderDate,
+      currentStatus: orderResponse?.currentStatus,
+    };
+
+    console.log({ formattedData });
+
+    // editPickUpOrder(formattedData, {
+    //   onSuccess: (res) => {
+    //     if (res?.data?.transStatus === "Success") {
+    //       toast.success("Successful", {
+    //         description: res?.data?.transStatusDetails,
+    //       });
+    //       setSummary(true);
+    //       setAlert(false);
+    //       setSuccessDetails(res.data);
+    //     } else if (res?.data?.transStatus === "Failed") {
+    //       toast.error("Failed", { description: res?.data?.transStatusDetails });
+    //     }
+    //   },
+    //   onError: (err: any) => {
+    //     console.log({ err });
+
+    //     toast.error("Failed", { description: err?.response?.data?.Message });
+    //   },
+    // });
+  };
+
+  return (
+    <section className="p-4">
+      {/* <div className="flex items-center gap-5 py-5">
+        <DisplayIcon icon={<MessagesSquare size={18} color="black" />} />
+        <div>
+          <p className="text-lg font-medium">Edit Order</p>
+          <p className="text-sm text-gray-500">Edit all pending order</p>
+        </div>
+      </div> */}
+      <div>
+        <form className="flex items-center gap-6">
+          <div className="max-w-md">
+            <h2 className="text-base font-bold pb-2">WayBill Number</h2>
+            <input
+              type="text"
+              name="waybill"
+              value={waybill}
+              onChange={(e) => setWayBill(e.target.value)}
+            />
+          </div>
+          <div className="pt-7">
+            <Button
+              className="text-white hover:bg-flame"
+              type="submit"
+              label="Edit"
+              onClick={handleWayBillSubmit}
+              isLoading={loading}
+            />
+          </div>
+        </form>
+      </div>
+      <div className="py-5">
+        {showStepper && (
+          <section>
+            {/* sender information */}
+            <div>
+              <div>
+                <h2 className="text-base font-semibold uppercase">
+                  <span className="bg-deepblue text-white p-2 rounded-md">
+                    Sender Information
+                  </span>
+                </h2>
+                {/* <p className="text-sm leading-6 ">
+                Provide your Sender Information.
+              </p> */}
+                <div className="mt-3 grid lg:grid-cols-1 md:grid-cols-2 gap-x-6 md:gap-y-2 gap-y-2 sm:grid-cols-2">
+                  <div className="grid lg:grid-cols-3 grid-cols-1 gap-3">
+                    <div>
+                      <TextField
+                        label="Sender Name"
+                        control={control}
+                        name="senderName"
+                      />
+                    </div>
+                    <div>
+                      <TextField
+                        label="Sender Phone"
+                        control={control}
+                        name="senderPhone"
+                      />
+                    </div>
+                    <div>
+                      <TextField
+                        label="Sender Email Address"
+                        control={control}
+                        name="senderEmail"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid lg:grid-cols-3 grid-cols-1 gap-3">
+                    <div>
+                      <SelectField
+                        label="Select Pickup City"
+                        name="senderCity"
+                        options={formatCities}
+                        control={control}
+                      />
+                    </div>
+                    <div>
+                      <SelectField
+                        label="Pickup Town"
+                        name="senderTownID"
+                        options={formatSenderDeliveryTown}
+                        control={control}
+                      />
+                    </div>
+                    {/* <div>
+                      <ReactSelect
+                        label="Select Pickup City"
+                        control={control}
+                        name="senderCity"
+                        options={formatSenderCities}
+                        isLoading={isLoadingSenderCities}
+                        isDisabled={isLoadingSenderCities}
+                      />
+                    </div>
+                    <div>
+                      <ReactSelect
+                        label="Pickup Town"
+                        control={control}
+                        name="senderTownID"
+                        options={formatSenderDeliveryTown}
+                        isLoading={isLoadingSenderTown}
+                        isDisabled={isLoadingSenderTown}
+                      />
+                    </div> */}
+                    <div className="">
+                      <TextField
+                        label="Sender Address"
+                        control={control}
+                        name="senderAddress"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {/* recipient information */}
+            <div className="mt-5">
+              <h2 className="text-sm font-semibold leading-7 text-gray-900 uppercase">
+                <span className="bg-deepblue text-white p-2 rounded-md">
+                  Recipient Information
+                </span>
+              </h2>
+              <div className="mt-3 grid lg:grid-cols-1 grid-cols-1 gap-x-6 md:gap-y-2 gap-y-4 sm:grid-cols-2">
+                <div className="grid lg:grid-cols-3 grid-cols-1 gap-3">
+                  <div>
+                    <TextField
+                      label="Recipient Name"
+                      control={control}
+                      name="recipientName"
+                    />
+                  </div>
+                  <div>
+                    <TextField
+                      label="Recipient Phone"
+                      control={control}
+                      name="recipientPhone"
+                    />
+                  </div>
+                  <div className="">
+                    <div>
+                      <TextField
+                        label="Recipient Email Address"
+                        control={control}
+                        name="recipientEmail"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid lg:grid-cols-3 grid-cols-1 gap-3">
+                  <div>
+                    <SelectField
+                      label="Delivery City"
+                      name="recipientCity"
+                      options={formatCities}
+                      control={control}
+                    />
+                  </div>
+                  <div>
+                    <SelectField
+                      label="Delivery Town"
+                      name="recipientTownID"
+                      options={formatDeliveryTown}
+                      control={control}
+                    />
+                  </div>
+                  {/* <div>
+                    <ReactSelect
+                      label="Delivery City"
+                      control={control}
+                      name="recipientCity"
+                      options={formatCities}
+                      isLoading={isLoading}
+                      isDisabled={isLoading}
+                    />
+                  </div>
+                  <div>
+                    <ReactSelect
+                      label="Delivery Town"
+                      control={control}
+                      name="recipientTownID"
+                      options={formatDeliveryTown}
+                      isLoading={isLoadingDeliveryTown}
+                      isDisabled={isLoadingDeliveryTown}
+                    />
+                  </div> */}
+                  <div className="">
+                    <TextField
+                      label="Recipient Town"
+                      control={control}
+                      name="recipientAddress"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+            {/* package information */}
+            <div>
+              <div className="mt-2">
+                <h2 className="text-base font-semibold leading-7 text-gray-900 uppercase">
+                  <span className="bg-deepblue text-white p-2 rounded-md">
+                    Package Information
+                  </span>
+                </h2>
+
+                <div className="mt-3 grid lg:grid-cols-1 md:grid-cols-1 gap-x-6 md:gap-y-4 gap-y-2 sm:grid-cols-2">
+                  <div className=" grid lg:grid-cols-4 md:grid-cols-2 grid-cols-1 gap-3">
+                    <div className="mt-1">
+                      <SelectField
+                        label="Pickup Type"
+                        // disabled
+                        control={control}
+                        options={pickupType}
+                        name="pickupType"
+                      />
+                    </div>
+                    <div className="mt-1">
+                      <SelectField
+                        label="Delivery Type"
+                        // disabled
+                        control={control}
+                        options={formatDeliveryTypes}
+                        name="deliveryType"
+                      />
+                    </div>
+                    <div className="mt-1">
+                      <SelectField
+                        label="Payment Option"
+                        // disabled
+                        control={control}
+                        options={formatPaymentTypes}
+                        name="paymentType"
+                      />
+                    </div>
+                    <div className="mt-2">
+                      <TextField
+                        label="Order No"
+                        control={control}
+                        name="orderNo"
+                      />
+                    </div>
+                  </div>
+                  <div className="grid md:grid-cols-2  grid-cols-1 gap-3">
+                    <div>
+                      <TextField
+                        label="Package Description"
+                        control={control}
+                        name="description"
+                      />
+                    </div>
+                    <div>
+                      <TextField
+                        label="Package Weight(KG)"
+                        control={control}
+                        name="weight"
+                        type="number"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {feeDetails?.data?.totalAmount && (
+                  <>
+                    <h2 className="text-base font-semibold leading-7 text-gray-900 py-3">
+                      Delivery Fee Details
+                    </h2>
+                    <div className="flex md:flex-row flex-col justify-around gap-10 border p-3">
+                      <div className="flex gap-4 items-center justify-between">
+                        <h3 className="text-gray-500 text-base xl:text-base/5">
+                          Delivery Fee:
+                        </h3>
+                        <p className="text-base">
+                          {nairaFormat.format(feeDetails?.data?.deliveryFee)}
+                        </p>
+                      </div>
+                      <div className="flex gap-4 items-center justify-between">
+                        <h3 className="text-gray-500 text-base xl:text-base/5">
+                          VAT Amount:
+                        </h3>
+                        {nairaFormat.format(feeDetails?.data?.vatAmount)}
+                      </div>
+                      <div className="flex gap-4 items-cente justify-between">
+                        <h3 className="text-gray-500 text-base xl:text-base/5">
+                          Total Amount (Delivery Fee + VAT Amount):
+                        </h3>
+                        {nairaFormat.format(feeDetails?.data?.totalAmount)}
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                <h2 className="text-base font-semibold leading-7 text-gray-900 py-5">
+                  Item Details
+                </h2>
+                <div className="flex justify-end">
+                  <Button
+                    className=" text-white hover:bg-flame"
+                    type="button"
+                    label="Add Item"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      append({
+                        itemName: "",
+                        itemUnitCost: "",
+                        itemQuantity: "",
+                        itemColour: "",
+                        itemSize: "",
+                      });
+                    }}
+                  />
+                </div>
+
+                {fields.map((field, index, arr) => {
+                  return (
+                    <div>
+                      <div
+                        className="flex items-center justify-between pt-3"
+                        key={field.id}
+                      >
+                        <h4 className="text-green-600 text-lg">
+                          Shipment Items {index + 1}
+                        </h4>
+                        {arr.length > 1 && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="icon"
+                            onClick={() => remove(index)}
+                          >
+                            <Trash2 size={20} color="red" />
+                          </Button>
+                        )}
+                      </div>
+                      <div className="grid lg:grid-cols-5 md:grid-cols-1 gap-x-6 md:gap-y-4 gap-y-2 sm:grid-cols-2">
+                        <div className="mt-2">
+                          <TextField
+                            label="Item Name"
+                            control={control}
+                            name={`shipmentItems.${index}.itemName`}
+                          />
+                        </div>
+                        <div className="mt-2">
+                          <TextField
+                            label="Item Unit Cost"
+                            control={control}
+                            name={`shipmentItems.${index}.itemUnitCost`}
+                            type="number"
+                          />
+                        </div>
+                        <div className="mt-2">
+                          <TextField
+                            label="Item Quantity"
+                            control={control}
+                            name={`shipmentItems.${index}.itemQuantity`}
+                            type="number"
+                          />
+                        </div>
+                        <div className="mt-2">
+                          <TextField
+                            label="Item Color"
+                            control={control}
+                            name={`shipmentItems.${index}.itemColour`}
+                          />
+                        </div>
+                        <div className="mt-2">
+                          <TextField
+                            label="Item Size"
+                            control={control}
+                            name={`shipmentItems.${index}.itemSize`}
+                            type="number"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="py-5">
+              <Button
+                onClick={() => setAlert(true)}
+                className="bg-flame text-white hover:bg-flame"
+              >
+                Confirm Edit
+              </Button>
+            </div>
+          </section>
+        )}
+
+        <ConfirmAlert
+          open={alert}
+          handleSubmit={handleSubmit(processFormEdit)}
+          handleClose={() => setAlert(false)}
+          isPending={isPending}
+        />
+        <SummaryAlert
+          open={summary}
+          handleClose={() => navigate("/dashboard")}
+          reload={() => window.location.reload()}
+          successDetails={successDetails}
+        />
+      </div>
+    </section>
+  );
+};
+
+export default OrderEdit;

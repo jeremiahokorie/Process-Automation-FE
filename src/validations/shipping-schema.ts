@@ -10,7 +10,7 @@ export const shipping = yup.object({
   senderCity: yup.object().required("Sender City is required"),
   senderAddress: yup.string().required("Sender Address is required"),
   senderTownID: yup.object().required("Sender Town is required"),
-  pickup: yup.string(),
+  // pickup: yup.string(),
 
   recipientName: yup.string().required("Recipient Name is required"),
   recipientEmail: yup
@@ -21,7 +21,7 @@ export const shipping = yup.object({
   recipientCity: yup.object().required("Recipient City is required"),
   recipientPhone: yup.string().required("Recipient Phone is required"),
   recipientTownID: yup.object().required("Recipient Town is required"),
-  pickup2: yup.string(),
+  // pickup2: yup.string(),
 
   description: yup.string().required("Description is required"),
   weight: yup.number().required("Weight is required"),

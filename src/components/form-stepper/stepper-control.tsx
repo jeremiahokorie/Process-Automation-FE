@@ -40,7 +40,10 @@ export default function StepperControl({
         {/* {secongToLastStep ? (
           <Button onClick={triggerAlert}>Get Delivery Fee</Button>
         ) : ( */}
-        <Button onClick={nextStep}>
+        <Button
+          onClick={nextStep}
+          className="bg-flame text-white hover:bg-flame"
+        >
           {beforeLastStep ? "Confirm" : "Next Step"}
         </Button>
       </section>

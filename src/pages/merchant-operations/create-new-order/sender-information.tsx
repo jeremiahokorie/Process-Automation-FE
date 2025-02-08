@@ -1,7 +1,6 @@
 import useGetCities from "@/api/shipping/use-get-cities";
 import useGetDropOffAddress from "@/api/shipping/use-get-dropoff-address";
-import { ReactSelect, SelectField, TextField } from "@/components/ui/forms";
-import { pickuplocation } from "@/lib/constants";
+import { ReactSelect, TextField } from "@/components/ui/forms";
 import { useMemo } from "react";
 import { useFormContext } from "react-hook-form";
 
@@ -20,7 +19,7 @@ const SenderInformation = () => {
     watch,
     // formState: { errors },
   } = useFormContext();
-  const selected = watch("pickup");
+  // const selected = watch("pickup");
   const cityCode = watch("senderCity");
 
   const fetchDataOption = useMemo(() => {
@@ -83,93 +82,43 @@ const SenderInformation = () => {
             </div>
           </div>
 
+          <div className="mt-2">
+            <TextField
+              label="Sender Email Address"
+              control={control}
+              name="senderEmail"
+            />
+          </div>
+
           <div className="grid lg:grid-cols-2 grid-cols-1 gap-3">
-            <div className="mt-2">
-              <TextField
-                label="Sender Email Address"
+            <div>
+              <ReactSelect
+                label="Select Pickup City"
                 control={control}
-                name="senderEmail"
+                name="senderCity"
+                options={formatCities}
+                isLoading={isLoading}
+                isDisabled={isLoading}
               />
             </div>
             <div>
-              <SelectField
-                label="Pickup or Drop-off"
-                // disabled
+              <ReactSelect
+                label="Pickup Town"
                 control={control}
-                options={pickuplocation}
-                name="pickup"
+                name="senderTownID"
+                options={formatDeliveryTown}
+                isLoading={isLoadingDeliveryTown}
+                isDisabled={isLoadingDeliveryTown}
               />
             </div>
           </div>
-          {selected === "my-address" ? (
-            <>
-              <div className="grid lg:grid-cols-2 grid-cols-1 gap-3">
-                <div>
-                  <ReactSelect
-                    label="Pickup City"
-                    control={control}
-                    name="senderCity"
-                    options={formatCities}
-                    isLoading={isLoading}
-                    isDisabled={isLoading}
-                    // closeMenuOnSelect={false}
-                    // isMulti
-                  />
-                </div>
-                <div>
-                  <ReactSelect
-                    label="Pickup Town"
-                    control={control}
-                    name="senderTownID"
-                    options={formatDeliveryTown}
-                    isLoading={isLoadingDeliveryTown}
-                    isDisabled={isLoadingDeliveryTown}
-                  />
-                </div>
-              </div>
-              <div className="mt-0">
-                <TextField
-                  label="Sender Address"
-                  control={control}
-                  name="senderAddress"
-                />
-              </div>
-            </>
-          ) : selected === "rse-location" ? (
-            <>
-              <div className="grid lg:grid-cols-2 grid-cols-1 gap-3">
-                <div>
-                  <ReactSelect
-                    label="Select Pickup City"
-                    control={control}
-                    name="senderCity"
-                    options={formatCities}
-                    isLoading={isLoading}
-                    isDisabled={isLoading}
-                  />
-                </div>
-                <div>
-                  <ReactSelect
-                    label="Pickup Town"
-                    control={control}
-                    name="senderTownID"
-                    options={formatDeliveryTown}
-                    isLoading={isLoadingDeliveryTown}
-                    isDisabled={isLoadingDeliveryTown}
-                  />
-                </div>
-              </div>
-              <div className="">
-                <TextField
-                  label="Sender Address"
-                  control={control}
-                  name="senderAddress"
-                />
-              </div>
-            </>
-          ) : (
-            ""
-          )}
+          <div className="">
+            <TextField
+              label="Sender Address"
+              control={control}
+              name="senderAddress"
+            />
+          </div>
         </div>
       </div>
     </div>
