@@ -32,7 +32,7 @@ export default function ConfirmAlert({
           <AlertDialogHeader className="flex">
             <AlertDialogTitle>Confirm Details</AlertDialogTitle>
             <AlertDialogDescription className="flex flex-col space-y-2">
-              <span>Would you like to proceed with the shipment ?</span>
+              <span>Would you like to proceed with the shipment?</span>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -42,7 +42,7 @@ export default function ConfirmAlert({
             <AlertDialogAction
               disabled={isPending}
               onClick={handleSubmit}
-              className="bg-flame text-white hover:bg-flame"
+              className="bg-green-800 text-white hover:bg-green-800"
             >
               {isPending ? (
                 <div className="flex items-center gap-2">

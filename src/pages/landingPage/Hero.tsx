@@ -11,6 +11,9 @@ import { Button } from "@/components/ui/button";
 import client1 from "../../assets/11.png";
 import client2 from "../../assets/22.png";
 import client3 from "../../assets/33.png";
+import { toast } from "sonner";
+// import axios from "axios";
+import { HTTP } from "@/lib/http-client";
 
 export const FadeUp = (delay: any) => {
   return {
@@ -36,13 +39,26 @@ const Hero = () => {
   const { control, handleSubmit } = useForm<Inputs>({
     resolver: yupResolver(trackSchema),
     defaultValues: {
-      trackingNumber: "",
+      waybillNumber: "",
     },
   });
 
   const processForm: SubmitHandler<Inputs> = async (data) => {
     // loginUser(data);
     console.log({ data });
+    try {
+      const response = HTTP.get("/api/operations/TrackShipment", {
+        params: {
+          waybillNumber: data.waybillNumber,
+        },
+      });
+      console.log({ response });
+    } catch (error: any) {
+      console.log({ error });
+      toast.error("Failed", {
+        description: "Can't confirm status at the moment",
+      });
+    }
   };
   return (
     <>
@@ -86,25 +102,28 @@ const Hero = () => {
                 Deliver your package quickly, cheaply and easily only here, we
                 prioritize the safety of your package.
               </motion.p>
-              <div className="flex gap-3 items-center py-4">
-                <div>
-                  <TextField
-                    // label="From"
-                    name="trackingNumber"
-                    control={control}
-                    // icon={<CiLocationOn size={24} />}
-                    iconPosition="left"
-                    placeholder="Tracking Number"
-                    className="rounded-full max-w-md"
-                  />
+              <form onSubmit={handleSubmit(processForm)}>
+                <div className="flex gap-3 items-center py-4">
+                  <div>
+                    <TextField
+                      // label="From"
+                      name="waybillNumber"
+                      control={control}
+                      // icon={<CiLocationOn size={24} />}
+                      iconPosition="left"
+                      placeholder="Tracking Number"
+                      className="rounded-full max-w-md"
+                    />
+                  </div>
+                  <Button
+                    type="submit"
+                    onClick={handleSubmit(processForm)}
+                    className=" px-6 py-1 rounded-full text-white hover:bg-flame font-medium tracking-tight md:w-32 w-auto"
+                  >
+                    Check
+                  </Button>
                 </div>
-                <Button
-                  onClick={handleSubmit(processForm)}
-                  className=" px-6 py-1 rounded-full text-white hover:bg-flame font-medium tracking-tight md:w-32 w-auto"
-                >
-                  Check
-                </Button>
-              </div>
+              </form>
               <div className="flex gap-2 w-full px-4">
                 <div>
                   <h3 className="font-jarkartaBold font-extrabold text-4xl text-deepblue">

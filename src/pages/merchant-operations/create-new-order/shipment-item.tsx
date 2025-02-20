@@ -4,7 +4,7 @@ const ShipmentItems = ({ shipmentItems }: any) => {
   return (
     <div className="md:p-6">
       <h2 className="text-2xl font-bold mb-6">Shipment Items</h2>
-      <div className="overflow-x-auto max-w-sm md:max-w-md">
+      <div className="overflow-x-auto w-full">
         <table className="min-w-full border-collapse border border-gray-300">
           <thead>
             <tr className="bg-gray-100">

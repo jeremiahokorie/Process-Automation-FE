@@ -11,7 +11,7 @@ type StepperControlType = {
   nextStep: () => void;
   // triggerAlert: () => void;
   beforeLastStep: boolean;
-  secongToLastStep: boolean;
+  // secongToLastStep: boolean;
   isLastStep: boolean;
 };
 

@@ -1,10 +1,16 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import EventFileUpload from "./batch-file-upload";
 import { Button } from "@/components/ui/button";
 import { DisplayIcon } from "@/components";
 import { MessagesSquare } from "lucide-react";
 import useMutateBatchUploadShipmentsPickup from "@/api/shipping/use-mutate-bulkpickup";
 import { toast } from "sonner";
+import {
+  ColumnDef,
+  PaginationState,
+  VisibilityState,
+} from "@tanstack/react-table";
+import DataTableSSR from "@/components/ui/table/datatable-ssr";
 
 const initialState = {
   result: {},
@@ -14,7 +20,21 @@ const initialState = {
 };
 
 const BatchUpload = () => {
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>();
+  const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
+    pageIndex: 0,
+    pageSize: 10,
+  });
+
+  const pagination = useMemo(() => {
+    return {
+      pageIndex,
+      pageSize,
+    };
+  }, [pageIndex, pageSize]);
+
   const [file, setFile] = useState<any>(initialState);
+  // const [data, setData] = useState({});
   const resetFile = () => setFile(initialState);
   const { isPending, mutate: batchUploadPickUp } =
     useMutateBatchUploadShipmentsPickup();
@@ -26,6 +46,7 @@ const BatchUpload = () => {
     batchUploadPickUp(formData, {
       onSuccess: (res) => {
         console.log({ res });
+        console.log("data message", res.data);
       },
       onError: (err: any) => {
         console.log({ err });
@@ -33,6 +54,34 @@ const BatchUpload = () => {
       },
     });
   };
+
+  const columns = useMemo<ColumnDef<any>[]>(
+    () => [
+      {
+        accessorKey: "serialNumber",
+        header: "#",
+        cell: ({ row }: any) => {
+          const serialNumber = row.index + 1;
+          return <span className="font-bold uppercase">{serialNumber}</span>;
+        },
+        enableHiding: false,
+      },
+      {
+        accessorKey: "order",
+        header: "Order ",
+      },
+      {
+        accessorKey: "unit",
+        header: "Unit",
+      },
+      {
+        accessorKey: "united",
+        header: "Amount",
+      },
+    ],
+    [],
+  );
+
   return (
     <section>
       <div className="flex flex-col gap-10 p-4">
@@ -62,6 +111,27 @@ const BatchUpload = () => {
           </div>
         </form>
       </div>
+      <section>
+        <section className="my-5 flex justify-between">
+          <div className="px-5">
+            <h4 className="text-base">Monitor and check all upload</h4>
+          </div>
+        </section>
+        <DataTableSSR
+          data={[]}
+          columns={columns}
+          // pageCount={resourceData?.data?.totalPages}
+          // totalRecords={resourceData?.data?.totalElements}
+          pagination={pagination}
+          setPagination={setPagination}
+          // isLoading={isLoading}
+          // setSearchText={setSearchText}
+          pageSizeOptions={[5, 10, 20, 30, 50]}
+          columnVisibility={columnVisibility}
+          setColumnVisibility={setColumnVisibility}
+          // pageSize={10}
+        />
+      </section>
     </section>
   );
 };

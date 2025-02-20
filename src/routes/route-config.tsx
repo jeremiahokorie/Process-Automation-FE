@@ -8,11 +8,13 @@ import Login from "@/pages/login";
 import CreateNewOrder from "@/pages/merchant-operations/create-new-order";
 import Register from "@/pages/register";
 import LandingPage from "@/pages/landingPage";
-import OrderEdit from "@/pages/OrderEdit";
+import OrderEdit from "@/pages/OrderEdit/order-edit";
 import WalletTopUp from "@/pages/wallet-topup";
 import WayBill from "@/pages/waybill";
 import RequeryTopUp from "@/pages/rquery-topup";
 import BatchUpload from "@/pages/batch-upload";
+import SameDayDelivery from "@/pages/same-day-delivery";
+import NationWideDelivery from "@/pages/nation-wide-delivery";
 
 const routeConfig = [
   {
@@ -37,6 +39,16 @@ const routeConfig = [
         // index: true,
         path: "/register",
         element: <Register />,
+      },
+      {
+        // index: true,
+        path: "/nation-delivery",
+        element: <NationWideDelivery />,
+      },
+      {
+        // index: true,
+        path: "/same-day-delivery",
+        element: <SameDayDelivery />,
       },
     ],
   },

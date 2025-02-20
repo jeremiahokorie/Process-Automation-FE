@@ -25,6 +25,7 @@ import useMutateDeliveryPickup from "@/api/shipping/use-mutate-pickup-delivery";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import SummaryAlert from "@/components/ui/alert-dialog/summary-alert";
+// import useGetMerchantInfo from "@/api/shipping/use-get-merchant-info";
 
 type FieldName = keyof Inputs;
 
@@ -47,10 +48,10 @@ const initialValues = {
 
   description: "",
   weight: "",
-  paymentType: "",
-  deliveryType: "",
+  paymentType: "Prepaid",
+  deliveryType: "Normal Delivery",
   orderNo: "",
-  pickupType: "",
+  pickupType: "1",
 
   shipmentItems: [
     {
@@ -69,7 +70,7 @@ const Shipping = () => {
   const [calculatedFee, setCalculatedFee] = useState({});
   const [activeStep, setActiveStep] = useState(1);
   const beforeLastStep = activeStep === steps.length - 1;
-  const secongToLastStep = activeStep === steps.length - 2;
+  // const secongToLastStep = activeStep === steps.length - 2;
   // const handleNext = () =>
   //   setActiveStep((prevActiveStep) => prevActiveStep + 1);
   const isLastStep = activeStep === steps.length;
@@ -77,7 +78,10 @@ const Shipping = () => {
   const [summary, setSummary] = useState(false);
   const [successDetails, setSuccessDetails] = useState({});
 
+  // const { data: merchantInfo } = useGetMerchantInfo();
   const { isPending, mutate: createDeliveryPickup } = useMutateDeliveryPickup();
+
+  // console.log({ merchantInfo });
 
   const methods = useForm<any>({
     resolver: yupResolver(shipping),
@@ -214,7 +218,6 @@ const Shipping = () => {
             prevStep={prevStep}
             nextStep={nextStep}
             beforeLastStep={beforeLastStep}
-            secongToLastStep={secongToLastStep}
             isLastStep={isLastStep}
             // triggerAlert={triggerAlert}
           />

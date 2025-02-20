@@ -1,0 +1,41 @@
+import * as yup from "yup";
+
+export const nationWideSchema = yup.object({
+  senderName: yup.string().required("Sender Name is required"),
+  senderPhone: yup.string().required("Sender Phone is required"),
+  senderEmail: yup.string(),
+  senderCity: yup.object().required("Sender City is required"),
+  senderAddress: yup.string().required("Sender Address is required"),
+  senderTownID: yup.object().required("Sender Town is required"),
+  // pickup: yup.string(),
+
+  recipientName: yup.string().required("Recipient Name is required"),
+  recipientEmail: yup.string(),
+  recipientAddress: yup.string().required("Recipient Address is required"),
+  recipientCity: yup.object().required("Recipient City is required"),
+  recipientPhone: yup.string().required("Recipient Phone is required"),
+  recipientTownID: yup.object().required("Recipient Town is required"),
+  // pickup2: yup.string(),
+
+  itemDescription: yup.string().required("Description is required"),
+  weight: yup.number().required("Weight is required"),
+  declaredValue: yup.number().optional(),
+  insure: yup.string(),
+  promoCode: yup.string(),
+  orderNo: yup.string().required("Order No is required"),
+  paymentType: yup.string().required("Payment Type is required"),
+  deliveryType: yup.string().required("Delivery Type is required"),
+  pickupType: yup.string().required("Pickup Type Town is required"),
+
+  shipmentItems: yup.array().of(
+    yup.object({
+      itemName: yup.string().required("Item Name is required"),
+      itemUnitCost: yup.number().required("Item Unit Cost is required"),
+      itemQuantity: yup.number().required("Item Quantity is required"),
+      itemColour: yup.string().required("Item Color is required"),
+      itemSize: yup.string().required("Item Size is required"),
+    })
+  ),
+});
+
+export type Inputs = yup.InferType<typeof nationWideSchema>;

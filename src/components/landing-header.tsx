@@ -1,10 +1,15 @@
 import { useState } from "react";
 import logo from "../../public/logo.jpeg";
 import { HiOutlineMenuAlt3 } from "react-icons/hi";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Mail } from "lucide-react";
 import { FaTimes } from "react-icons/fa";
 import { Button } from "./ui/button";
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@/components/ui/hover-card";
 
 const LandingHeader = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -47,6 +52,17 @@ const LandingHeader = () => {
               <a href="#solutions">Solutions</a>
               <a href="#testimonial">Testimonials</a>
               <a href="#contact">Contact us</a>
+              <section className="cursor-pointer">
+                <HoverCard>
+                  <HoverCardTrigger>Deliveries</HoverCardTrigger>
+                  <HoverCardContent>
+                    <div className="flex flex-col items-center justify-center gap-4">
+                      <Link to="/nation-delivery">Nation Wide Delivery</Link>
+                      <Link to="/same-day-delivery">Same Day Delivery</Link>
+                    </div>
+                  </HoverCardContent>
+                </HoverCard>
+              </section>
               <Button
                 icon={<Mail size={24} />}
                 iconPosition="start"
@@ -85,6 +101,8 @@ const LandingHeader = () => {
                   <a onClick={closeMenu} href="#contact">
                     Contact us
                   </a>
+                  <Link to="/nation-delivery">Nation Wide Delivery</Link>
+                  <Link to="/same-day-delivery">Same Day Delivery</Link>
                 </div>
 
                 <div className="flex gap-4 pt-10">

@@ -101,3 +101,14 @@ export const pickupType = [
     value: "2",
   },
 ];
+
+export const insured = [
+  {
+    label: "Yes",
+    value: "Yes",
+  },
+  {
+    label: "No",
+    value: "No",
+  },
+];

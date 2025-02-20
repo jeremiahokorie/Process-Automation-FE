@@ -73,7 +73,7 @@ export default function EventFileUpload({
     <div
       {...getRootProps({
         className: cn(
-          "p-5 bg-gray-100/50 rounded-xl cursor-pointer appearance-none",
+          "p-10 border-2 border-dashed border-gray-400 text-foreground rounded-xl cursor-pointer appearance-none",
           file?.hasFile && "p-0 border-none",
           isDragActive && "p-5",
         ),

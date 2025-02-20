@@ -3,20 +3,14 @@ import * as yup from "yup";
 export const shipping = yup.object({
   senderName: yup.string().required("Sender Name is required"),
   senderPhone: yup.string().required("Sender Phone is required"),
-  senderEmail: yup
-    .string()
-    .required("email is required")
-    .email("Must be a valid email address"),
+  senderEmail: yup.string(),
   senderCity: yup.object().required("Sender City is required"),
   senderAddress: yup.string().required("Sender Address is required"),
   senderTownID: yup.object().required("Sender Town is required"),
   // pickup: yup.string(),
 
   recipientName: yup.string().required("Recipient Name is required"),
-  recipientEmail: yup
-    .string()
-    .required("Recipient email is required")
-    .email("Must be a valid email address"),
+  recipientEmail: yup.string(),
   recipientAddress: yup.string().required("Recipient Address is required"),
   recipientCity: yup.object().required("Recipient City is required"),
   recipientPhone: yup.string().required("Recipient Phone is required"),

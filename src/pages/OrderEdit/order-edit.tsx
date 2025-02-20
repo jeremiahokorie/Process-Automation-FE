@@ -17,7 +17,9 @@ import useGetDeliveryOption from "@/api/shipping/use-get-delivery-option";
 import { nairaFormat } from "@/lib/helpers";
 import { pickupType } from "@/lib/constants";
 import AuthHTTP from "@/lib/http-client";
-import { Trash2 } from "lucide-react";
+import { MessagesSquare, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { DisplayIcon } from "@/components";
 
 export interface ItemProps {
   cityCode?: string;
@@ -28,15 +30,6 @@ export interface DeliveryProps {
   townName: string;
 }
 
-// const formatSenderTownID = (senderTownID: any) => {
-//   return senderTownID ? { value: senderTownID, label: senderTownID } : null;
-// };
-// const formatRecipientTownID = (recipientTownID: any) => {
-//   return recipientTownID
-//     ? { value: recipientTownID, label: recipientTownID }
-//     : null;
-// };
-
 const OrderEdit = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
@@ -44,11 +37,9 @@ const OrderEdit = () => {
   const [orderResponse, setOrderResponse] = useState({}) as any;
   const [showStepper, setShowStepper] = useState(false);
   const [alert, setAlert] = useState(false);
-  const [summary] = useState(false);
+  const [summary, setSummary] = useState(false);
   const [feeDetails, setFeeDetails] = useState<any>({});
-  const [successDetails] = useState({});
-
-  const { isPending } = useMutateEditPickup();
+  const [successDetails, setSuccessDetails] = useState({});
 
   const shipOrderItems = orderResponse.shipmentItems;
 
@@ -86,6 +77,8 @@ const OrderEdit = () => {
 
   const { data: paymentTypes } = useGetPaymentTypes();
   const { data: deliveryTypes } = useGetDeliveryOption();
+  const { isPending: pendingUpdate, mutate: editPickUpOrder } =
+    useMutateEditPickup();
 
   const watchWeight = watch("weight");
   const watchSenderTown = watch("senderTownID");
@@ -246,21 +239,15 @@ const OrderEdit = () => {
     setValue("senderEmail", orderResponse?.senderEmail);
     setValue("senderAddress", orderResponse?.senderAddress);
     setValue("senderCity", orderResponse.senderCity);
-    setValue("senderTownID", Number(orderResponse.senderTownID));
-    // setValue("senderCity", formatSenderCity(orderResponse.senderCity));
-    // setValue("senderTownID", formatSenderTownID(orderResponse.senderTownID));
+    if (orderResponse.senderCity) {
+      setValue("senderTownID", Number(orderResponse.senderTownID));
+    }
 
     setValue("recipientName", orderResponse?.recipientName);
     setValue("recipientCity", orderResponse?.recipientCity);
-    setValue("recipientTownID", Number(orderResponse?.recipientTownID));
-    // setValue(
-    //   "recipientCity",
-    //   formatRecipientCity(orderResponse?.recipientCity)
-    // );
-    // setValue(
-    //   "recipientTownID",
-    //   formatRecipientTownID(orderResponse?.recipientTownID)
-    // );
+    if (orderResponse?.recipientCity) {
+      setValue("recipientTownID", Number(orderResponse?.recipientTownID));
+    }
     setValue("recipientAddress", orderResponse?.recipientAddress);
     setValue("recipientPhone", orderResponse?.recipientPhone);
     setValue("recipientEmail", orderResponse?.recipientEmail);
@@ -297,43 +284,41 @@ const OrderEdit = () => {
       currentStatus: orderResponse?.currentStatus,
     };
 
-    console.log({ formattedData });
-
-    // editPickUpOrder(formattedData, {
-    //   onSuccess: (res) => {
-    //     if (res?.data?.transStatus === "Success") {
-    //       toast.success("Successful", {
-    //         description: res?.data?.transStatusDetails,
-    //       });
-    //       setSummary(true);
-    //       setAlert(false);
-    //       setSuccessDetails(res.data);
-    //     } else if (res?.data?.transStatus === "Failed") {
-    //       toast.error("Failed", { description: res?.data?.transStatusDetails });
-    //     }
-    //   },
-    //   onError: (err: any) => {
-    //     console.log({ err });
-
-    //     toast.error("Failed", { description: err?.response?.data?.Message });
-    //   },
-    // });
+    editPickUpOrder(formattedData, {
+      onSuccess: (res) => {
+        if (res?.data?.transStatus === "Success") {
+          toast.success("Successful", {
+            description: res?.data?.transStatusDetails,
+          });
+          setSummary(true);
+          setAlert(false);
+          setSuccessDetails(res.data);
+        } else if (res?.data?.transStatus === "Failed") {
+          toast.error("Failed", { description: res?.data?.transStatusDetails });
+        }
+      },
+      onError: (err: any) => {
+        console.log({ err });
+        toast.error("Failed", { description: err?.response?.data?.Message });
+      },
+    });
   };
 
   return (
     <section className="p-4">
-      {/* <div className="flex items-center gap-5 py-5">
+      <div className="flex items-center gap-5 py-5">
         <DisplayIcon icon={<MessagesSquare size={18} color="black" />} />
         <div>
           <p className="text-lg font-medium">Edit Order</p>
           <p className="text-sm text-gray-500">Edit all pending order</p>
         </div>
-      </div> */}
+      </div>
       <div>
         <form className="flex items-center gap-6">
           <div className="max-w-md">
             <h2 className="text-base font-bold pb-2">WayBill Number</h2>
             <input
+              placeholder="enter waybill number"
               type="text"
               name="waybill"
               value={waybill}
@@ -342,7 +327,7 @@ const OrderEdit = () => {
           </div>
           <div className="pt-7">
             <Button
-              className="text-white hover:bg-flame"
+              className="text-white hover:bg-flame md:w-36"
               type="submit"
               label="Edit"
               onClick={handleWayBillSubmit}
@@ -429,6 +414,7 @@ const OrderEdit = () => {
                     </div> */}
                     <div className="">
                       <TextField
+                        className="p-3"
                         label="Sender Address"
                         control={control}
                         name="senderAddress"
@@ -514,6 +500,7 @@ const OrderEdit = () => {
                       label="Recipient Town"
                       control={control}
                       name="recipientAddress"
+                      className="p-3"
                     />
                   </div>
                 </div>
@@ -521,7 +508,7 @@ const OrderEdit = () => {
             </div>
             {/* package information */}
             <div>
-              <div className="mt-2">
+              <div className="mt-3">
                 <h2 className="text-base font-semibold leading-7 text-gray-900 uppercase">
                   <span className="bg-deepblue text-white p-2 rounded-md">
                     Package Information
@@ -557,11 +544,12 @@ const OrderEdit = () => {
                         name="paymentType"
                       />
                     </div>
-                    <div className="mt-2">
+                    <div className="mt-1">
                       <TextField
                         label="Order No"
                         control={control}
                         name="orderNo"
+                        className="p-3"
                       />
                     </div>
                   </div>
@@ -717,7 +705,7 @@ const OrderEdit = () => {
           open={alert}
           handleSubmit={handleSubmit(processFormEdit)}
           handleClose={() => setAlert(false)}
-          isPending={isPending}
+          isPending={pendingUpdate}
         />
         <SummaryAlert
           open={summary}

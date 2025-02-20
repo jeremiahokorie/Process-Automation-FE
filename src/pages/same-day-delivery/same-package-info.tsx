@@ -1,0 +1,169 @@
+// import { Trash2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useFormContext } from "react-hook-form";
+// import { Button } from "@/components/ui/button";
+import { SelectField, TextField } from "@/components/ui/forms";
+import { nairaFormat } from "@/lib/helpers";
+import AuthHTTP from "@/lib/http-client";
+import { insured } from "@/lib/constants";
+import { toast } from "sonner";
+
+const DeliveryPackageInfo = ({ setCalculatedFee }: any) => {
+  const { control, getValues, watch } = useFormContext();
+  const [feeDetails, setFeeDetails] = useState<any>({});
+
+  const watchWeight = watch("weight");
+  const watchDeclaredValue = watch("declaredValue");
+  const watchInsureShipment = watch("insureShipment");
+
+  useEffect(() => {
+    const data = getValues();
+
+    const calculateFee = {
+      destination: data?.recipientAddress,
+      origin: data?.senderAddress,
+      weight: Number(watchWeight),
+      declaredValue: watchInsureShipment === "No" ? 0.0 : watchDeclaredValue,
+    };
+
+    const fetchDeliveryFee = async () => {
+      try {
+        const response = await AuthHTTP.post(
+          "api/operations/GetSamedayTariff",
+          calculateFee,
+        );
+        console.log("Delivery fee response:", response);
+        if (response?.data?.totalAmountPayable > 0) {
+          setCalculatedFee(response);
+          setFeeDetails(response);
+        } else
+          toast.error("Failed", {
+            description: response?.data?.responseMessage,
+          });
+      } catch (error) {
+        console.error("Error fetching delivery fee:", error);
+      }
+    };
+
+    fetchDeliveryFee(); // Trigger the mutation
+  }, [
+    getValues,
+    setCalculatedFee,
+    watchWeight,
+    watchDeclaredValue,
+    watchInsureShipment,
+  ]);
+
+  console.log({ feeDetails });
+
+  return (
+    <div>
+      <div>
+        <h2 className="text-base font-semibold leading-7 text-gray-900">
+          Package Information
+        </h2>
+        <p className="mt-1 text-sm leading-6 text-gray-600">
+          Please provide package Information.
+        </p>
+
+        <div className="mt-5 grid lg:grid-cols-1 md:grid-cols-1 gap-x-6 md:gap-y-4 gap-y-2 sm:grid-cols-2">
+          <div className=" grid lg:grid-cols-1 grid-cols-1 gap-3">
+            <div className="mt-2">
+              <TextField
+                label="Package Description"
+                control={control}
+                name="itemDescription"
+              />
+            </div>
+            <div className="mt-2">
+              <TextField label="Item Name" control={control} name="itemName" />
+            </div>
+            <div className=" grid lg:grid-cols-2 grid-cols-1 gap-3">
+              <div className="mt-2">
+                <SelectField
+                  label="Insure?"
+                  // disabled
+                  control={control}
+                  options={insured}
+                  name="insureShipment"
+                />
+              </div>
+              {watchInsureShipment === "Yes" && (
+                <div className="mt-2">
+                  <TextField
+                    label="Declared Value  (Naira)"
+                    control={control}
+                    name="declaredValue"
+                    className="p-3"
+                  />
+                </div>
+              )}
+            </div>
+
+            <div className="mt-2">
+              <TextField
+                label="Package Weight(KG)"
+                control={control}
+                name="weight"
+                type="number"
+              />
+            </div>
+          </div>
+        </div>
+
+        {feeDetails?.data?.totalAmount && (
+          <>
+            <h2 className="text-base font-semibold leading-7 text-gray-900 py-3">
+              Delivery Fee Details
+            </h2>
+            <div className="flex md:flex-row flex-col justify-around gap-10 border p-3">
+              <div className="">
+                <h3 className="text-gray-500 text-base xl:text-base/5">
+                  Distance in KM
+                </h3>
+                <p className="text-base">{feeDetails?.data?.distanceKM}</p>
+              </div>
+              <div className="">
+                <h3 className="text-gray-500 text-base xl:text-base/5">
+                  Delivery Fee:
+                </h3>
+                <p className="text-base">
+                  {nairaFormat.format(feeDetails?.data?.deliveryFee)}
+                </p>
+              </div>
+              <div className="">
+                <h3 className="text-gray-500 text-base xl:text-base/5">
+                  Insurance Amount
+                </h3>
+                <p className="text-base">
+                  {" "}
+                  {nairaFormat.format(feeDetails?.data?.insuranceAmount)}
+                </p>
+              </div>
+              <div className="">
+                <h3 className="text-gray-500 text-base xl:text-base/5">
+                  VAT Amount:
+                </h3>
+                {nairaFormat.format(feeDetails?.data?.vatAmount)}
+              </div>
+              <div className="">
+                <h3 className="text-gray-500 text-base xl:text-base/5">
+                  Payment Gateway Charges:
+                </h3>
+                {nairaFormat.format(feeDetails?.data?.paymentGatewayFee)}
+              </div>
+              <div className="">
+                <h3 className="text-gray-500 text-base xl:text-base/5">
+                  Total Amount Payable
+                </h3>
+                {nairaFormat.format(feeDetails?.data?.totalAmountPayable)}
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default DeliveryPackageInfo;

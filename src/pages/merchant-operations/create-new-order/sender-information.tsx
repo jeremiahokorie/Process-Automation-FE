@@ -1,7 +1,8 @@
 import useGetCities from "@/api/shipping/use-get-cities";
 import useGetDropOffAddress from "@/api/shipping/use-get-dropoff-address";
+import useGetMerchantInfo from "@/api/shipping/use-get-merchant-info";
 import { ReactSelect, TextField } from "@/components/ui/forms";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useFormContext } from "react-hook-form";
 
 export interface ItemProps {
@@ -13,10 +14,19 @@ export interface DeliveryProps {
   townName: string;
 }
 
+// interface MerchantInfoProps {
+//   merchantName: string;
+//   email: string;
+//   merchantAddress: string;
+//   phoneNumber: string;
+//   // srn:string
+// }
+
 const SenderInformation = () => {
   const {
     control,
     watch,
+    setValue,
     // formState: { errors },
   } = useFormContext();
   // const selected = watch("pickup");
@@ -31,6 +41,8 @@ const SenderInformation = () => {
   }, [cityCode]);
 
   const { data: cities, isLoading } = useGetCities();
+
+  const { data: merchantInfo } = useGetMerchantInfo();
   const { data: dropoffaddress, isLoading: isLoadingDeliveryTown } =
     useGetDropOffAddress(fetchDataOption);
 
@@ -47,6 +59,13 @@ const SenderInformation = () => {
       label: item.cityName,
     }));
   }, [cities]);
+
+  useEffect(() => {
+    setValue("senderName", merchantInfo?.merchantName);
+    setValue("senderPhone", merchantInfo?.phoneNumber);
+    setValue("senderEmail", merchantInfo?.email);
+    setValue("senderAddress", merchantInfo?.merchantAddress);
+  }, [setValue, merchantInfo]);
 
   // const formatDeliveryTown = useMemo(() => {
   //   return dropoffaddress?.map((item: any) => ({

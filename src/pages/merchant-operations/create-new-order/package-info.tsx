@@ -31,7 +31,7 @@ const PackageInfo = ({ setCalculatedFee }: any) => {
       origin: data?.senderCity?.value,
       weight: watchWeight,
       pickupType: "1",
-      onForwardingTownID: data.senderTownID?.value,
+      onForwardingTownID: data.recipientTownID?.value,
     };
 
     const fetchDeliveryFee = async () => {
@@ -112,6 +112,7 @@ const PackageInfo = ({ setCalculatedFee }: any) => {
           <div className="grid lg:grid-cols-2 grid-cols-1 gap-3">
             <div className="mt-1">
               <SelectField
+                defaultValue=""
                 label="Pickup Type"
                 // disabled
                 control={control}
@@ -121,6 +122,7 @@ const PackageInfo = ({ setCalculatedFee }: any) => {
             </div>
             <div className="mt-1">
               <TextField
+                className="p-3"
                 label="Package Weight(KG)"
                 control={control}
                 name="weight"
