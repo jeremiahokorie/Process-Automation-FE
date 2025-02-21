@@ -54,9 +54,9 @@ const initialValues = {
   promoCode: "",
   orderNo: "",
 
-  pickupType: "",
-  paymentType: "",
-  deliveryType: "",
+  pickupType: "1",
+  paymentType: "Prepaid",
+  deliveryType: "Normal Delivery",
 
   shipmentItems: [
     {
@@ -220,7 +220,7 @@ const NationWideDelivery = () => {
             <div>
               <p className="text-lg font-medium">Create New Order</p>
               <p className="text-sm text-gray-500">
-                Create new nation wide delivery order{" "}
+                Create nation wide delivery order{" "}
               </p>
             </div>
           </div>

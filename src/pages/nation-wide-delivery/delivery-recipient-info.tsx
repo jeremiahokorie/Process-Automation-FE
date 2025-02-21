@@ -61,14 +61,14 @@ const DeliveryRecipientInfo = () => {
 
         <div className="md:mt-10 mt-5 grid lg:grid-cols-1 grid-cols-1 gap-x-6 md:gap-y-8 gap-y-4 sm:grid-cols-2">
           <div className="grid lg:grid-cols-2 grid-cols-1 gap-3">
-            <div className="mt-2">
+            <div className="mt-1">
               <TextField
                 label="Recipient Name"
                 control={control}
                 name="recipientName"
               />
             </div>
-            <div className="mt-2">
+            <div className="mt-1">
               <TextField
                 label="Recipient Phone"
                 control={control}
@@ -78,7 +78,7 @@ const DeliveryRecipientInfo = () => {
           </div>
 
           <div className="">
-            <div className="mt-2">
+            <div className="">
               <TextField
                 label="Recipient Email Address"
                 control={control}

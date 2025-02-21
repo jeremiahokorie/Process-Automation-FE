@@ -176,7 +176,7 @@ const SameDayDelivery = () => {
             <div>
               <p className="text-lg font-medium">Create New Order</p>
               <p className="text-sm text-gray-500">
-                Create a new same day delivery order{" "}
+                Create same day delivery order{" "}
               </p>
             </div>
           </div>
