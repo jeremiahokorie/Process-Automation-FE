@@ -22,7 +22,7 @@ export interface DeliveryProps {
 // }
 
 const DeliverySenderInformation = () => {
-  const inputRef = useRef(null);
+  const inputRef = useRef<any>(null);
   const {
     control,
     register,

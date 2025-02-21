@@ -25,6 +25,8 @@ import useMutateEditPickup from "@/api/shipping/use-mutate-edit-pickup";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
+type FieldName = keyof EditOrderInputs;
+
 const OrderEdit = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
@@ -33,7 +35,7 @@ const OrderEdit = () => {
   const [activeStep, setActiveStep] = useState(1);
   const [calculatedFee, setCalculatedFee] = useState({});
   const beforeLastStep = activeStep === steps.length - 1;
-  const secongToLastStep = activeStep === steps.length - 2;
+  // const secongToLastStep = activeStep === steps.length - 2;
   // const handleNext = () =>
   //   setActiveStep((prevActiveStep) => prevActiveStep + 1);
   const isLastStep = activeStep === steps.length;
@@ -259,7 +261,6 @@ const OrderEdit = () => {
                 prevStep={prevStep}
                 nextStep={nextStep}
                 beforeLastStep={beforeLastStep}
-                secongToLastStep={secongToLastStep}
                 isLastStep={isLastStep}
                 // triggerAlert={triggerAlert}
               />

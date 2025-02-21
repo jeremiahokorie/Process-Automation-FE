@@ -39,7 +39,7 @@ const Hero = () => {
   const { control, handleSubmit } = useForm<Inputs>({
     resolver: yupResolver(trackSchema),
     defaultValues: {
-      waybillNumber: "",
+      trackingNumber: "",
     },
   });
 
@@ -49,7 +49,7 @@ const Hero = () => {
     try {
       const response = HTTP.get("/api/operations/TrackShipment", {
         params: {
-          waybillNumber: data.waybillNumber,
+          trackingNumber: data.trackingNumber,
         },
       });
       console.log({ response });
@@ -107,7 +107,7 @@ const Hero = () => {
                   <div>
                     <TextField
                       // label="From"
-                      name="waybillNumber"
+                      name="trackingNumber"
                       control={control}
                       // icon={<CiLocationOn size={24} />}
                       iconPosition="left"

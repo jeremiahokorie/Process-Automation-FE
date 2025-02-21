@@ -15,7 +15,7 @@ export interface DeliveryProps {
 }
 
 const DeliveryRecipientInfo = () => {
-  const inputRef = useRef(null);
+  const inputRef = useRef<any>(null);
   const { control, register } = useFormContext();
 
   const { isLoaded } = useJsApiLoader({

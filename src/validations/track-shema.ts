@@ -1,7 +1,7 @@
 import * as yup from "yup";
 
 export const trackSchema = yup.object({
-  waybillNumber: yup.string().required("Tracking Number is required"),
+  trackingNumber: yup.string().required("Tracking Number is required"),
 });
 
 

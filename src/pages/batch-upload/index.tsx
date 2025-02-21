@@ -1,16 +1,16 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import EventFileUpload from "./batch-file-upload";
 import { Button } from "@/components/ui/button";
 import { DisplayIcon } from "@/components";
 import { MessagesSquare } from "lucide-react";
 import useMutateBatchUploadShipmentsPickup from "@/api/shipping/use-mutate-bulkpickup";
 import { toast } from "sonner";
-import {
-  ColumnDef,
-  PaginationState,
-  VisibilityState,
-} from "@tanstack/react-table";
-import DataTableSSR from "@/components/ui/table/datatable-ssr";
+// import {
+//   ColumnDef,
+//   PaginationState,
+//   VisibilityState,
+// } from "@tanstack/react-table";
+// import DataTableSSR from "@/components/ui/table/datatable-ssr";
 
 const initialState = {
   result: {},
@@ -20,18 +20,18 @@ const initialState = {
 };
 
 const BatchUpload = () => {
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>();
-  const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: 10,
-  });
+  // const [columnVisibility, setColumnVisibility] = useState<VisibilityState>();
+  // const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
+  //   pageIndex: 0,
+  //   pageSize: 10,
+  // });
 
-  const pagination = useMemo(() => {
-    return {
-      pageIndex,
-      pageSize,
-    };
-  }, [pageIndex, pageSize]);
+  // const pagination = useMemo(() => {
+  //   return {
+  //     pageIndex,
+  //     pageSize,
+  //   };
+  // }, [pageIndex, pageSize]);
 
   const [file, setFile] = useState<any>(initialState);
   // const [data, setData] = useState({});
@@ -55,32 +55,32 @@ const BatchUpload = () => {
     });
   };
 
-  const columns = useMemo<ColumnDef<any>[]>(
-    () => [
-      {
-        accessorKey: "serialNumber",
-        header: "#",
-        cell: ({ row }: any) => {
-          const serialNumber = row.index + 1;
-          return <span className="font-bold uppercase">{serialNumber}</span>;
-        },
-        enableHiding: false,
-      },
-      {
-        accessorKey: "order",
-        header: "Order ",
-      },
-      {
-        accessorKey: "unit",
-        header: "Unit",
-      },
-      {
-        accessorKey: "united",
-        header: "Amount",
-      },
-    ],
-    [],
-  );
+  // const columns = useMemo<ColumnDef<any>[]>(
+  //   () => [
+  //     {
+  //       accessorKey: "serialNumber",
+  //       header: "#",
+  //       cell: ({ row }: any) => {
+  //         const serialNumber = row.index + 1;
+  //         return <span className="font-bold uppercase">{serialNumber}</span>;
+  //       },
+  //       enableHiding: false,
+  //     },
+  //     {
+  //       accessorKey: "order",
+  //       header: "Order ",
+  //     },
+  //     {
+  //       accessorKey: "unit",
+  //       header: "Unit",
+  //     },
+  //     {
+  //       accessorKey: "united",
+  //       header: "Amount",
+  //     },
+  //   ],
+  //   [],
+  // );
 
   return (
     <section>
@@ -117,7 +117,7 @@ const BatchUpload = () => {
             <h4 className="text-base">Monitor and check all upload</h4>
           </div>
         </section>
-        <DataTableSSR
+        {/* <DataTableSSR
           data={[]}
           columns={columns}
           // pageCount={resourceData?.data?.totalPages}
@@ -130,7 +130,7 @@ const BatchUpload = () => {
           columnVisibility={columnVisibility}
           setColumnVisibility={setColumnVisibility}
           // pageSize={10}
-        />
+        /> */}
       </section>
     </section>
   );
