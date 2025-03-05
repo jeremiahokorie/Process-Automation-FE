@@ -1,5 +1,5 @@
 // import { Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useFormContext } from "react-hook-form";
 // import { Button } from "@/components/ui/button";
 import { SelectField, TextField } from "@/components/ui/forms";
@@ -7,52 +7,105 @@ import { nairaFormat } from "@/lib/helpers";
 import AuthHTTP from "@/lib/http-client";
 import { insured } from "@/lib/constants";
 import { toast } from "sonner";
+import FeeDetailsSkeletonLoader from "@/components/FeeDetailsSkeletonLoader";
 
 const DeliveryPackageInfo = ({ setCalculatedFee }: any) => {
-  const { control, getValues, watch } = useFormContext();
+  const { control, getValues, watch, setValue } = useFormContext();
   const [feeDetails, setFeeDetails] = useState<any>({});
+  const [loading, setLoading] = useState(false);
 
-  const watchWeight = watch("weight");
+  // const watchWeight = watch("weight");
   const watchDeclaredValue = watch("declaredValue");
   const watchInsureShipment = watch("insureShipment");
 
-  useEffect(() => {
+  const fetchDeliveryFee = useCallback(async () => {
     const data = getValues();
 
     const calculateFee = {
       destination: data?.recipientAddress,
       origin: data?.senderAddress,
-      weight: Number(watchWeight),
-      declaredValue: watchInsureShipment === "No" ? 0.0 : watchDeclaredValue,
+      weight: Number(0),
+      declaredValue:
+        watchInsureShipment === "No" ? 0.0 : Number(watchDeclaredValue),
     };
 
-    const fetchDeliveryFee = async () => {
-      try {
-        const response = await AuthHTTP.post(
-          "api/operations/GetSamedayTariff",
-          calculateFee,
-        );
-        console.log("Delivery fee response:", response);
-        if (response?.data?.totalAmountPayable > 0) {
-          setCalculatedFee(response);
-          setFeeDetails(response);
-        } else
-          toast.error("Failed", {
-            description: response?.data?.responseMessage,
-          });
-      } catch (error) {
-        console.error("Error fetching delivery fee:", error);
+    setLoading(true);
+    try {
+      const response = await AuthHTTP.post(
+        "api/operations/GetSamedayTariff",
+        calculateFee,
+      );
+      console.log("Delivery fee response:", response);
+      if (response?.data?.totalAmountPayable > 0) {
+        setCalculatedFee(response);
+        setFeeDetails(response);
+      } else {
+        toast.error("Failed", {
+          description: response?.data?.responseMessage,
+        });
       }
-    };
+    } catch (error) {
+      console.error("Error fetching delivery fee:", error);
+      toast.error("Error calculating delivery fee");
+    } finally {
+      setLoading(false);
+    }
+  }, [getValues, setCalculatedFee, watchInsureShipment, watchDeclaredValue]);
 
-    fetchDeliveryFee(); // Trigger the mutation
-  }, [
-    getValues,
-    setCalculatedFee,
-    watchWeight,
-    watchDeclaredValue,
-    watchInsureShipment,
-  ]);
+  useEffect(() => {
+    setValue("weight", "BIKE SIZE SHIPMENT");
+  }, [setValue]);
+
+  useEffect(() => {
+    // Additional check to ensure required data is available
+    const data = getValues();
+    if (data?.recipientAddress && data?.senderAddress) {
+      fetchDeliveryFee();
+    }
+  }, [fetchDeliveryFee, getValues]);
+
+  // useEffect(() => {
+  //   const data = getValues();
+  //   setValue("weight", "BIKE SIZE SHIPMENT");
+
+  //   const calculateFee = {
+  //     destination: data?.recipientAddress,
+  //     origin: data?.senderAddress,
+  //     weight: Number(0),
+  //     declaredValue: watchInsureShipment === "No" ? 0.0 : watchDeclaredValue,
+  //   };
+
+  //   const fetchDeliveryFee = async () => {
+  //     setLoading(true);
+  //     try {
+  //       const response = await AuthHTTP.post(
+  //         "api/operations/GetSamedayTariff",
+  //         calculateFee
+  //       );
+  //       console.log("Delivery fee response:", response);
+  //       if (response?.data?.totalAmountPayable > 0) {
+  //         setCalculatedFee(response);
+  //         setFeeDetails(response);
+  //       } else
+  //         toast.error("Failed", {
+  //           description: response?.data?.responseMessage,
+  //         });
+  //     } catch (error) {
+  //       console.error("Error fetching delivery fee:", error);
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   };
+
+  //   fetchDeliveryFee(); // Trigger the mutation
+  // }, [
+  //   getValues,
+  //   setCalculatedFee,
+  //   watchWeight,
+  //   watchDeclaredValue,
+  //   watchInsureShipment,
+  //   setValue,
+  // ]);
 
   console.log({ feeDetails });
 
@@ -102,64 +155,71 @@ const DeliveryPackageInfo = ({ setCalculatedFee }: any) => {
 
             <div className="mt-2">
               <TextField
-                label="Package Weight(KG)"
+                disabled
+                label="Package Weight"
                 control={control}
                 name="weight"
-                type="number"
+                // type="number"
               />
             </div>
           </div>
         </div>
 
-        {feeDetails?.data?.totalAmount && (
-          <>
-            <h2 className="text-base font-semibold leading-7 text-gray-900 py-3">
-              Delivery Fee Details
-            </h2>
-            <div className="flex md:flex-row flex-col justify-around gap-10 border p-3">
-              <div className="">
-                <h3 className="text-gray-500 text-base xl:text-base/5">
-                  Distance in KM
-                </h3>
-                <p className="text-base">{feeDetails?.data?.distanceKM}</p>
+        {loading ? (
+          <div className="pt-4">
+            <FeeDetailsSkeletonLoader />
+          </div>
+        ) : (
+          feeDetails?.data?.totalAmount > 0 && (
+            <>
+              <h2 className="text-base font-semibold leading-7 text-gray-900 py-3">
+                Delivery Fee Details
+              </h2>
+              <div className="flex md:flex-row flex-col justify-around gap-10 border p-3">
+                <div className="">
+                  <h3 className="text-gray-500 text-base xl:text-base/5">
+                    Distance in KM
+                  </h3>
+                  <p className="text-base">{feeDetails?.data?.distanceKM}</p>
+                </div>
+                <div className="">
+                  <h3 className="text-gray-500 text-base xl:text-base/5">
+                    Delivery Fee:
+                  </h3>
+                  <p className="text-base">
+                    {nairaFormat.format(feeDetails?.data?.deliveryFee)}
+                  </p>
+                </div>
+                <div className="">
+                  <h3 className="text-gray-500 text-base xl:text-base/5">
+                    Insurance Amount
+                  </h3>
+                  <p className="text-base">
+                    {" "}
+                    {nairaFormat.format(feeDetails?.data?.insuranceAmount)}
+                  </p>
+                </div>
+                <div className="">
+                  <h3 className="text-gray-500 text-base xl:text-base/5">
+                    VAT Amount:
+                  </h3>
+                  {nairaFormat.format(feeDetails?.data?.vatAmount)}
+                </div>
+                <div className="">
+                  <h3 className="text-gray-500 text-base xl:text-base/5">
+                    Payment Gateway Charges:
+                  </h3>
+                  {nairaFormat.format(feeDetails?.data?.paymentGatewayFee)}
+                </div>
+                <div className="">
+                  <h3 className="text-gray-500 text-base xl:text-base/5">
+                    Total Amount Payable
+                  </h3>
+                  {nairaFormat.format(feeDetails?.data?.totalAmountPayable)}
+                </div>
               </div>
-              <div className="">
-                <h3 className="text-gray-500 text-base xl:text-base/5">
-                  Delivery Fee:
-                </h3>
-                <p className="text-base">
-                  {nairaFormat.format(feeDetails?.data?.deliveryFee)}
-                </p>
-              </div>
-              <div className="">
-                <h3 className="text-gray-500 text-base xl:text-base/5">
-                  Insurance Amount
-                </h3>
-                <p className="text-base">
-                  {" "}
-                  {nairaFormat.format(feeDetails?.data?.insuranceAmount)}
-                </p>
-              </div>
-              <div className="">
-                <h3 className="text-gray-500 text-base xl:text-base/5">
-                  VAT Amount:
-                </h3>
-                {nairaFormat.format(feeDetails?.data?.vatAmount)}
-              </div>
-              <div className="">
-                <h3 className="text-gray-500 text-base xl:text-base/5">
-                  Payment Gateway Charges:
-                </h3>
-                {nairaFormat.format(feeDetails?.data?.paymentGatewayFee)}
-              </div>
-              <div className="">
-                <h3 className="text-gray-500 text-base xl:text-base/5">
-                  Total Amount Payable
-                </h3>
-                {nairaFormat.format(feeDetails?.data?.totalAmountPayable)}
-              </div>
-            </div>
-          </>
+            </>
+          )
         )}
       </div>
     </div>

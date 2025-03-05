@@ -1,16 +1,19 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import EventFileUpload from "./batch-file-upload";
 import { Button } from "@/components/ui/button";
 import { DisplayIcon } from "@/components";
 import { MessagesSquare } from "lucide-react";
 import useMutateBatchUploadShipmentsPickup from "@/api/shipping/use-mutate-bulkpickup";
 import { toast } from "sonner";
-// import {
-//   ColumnDef,
-//   PaginationState,
-//   VisibilityState,
-// } from "@tanstack/react-table";
-// import DataTableSSR from "@/components/ui/table/datatable-ssr";
+import {
+  ColumnDef,
+  PaginationState,
+  VisibilityState,
+} from "@tanstack/react-table";
+import DataTableSSR from "@/components/ui/table/datatable-ssr";
+import { getTableStatus } from "@/lib/table-status";
+import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
 
 const initialState = {
   result: {},
@@ -20,18 +23,19 @@ const initialState = {
 };
 
 const BatchUpload = () => {
-  // const [columnVisibility, setColumnVisibility] = useState<VisibilityState>();
-  // const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
-  //   pageIndex: 0,
-  //   pageSize: 10,
-  // });
+  const [uploadData, setUploadData] = useState([]);
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>();
+  const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
+    pageIndex: 0,
+    pageSize: 10,
+  });
 
-  // const pagination = useMemo(() => {
-  //   return {
-  //     pageIndex,
-  //     pageSize,
-  //   };
-  // }, [pageIndex, pageSize]);
+  const pagination = useMemo(() => {
+    return {
+      pageIndex,
+      pageSize,
+    };
+  }, [pageIndex, pageSize]);
 
   const [file, setFile] = useState<any>(initialState);
   // const [data, setData] = useState({});
@@ -43,9 +47,11 @@ const BatchUpload = () => {
     e.preventDefault();
     const formData: any = new FormData();
     formData.append("file", file?.result);
+
     batchUploadPickUp(formData, {
       onSuccess: (res) => {
         console.log({ res });
+        setUploadData(res?.data);
         console.log("data message", res.data);
       },
       onError: (err: any) => {
@@ -55,32 +61,62 @@ const BatchUpload = () => {
     });
   };
 
-  // const columns = useMemo<ColumnDef<any>[]>(
-  //   () => [
-  //     {
-  //       accessorKey: "serialNumber",
-  //       header: "#",
-  //       cell: ({ row }: any) => {
-  //         const serialNumber = row.index + 1;
-  //         return <span className="font-bold uppercase">{serialNumber}</span>;
-  //       },
-  //       enableHiding: false,
-  //     },
-  //     {
-  //       accessorKey: "order",
-  //       header: "Order ",
-  //     },
-  //     {
-  //       accessorKey: "unit",
-  //       header: "Unit",
-  //     },
-  //     {
-  //       accessorKey: "united",
-  //       header: "Amount",
-  //     },
-  //   ],
-  //   [],
-  // );
+  const columns = useMemo<ColumnDef<any>[]>(
+    () => [
+      {
+        accessorKey: "serialNumber",
+        header: "#",
+        cell: ({ row }: any) => {
+          const serialNumber = row.index + 1;
+          return <span className="font-bold uppercase">{serialNumber}</span>;
+        },
+        enableHiding: false,
+      },
+      {
+        accessorKey: "itemName",
+        header: "Item Name ",
+      },
+      {
+        accessorKey: "pickupLocation",
+        header: "Pickup Location",
+      },
+      {
+        accessorKey: "deliveryLocation",
+        header: "Delivery Location",
+      },
+      {
+        accessorKey: "weight",
+        header: "Weight (KG)",
+      },
+      {
+        accessorKey: "orderNo",
+        header: "Order No",
+      },
+      {
+        accessorKey: "uploadStatus",
+        header: "Upload Status",
+        cell: ({ row }) => {
+          const rowStatus = row.getValue("uploadStatus");
+          const statusInfo = getTableStatus(rowStatus as any);
+          return (
+            <Badge variant={statusInfo.variant as any}>
+              <div
+                className={cn("mr-1 h-2 w-2 rounded-full", statusInfo.bgColor)}
+              />
+              {statusInfo.title}
+            </Badge>
+          );
+        },
+      },
+      {
+        accessorKey: "comments",
+        header: "Comment",
+      },
+    ],
+    [],
+  );
+
+  console.log({ uploadData });
 
   return (
     <section>
@@ -117,8 +153,8 @@ const BatchUpload = () => {
             <h4 className="text-base">Monitor and check all upload</h4>
           </div>
         </section>
-        {/* <DataTableSSR
-          data={[]}
+        <DataTableSSR
+          data={uploadData}
           columns={columns}
           // pageCount={resourceData?.data?.totalPages}
           // totalRecords={resourceData?.data?.totalElements}
@@ -130,7 +166,7 @@ const BatchUpload = () => {
           columnVisibility={columnVisibility}
           setColumnVisibility={setColumnVisibility}
           // pageSize={10}
-        /> */}
+        />
       </section>
     </section>
   );

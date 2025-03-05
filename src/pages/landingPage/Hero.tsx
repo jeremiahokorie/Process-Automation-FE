@@ -67,7 +67,7 @@ const Hero = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:min-h-[650px]">
           {/* Brand Info */}
           <div className="flex flex-col lg:justify-center py-16 md:py-10 lg:py-0 relative z-20">
-            <div className="container text-center md:text-left lg:max-w-[520px] lg:w-[520px] w-[340px]">
+            <div className="container text-center md:text-left lg:max-w-[520px] lg:w-[520px] w-[366px]">
               <motion.h1
                 variants={FadeUp(0.6)}
                 initial="initial"
@@ -97,13 +97,13 @@ const Hero = () => {
                 variants={FadeUp(0.8)}
                 initial="initial"
                 animate="animate"
-                className="flex mt-5 lg:text-base justify-center md:justify-start font-jarkartaRegular"
+                className="flex mt-7 lg:text-base justify-center md:justify-start font-jarkartaRegular"
               >
                 Deliver your package quickly, cheaply and easily only here, we
                 prioritize the safety of your package.
               </motion.p>
               <form onSubmit={handleSubmit(processForm)}>
-                <div className="flex gap-3 items-center py-4">
+                <div className="flex gap-3 items-center py-6">
                   <div>
                     <TextField
                       // label="From"
@@ -112,13 +112,13 @@ const Hero = () => {
                       // icon={<CiLocationOn size={24} />}
                       iconPosition="left"
                       placeholder="Tracking Number"
-                      className="rounded-full max-w-md"
+                      className="rounded-xl max-w-md"
                     />
                   </div>
                   <Button
                     type="submit"
                     onClick={handleSubmit(processForm)}
-                    className=" px-6 py-1 rounded-full text-white hover:bg-flame font-medium tracking-tight md:w-32 w-auto"
+                    className=" px-6 py-1 rounded-xl text-white hover:bg-flame font-medium tracking-tight md:w-32 w-auto"
                   >
                     Check
                   </Button>

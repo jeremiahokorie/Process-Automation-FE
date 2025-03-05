@@ -15,6 +15,7 @@ interface IProps {
   open: boolean;
   isPending?: boolean;
   handleClose: () => void;
+  handlePrint: (waybillNumber: any) => void;
   reload: () => void;
   successDetails: any;
   //   handleSubmit: () => void;
@@ -25,6 +26,7 @@ export default function SummaryAlertSameDay({
   handleClose,
   successDetails,
   reload,
+  handlePrint,
 }: IProps) {
   return (
     <div>
@@ -70,10 +72,15 @@ export default function SummaryAlertSameDay({
                 New Shipment
               </Button>
             </div>
-
-            {/* <AlertDialogAction className="bg-flame text-white hover:bg-flame">
+            <div className="mb-3">
+              <Button
+                // onClick={() => handlePrint(successDetails?.waybillNumber)}
+                onClick={handlePrint}
+                className="bg-flame text-white hover:bg-flame w-full"
+              >
                 Print WayBill
-              </AlertDialogAction> */}
+              </Button>
+            </div>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

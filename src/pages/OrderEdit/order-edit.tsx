@@ -20,6 +20,8 @@ import AuthHTTP from "@/lib/http-client";
 import { MessagesSquare, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { DisplayIcon } from "@/components";
+import config from "@/@config";
+import FeeDetailsSkeletonLoader from "@/components/FeeDetailsSkeletonLoader";
 
 export interface ItemProps {
   cityCode?: string;
@@ -33,15 +35,17 @@ export interface DeliveryProps {
 const OrderEdit = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [calculatingFee, setCalculatingFee] = useState(false);
   const [waybill, setWayBill] = useState("");
   const [orderResponse, setOrderResponse] = useState({}) as any;
   const [showStepper, setShowStepper] = useState(false);
   const [alert, setAlert] = useState(false);
   const [summary, setSummary] = useState(false);
   const [feeDetails, setFeeDetails] = useState<any>({});
-  const [successDetails, setSuccessDetails] = useState({});
+  const [successDetails, setSuccessDetails] = useState<any>({});
+  const [getWayBill, setGetWayBill] = useState("");
 
-  const shipOrderItems = orderResponse.shipmentItems;
+  const shipOrderItems = orderResponse?.shipmentItems;
 
   const { watch, control, handleSubmit, setValue } = useForm<any>({
     resolver: yupResolver(editshipping),
@@ -106,36 +110,61 @@ const OrderEdit = () => {
     }
   };
 
-  useEffect(() => {
-    // const data = getValues();
-
+  const fetchDeliveryFee = useCallback(async () => {
     const calculateFee = {
       destination: watchRecipientCity,
       origin: watchSenderCity,
-      // destination: watchRecipientCity?.value,
-      // origin: watchSenderCity?.value,
       weight: Number(watchWeight),
       pickupType: "1",
       onForwardingTownID: watchSenderTown,
-      // onForwardingTownID: watchSenderTown?.value,
     };
-
-    const fetchDeliveryFee = async () => {
-      try {
-        const response = await AuthHTTP.post(
-          "/api/operations/DeliveryFee",
-          calculateFee,
-        );
-        console.log("Delivery fee response:", response);
-        // setCalculatedFee(response);
-        setFeeDetails(response);
-      } catch (error) {
-        console.error("Error fetching delivery fee:", error);
-      }
-    };
-
-    fetchDeliveryFee(); // Trigger the mutation
+    setCalculatingFee(true);
+    try {
+      const response = await AuthHTTP.post(
+        "/api/operations/DeliveryFee",
+        calculateFee,
+      );
+      console.log("Delivery fee response:", response);
+      // setCalculatedFee(response);
+      setFeeDetails(response);
+    } catch (error) {
+      console.error("Error fetching delivery fee:", error);
+    } finally {
+      setCalculatingFee(false);
+    }
   }, [watchRecipientCity, watchSenderCity, watchSenderTown, watchWeight]);
+
+  useEffect(() => {
+    if (watchWeight) {
+      fetchDeliveryFee();
+    }
+  }, [fetchDeliveryFee, watchWeight]);
+
+  // useEffect(() => {
+  //   const calculateFee = {
+  //     destination: watchRecipientCity,
+  //     origin: watchSenderCity,
+  //     weight: Number(watchWeight),
+  //     pickupType: "1",
+  //     onForwardingTownID: watchSenderTown,
+  //   };
+
+  //   const fetchDeliveryFee = async () => {
+  //     try {
+  //       const response = await AuthHTTP.post(
+  //         "/api/operations/DeliveryFee",
+  //         calculateFee
+  //       );
+  //       console.log("Delivery fee response:", response);
+  //       // setCalculatedFee(response);
+  //       setFeeDetails(response);
+  //     } catch (error) {
+  //       console.error("Error fetching delivery fee:", error);
+  //     }
+  //   };
+
+  //   fetchDeliveryFee(); // Trigger the mutation
+  // }, [watchRecipientCity, watchSenderCity, watchSenderTown, watchWeight]);
 
   const formatPaymentTypes = useMemo(() => {
     return paymentTypes?.map((item: any) => ({
@@ -238,9 +267,9 @@ const OrderEdit = () => {
     setValue("senderPhone", orderResponse?.senderPhone);
     setValue("senderEmail", orderResponse?.senderEmail);
     setValue("senderAddress", orderResponse?.senderAddress);
-    setValue("senderCity", orderResponse.senderCity);
-    if (orderResponse.senderCity) {
-      setValue("senderTownID", Number(orderResponse.senderTownID));
+    setValue("senderCity", orderResponse?.senderCity);
+    if (orderResponse?.senderCity) {
+      setValue("senderTownID", Number(orderResponse?.senderTownID));
     }
 
     setValue("recipientName", orderResponse?.recipientName);
@@ -259,8 +288,11 @@ const OrderEdit = () => {
     setValue("paymentType", orderResponse?.paymentType);
     setValue("deliveryType", orderResponse?.deliveryType);
 
-    if (orderResponse.shipmentItems && orderResponse.shipmentItems.length > 0) {
-      replace(orderResponse.shipmentItems);
+    if (
+      orderResponse?.shipmentItems &&
+      orderResponse.shipmentItems.length > 0
+    ) {
+      replace(orderResponse?.shipmentItems);
     }
   }, [formatSenderCity, setValue, orderResponse, formatRecipientCity, replace]);
 
@@ -293,6 +325,7 @@ const OrderEdit = () => {
           setSummary(true);
           setAlert(false);
           setSuccessDetails(res.data);
+          setGetWayBill(res?.data?.waybillNumber);
         } else if (res?.data?.transStatus === "Failed") {
           toast.error("Failed", { description: res?.data?.transStatusDetails });
         }
@@ -302,6 +335,36 @@ const OrderEdit = () => {
         toast.error("Failed", { description: err?.response?.data?.Message });
       },
     });
+  };
+
+  // PRINT WAYBILL  printWaybillByWayBillNumber
+  const handlePrint = () => {
+    // Construct the URL for the waybill PDF
+    // const printUrl = `${config.wayBillPrintBaseUrl}?WaybillNumber=${waybillNumber}`;
+    const printUrl = `${config.wayBillPrintBaseUrl}/GuestReports/PrintSingleWaybill.aspx?WaybillNumber=${getWayBill}`;
+
+    // Define popup window size and position
+    const width = 800;
+    const height = 900;
+    const left = window.screen.width / 2 - width / 2;
+    const top = window.screen.height / 2 - height / 2;
+
+    const isMobile =
+      /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
+      window.innerWidth < 768;
+
+    // window.open(printUrl, "_blank");
+    if (isMobile) {
+      // Open in a new tab on mobile
+      window.open(printUrl, "_blank");
+    } else {
+      // Open a popup window on desktop
+      window.open(
+        printUrl,
+        "PrintWaybillWindow",
+        `width=${width},height=${height},top=${top},left=${left},resizable=yes,scrollbars=yes`,
+      );
+    }
   };
 
   return (
@@ -572,34 +635,40 @@ const OrderEdit = () => {
                   </div>
                 </div>
 
-                {feeDetails?.data?.totalAmount && (
-                  <>
-                    <h2 className="text-base font-semibold leading-7 text-gray-900 py-3">
-                      Delivery Fee Details
-                    </h2>
-                    <div className="flex md:flex-row flex-col justify-around gap-10 border p-3">
-                      <div className="flex gap-4 items-center justify-between">
-                        <h3 className="text-gray-500 text-base xl:text-base/5">
-                          Delivery Fee:
-                        </h3>
-                        <p className="text-base">
-                          {nairaFormat.format(feeDetails?.data?.deliveryFee)}
-                        </p>
+                {calculatingFee ? (
+                  <div className="pt-4">
+                    <FeeDetailsSkeletonLoader />
+                  </div>
+                ) : (
+                  feeDetails?.data?.totalAmount > 0 && (
+                    <>
+                      <h2 className="text-base font-semibold leading-7 text-gray-900 py-3">
+                        Delivery Fee Details
+                      </h2>
+                      <div className="flex md:flex-row flex-col justify-around gap-10 border p-3">
+                        <div className="flex gap-4 items-center justify-between">
+                          <h3 className="text-gray-500 text-base xl:text-base/5">
+                            Delivery Fee:
+                          </h3>
+                          <p className="text-base">
+                            {nairaFormat.format(feeDetails?.data?.deliveryFee)}
+                          </p>
+                        </div>
+                        <div className="flex gap-4 items-center justify-between">
+                          <h3 className="text-gray-500 text-base xl:text-base/5">
+                            VAT Amount:
+                          </h3>
+                          {nairaFormat.format(feeDetails?.data?.vatAmount)}
+                        </div>
+                        <div className="flex gap-4 items-cente justify-between">
+                          <h3 className="text-gray-500 text-base xl:text-base/5">
+                            Total Amount (Delivery Fee + VAT Amount):
+                          </h3>
+                          {nairaFormat.format(feeDetails?.data?.totalAmount)}
+                        </div>
                       </div>
-                      <div className="flex gap-4 items-center justify-between">
-                        <h3 className="text-gray-500 text-base xl:text-base/5">
-                          VAT Amount:
-                        </h3>
-                        {nairaFormat.format(feeDetails?.data?.vatAmount)}
-                      </div>
-                      <div className="flex gap-4 items-cente justify-between">
-                        <h3 className="text-gray-500 text-base xl:text-base/5">
-                          Total Amount (Delivery Fee + VAT Amount):
-                        </h3>
-                        {nairaFormat.format(feeDetails?.data?.totalAmount)}
-                      </div>
-                    </div>
-                  </>
+                    </>
+                  )
                 )}
 
                 <h2 className="text-base font-semibold leading-7 text-gray-900 py-5">
@@ -709,6 +778,7 @@ const OrderEdit = () => {
         />
         <SummaryAlert
           open={summary}
+          handlePrint={handlePrint}
           handleClose={() => navigate("/dashboard")}
           reload={() => window.location.reload()}
           successDetails={successDetails}

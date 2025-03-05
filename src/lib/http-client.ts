@@ -14,6 +14,12 @@ export const HTTP = axios.create({
   timeout: config.httpTimeout,
 });
 
+// PUBLIC HTTP client
+export const HTTPWAYBILL = axios.create({
+  baseURL: config.wayBillPrintBaseUrl,
+  timeout: config.httpTimeout,
+});
+
 // Authenticated HTTP client : for request that require accessToken
 const AuthHTTP = axios.create({
   baseURL: config.baseUrl,

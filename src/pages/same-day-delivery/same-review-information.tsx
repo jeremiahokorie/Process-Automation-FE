@@ -162,7 +162,7 @@ const DeliveryReviewInformation = ({ calculatedFee }: any) => {
               {getValues()?.itemName}
             </span>
           </div>
-          <div className="flex flex-col gap-1 flex-wrap">
+          {/* <div className="flex flex-col gap-1 flex-wrap">
             <div className="flex gap-1">
               <span className="text-gray-500 text-sm xl:text-base/5">
                 Weight
@@ -171,7 +171,7 @@ const DeliveryReviewInformation = ({ calculatedFee }: any) => {
             <span className="text-sm xl:text-base font-normal break-all">
               {getValues()?.weight}
             </span>
-          </div>
+          </div> */}
         </div>
       </section>
     </>

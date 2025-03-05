@@ -6,6 +6,7 @@
  */
 const config = {
   baseUrl: import.meta.env.VITE_SHW_BASE_URL,
+  wayBillPrintBaseUrl: import.meta.env.VITE_SHW_BASE_URL_2,
   googleApiKey:import.meta.env.VITE_SHW_GOOGLE_API_KEY,
   httpTimeout: 1000 * 60 * 2,
   idleTimeout: 1000 * 60 * 10,

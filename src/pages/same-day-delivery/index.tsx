@@ -27,6 +27,7 @@ import SuccessPage from "../merchant-operations/create-new-order/success-page";
 import { sameDaySchema, Inputs } from "@/validations/same-day-schema";
 import SummaryAlertSameDay from "@/components/ui/alert-dialog/summary-same-alert";
 import useMutateSameDayDelivery from "@/api/shipping/use-mutate-same-day-delivery";
+import config from "@/@config";
 // import useGetMerchantInfo from "@/api/shipping/use-get-merchant-info";
 
 type FieldName = keyof Inputs;
@@ -45,7 +46,7 @@ const initialValues = {
   itemDescription: "",
   weight: "",
   itemName: "",
-  declaredValue: 0.0,
+  declaredValue: 0,
   insureShipment: "",
 };
 
@@ -58,6 +59,7 @@ const SameDayDelivery = () => {
   const [alert, setAlert] = useState(false);
   const [summary, setSummary] = useState(false);
   const [successDetails, setSuccessDetails] = useState({});
+  const [getWayBill, setGetWayBill] = useState("");
 
   // const { data: merchantInfo } = useGetMerchantInfo();
   const { isPending, mutate: createSameDayDelivery } =
@@ -100,12 +102,12 @@ const SameDayDelivery = () => {
     console.log({ data });
     const formattedData = {
       ...data,
-      declaredValue: data?.insureShipment === "No" ? 0.0 : data?.declaredValue,
+      declaredValue: data?.insureShipment === "No" ? 0 : data?.declaredValue,
     };
 
     console.log({ formattedData });
 
-    createSameDayDelivery(data, {
+    createSameDayDelivery(formattedData, {
       onSuccess: (res) => {
         if (res?.data?.totalAmount > 0) {
           toast.success("Successful", {
@@ -114,6 +116,7 @@ const SameDayDelivery = () => {
           setSummary(true);
           setAlert(false);
           setSuccessDetails(res.data);
+          setGetWayBill(res?.data?.waybillNumber);
           // window.location.href = res?.data?.authorizationUrl;  //validate which one you should consider 1. same tab, 2. new tab. 3. Popup window
           // window.open(res?.data.authorizationUrl, "_blank");
 
@@ -135,6 +138,33 @@ const SameDayDelivery = () => {
         toast.error("Failed", { description: err?.data?.transStatusDetails });
       },
     });
+  };
+
+  // PRINT WAYBILL  printWaybillByWayBillNumber
+  const handlePrint = () => {
+    const printUrl = `${config.wayBillPrintBaseUrl}/GuestReports/PrintSingleWaybill.aspx?WaybillNumber=${getWayBill}`;
+
+    const width = 800;
+    const height = 900;
+    const left = window.screen.width / 2 - width / 2;
+    const top = window.screen.height / 2 - height / 2;
+
+    // Check if the device is mobile
+    const isMobile =
+      /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
+      window.innerWidth < 768;
+
+    if (isMobile) {
+      // Open in a new tab on mobile
+      window.open(printUrl, "_blank");
+    } else {
+      // Open a popup window on desktop
+      window.open(
+        printUrl,
+        "PrintWaybillWindow",
+        `width=${width},height=${height},top=${top},left=${left},resizable=yes,scrollbars=yes`,
+      );
+    }
   };
 
   const nextStep = async () => {
@@ -217,6 +247,7 @@ const SameDayDelivery = () => {
         isPending={isPending}
       />
       <SummaryAlertSameDay
+        handlePrint={handlePrint}
         open={summary}
         handleClose={() => navigate("/")}
         reload={() => window.location.reload()}

@@ -1,5 +1,5 @@
 import { Trash2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useFieldArray, useFormContext } from "react-hook-form";
 import useGetDeliveryOption from "@/api/shipping/use-get-delivery-option";
 import useGetPaymentTypes from "@/api/shipping/use-get-payment-types";
@@ -8,10 +8,12 @@ import { SelectField, TextField } from "@/components/ui/forms";
 import { nairaFormat } from "@/lib/helpers";
 import AuthHTTP from "@/lib/http-client";
 import { pickupType } from "@/lib/constants";
+import FeeDetailsSkeletonLoader from "@/components/FeeDetailsSkeletonLoader";
 
 const PackageInfo = ({ setCalculatedFee }: any) => {
   const { control, getValues, watch } = useFormContext();
   const [feeDetails, setFeeDetails] = useState<any>({});
+  const [loading, setLoading] = useState(false);
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -23,7 +25,7 @@ const PackageInfo = ({ setCalculatedFee }: any) => {
 
   const watchWeight = watch("weight");
 
-  useEffect(() => {
+  const fetchDeliveryFee = useCallback(async () => {
     const data = getValues();
 
     const calculateFee = {
@@ -34,22 +36,55 @@ const PackageInfo = ({ setCalculatedFee }: any) => {
       onForwardingTownID: data.recipientTownID?.value,
     };
 
-    const fetchDeliveryFee = async () => {
-      try {
-        const response = await AuthHTTP.post(
-          "/api/operations/DeliveryFee",
-          calculateFee,
-        );
-        console.log("Delivery fee response:", response);
-        setCalculatedFee(response);
-        setFeeDetails(response);
-      } catch (error) {
-        console.error("Error fetching delivery fee:", error);
-      }
-    };
-
-    fetchDeliveryFee(); // Trigger the mutation
+    setLoading(true);
+    try {
+      const response = await AuthHTTP.post(
+        "/api/operations/DeliveryFee",
+        calculateFee,
+      );
+      setCalculatedFee(response);
+      setFeeDetails(response);
+    } catch (error) {
+      console.error("Error fetching delivery fee:", error);
+    } finally {
+      setLoading(false);
+    }
   }, [getValues, setCalculatedFee, watchWeight]);
+
+  useEffect(() => {
+    const data = getValues();
+    if (data?.recipientCity?.value && data?.senderCity?.value && watchWeight) {
+      fetchDeliveryFee();
+    }
+  }, [fetchDeliveryFee, getValues, watchWeight]);
+
+  // useEffect(() => {
+  //   const data = getValues();
+
+  //   const calculateFee = {
+  //     destination: data?.recipientCity?.value,
+  //     origin: data?.senderCity?.value,
+  //     weight: watchWeight,
+  //     pickupType: "1",
+  //     onForwardingTownID: data.recipientTownID?.value,
+  //   };
+
+  //   const fetchDeliveryFee = async () => {
+  //     try {
+  //       const response = await AuthHTTP.post(
+  //         "/api/operations/DeliveryFee",
+  //         calculateFee
+  //       );
+  //       console.log("Delivery fee response:", response);
+  //       setCalculatedFee(response);
+  //       setFeeDetails(response);
+  //     } catch (error) {
+  //       console.error("Error fetching delivery fee:", error);
+  //     }
+  //   };
+
+  //   fetchDeliveryFee(); // Trigger the mutation
+  // }, [getValues, setCalculatedFee, watchWeight]);
 
   const formatPaymentTypes = useMemo(() => {
     return paymentTypes?.map((item: any) => ({
@@ -132,34 +167,40 @@ const PackageInfo = ({ setCalculatedFee }: any) => {
           </div>
         </div>
 
-        {feeDetails?.data?.totalAmount && (
-          <>
-            <h2 className="text-base font-semibold leading-7 text-gray-900 py-3">
-              Delivery Fee Details
-            </h2>
-            <div className="flex md:flex-row flex-col justify-around gap-10 border p-3">
-              <div className="flex gap-4 items-center justify-between">
-                <h3 className="text-gray-500 text-base xl:text-base/5">
-                  Delivery Fee:
-                </h3>
-                <p className="text-base">
-                  {nairaFormat.format(feeDetails?.data?.deliveryFee)}
-                </p>
+        {loading ? (
+          <div className="pt-4">
+            <FeeDetailsSkeletonLoader />
+          </div>
+        ) : (
+          feeDetails?.data?.totalAmount > 0 && (
+            <>
+              <h2 className="text-base font-semibold leading-7 text-gray-900 py-3">
+                Delivery Fee Details
+              </h2>
+              <div className="flex md:flex-row flex-col justify-around gap-10 border p-3">
+                <div className="flex gap-4 items-center justify-between">
+                  <h3 className="text-gray-500 text-base xl:text-base/5">
+                    Delivery Fee:
+                  </h3>
+                  <p className="text-base">
+                    {nairaFormat.format(feeDetails?.data?.deliveryFee)}
+                  </p>
+                </div>
+                <div className="flex gap-4 items-center justify-between">
+                  <h3 className="text-gray-500 text-base xl:text-base/5">
+                    VAT Amount:
+                  </h3>
+                  {nairaFormat.format(feeDetails?.data?.vatAmount)}
+                </div>
+                <div className="flex gap-4 items-cente justify-between">
+                  <h3 className="text-gray-500 text-base xl:text-base/5">
+                    Total Amount (Delivery Fee + VAT Amount):
+                  </h3>
+                  {nairaFormat.format(feeDetails?.data?.totalAmount)}
+                </div>
               </div>
-              <div className="flex gap-4 items-center justify-between">
-                <h3 className="text-gray-500 text-base xl:text-base/5">
-                  VAT Amount:
-                </h3>
-                {nairaFormat.format(feeDetails?.data?.vatAmount)}
-              </div>
-              <div className="flex gap-4 items-cente justify-between">
-                <h3 className="text-gray-500 text-base xl:text-base/5">
-                  Total Amount (Delivery Fee + VAT Amount):
-                </h3>
-                {nairaFormat.format(feeDetails?.data?.totalAmount)}
-              </div>
-            </div>
-          </>
+            </>
+          )
         )}
 
         <h2 className="text-base font-semibold leading-7 text-gray-900 py-5">

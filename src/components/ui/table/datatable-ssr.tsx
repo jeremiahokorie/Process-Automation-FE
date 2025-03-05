@@ -32,22 +32,24 @@ import {
 } from ".";
 // import { Button } from "../button";
 import { TableSkeleton } from "../skeleton/table-skeleton";
-import DataTablePagination from "./datatable-pagination";
-import DatatableSearchInputSSR from "./datatable-search-input";
-import DatatableStatusFilterSsr from "./datatable-status-filter-ssr";
+// import DataTablePagination from "./datatable-pagination";
+// import DatatableSearchInputSSR from "./datatable-search-input";
+// import DatatableStatusFilterSsr from "./datatable-status-filter-ssr";
 import DatatableViewOptions from "./datatable-view-options";
+import { cn } from "@/lib/utils";
 // import DatatableViewOptions from "./datatable-view-options";
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
   pagination: any;
-  pageCount: number;
-  totalRecords: number;
+  pageCount?: number;
+  totalRecords?: number;
   pageSizeOptions: number[];
   isLoading?: boolean;
   isSearchable?: boolean;
   showFooter?: boolean;
+  header?: boolean;
   setPagination: OnChangeFn<PaginationState>;
   setSearchText?: React.Dispatch<React.SetStateAction<string>>;
   columnVisibility?: any;
@@ -63,21 +65,22 @@ interface DataTableProps<TData, TValue> {
 export default function DataTableSSR<TData, TValue>({
   columns,
   data,
+  header,
   pagination,
   setPagination,
   setSearchText,
   pageCount,
-  totalRecords,
-  pageSizeOptions,
+  // totalRecords,
+  // pageSizeOptions,
   isLoading = false,
-  isSearchable = true,
+  // isSearchable = false,
   showFooter = false,
   columnVisibility,
   setColumnVisibility,
-  setStatus = undefined,
+  // setStatus = undefined,
   status = undefined,
-  filterStatusData,
-  showFilter = true,
+  // filterStatusData,
+  // showFilter = false,
   numOfSkeletonColumns = 7,
   numOfSkeletonRows = 14,
 }: DataTableProps<TData, TValue>) {
@@ -133,8 +136,16 @@ export default function DataTableSSR<TData, TValue>({
     <div className="min-w-full space-y-5 overflow-x-auto">
       <div className="rounded-md border px-4 py-3">
         {/* other goes here */}
-        <div className="mb-4 flex items-center justify-end gap-3">
-          {isSearchable && (
+        <div
+          className={cn(
+            "mb-4 flex justify-between items-center gap-3",
+            header ? "justify-between" : "justify-end",
+          )}
+        >
+          {header && (
+            <p className="flex items-start">All Merchant Shipment Status</p>
+          )}
+          {/* {isSearchable && (
             <div className="w-2/5">
               <DatatableSearchInputSSR
                 placeholder="Search..."
@@ -143,14 +154,14 @@ export default function DataTableSSR<TData, TValue>({
                 debounce={1000}
               />
             </div>
-          )}
-          {showFilter && (
+          )} */}
+          {/* {showFilter && (
             <DatatableStatusFilterSsr
               status={status}
               setStatus={setStatus}
               filterStatusData={filterStatusData}
             />
-          )}
+          )} */}
           <DatatableViewOptions table={table} />
         </div>
 
@@ -222,13 +233,13 @@ export default function DataTableSSR<TData, TValue>({
             </TableFooter>
           )}
         </Table>
-        <div className="py-5">
+        {/* <div className="py-5">
           <DataTablePagination
             totalRecords={totalRecords}
             table={table}
             pageSizeOptions={pageSizeOptions}
           />
-        </div>
+        </div> */}
       </div>
     </div>
   );

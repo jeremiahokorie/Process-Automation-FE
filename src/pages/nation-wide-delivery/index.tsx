@@ -26,6 +26,7 @@ import SuccessPage from "../merchant-operations/create-new-order/success-page";
 import { nationWideSchema, Inputs } from "@/validations/nation-wide-schema";
 import useMutateNextDayDelivery from "@/api/shipping/use-mutate-nation-delivery";
 import SummaryAlertNextDay from "@/components/ui/alert-dialog/summary-next-day";
+import config from "@/@config";
 // import useGetMerchantInfo from "@/api/shipping/use-get-merchant-info";
 
 type FieldName = keyof Inputs;
@@ -82,6 +83,7 @@ const NationWideDelivery = () => {
   const [alert, setAlert] = useState(false);
   const [summary, setSummary] = useState(false);
   const [successDetails, setSuccessDetails] = useState({});
+  const [getWayBill, setGetWayBill] = useState("");
 
   // const { data: merchantInfo } = useGetMerchantInfo();
   const { isPending, mutate: createNextDeliveryPickup } =
@@ -149,8 +151,8 @@ const NationWideDelivery = () => {
           });
           setSummary(true);
           setAlert(false);
-          setSuccessDetails(res.data);
-
+          setSuccessDetails(res?.data);
+          setGetWayBill(res?.data?.waybillNumber);
           const width = 600;
           const height = 700;
           const left = window.screen.width / 2 - width / 2;
@@ -173,6 +175,35 @@ const NationWideDelivery = () => {
         toast.error("Failed", { description: err?.response?.data?.Message });
       },
     });
+  };
+
+  // PRINT WAYBILL  printWaybillByWayBillNumber
+  const handlePrint = () => {
+    // Construct the URL for the waybill PDF
+    // const printUrl = `${config.wayBillPrintBaseUrl}?WaybillNumber=${waybillNumber}`;
+    const printUrl = `${config.wayBillPrintBaseUrl}/GuestReports/PrintSingleWaybill.aspx?WaybillNumber=${getWayBill}`;
+
+    // Define popup window size and position
+    const width = 800;
+    const height = 900;
+    const left = window.screen.width / 2 - width / 2;
+    const top = window.screen.height / 2 - height / 2;
+
+    const isMobile =
+      /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
+      window.innerWidth < 768;
+
+    if (isMobile) {
+      // Open in a new tab on mobile
+      window.open(printUrl, "_blank");
+    } else {
+      // Open a popup window on desktop
+      window.open(
+        printUrl,
+        "PrintWaybillWindow",
+        `width=${width},height=${height},top=${top},left=${left},resizable=yes,scrollbars=yes`,
+      );
+    }
   };
 
   const nextStep = async () => {
@@ -261,6 +292,7 @@ const NationWideDelivery = () => {
       />
       <SummaryAlertNextDay
         open={summary}
+        handlePrint={handlePrint}
         handleClose={() => navigate("/")}
         reload={() => window.location.reload()}
         successDetails={successDetails}

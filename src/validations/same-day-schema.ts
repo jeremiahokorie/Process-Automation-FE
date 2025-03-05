@@ -13,7 +13,7 @@ export const sameDaySchema = yup.object({
 
   itemDescription: yup.string().required("Description is required"),
   itemName: yup.string().required("Item Name is required"),
-  weight: yup.number().required("Weight is required"),
+  weight: yup.string(),
   declaredValue: yup.number(),
   insureShipment: yup.string().required("Insure Shipment is required"),
 });

@@ -81,8 +81,8 @@ const LandingHeader = () => {
 
             {/* Mobile Navigation Menu */}
             {isMenuOpen && (
-              <ul className="flex flex-col justify-center items-center absolute top-0 left-0 w-full h-screen bg-gradient-to-b from-[#FF4403] to-[#1E324A] text-white">
-                <div className="flex flex-col gap-6 items-center">
+              <ul className="flex flex-col justify-center items-center absolute -top-3 left-0 w-full h-screen bg-gradient-to-b from-[#FF4403] to-[#1E324A] text-white">
+                <div className="flex flex-col gap-6 items-center uppercase">
                   <a onClick={closeMenu} href="#home">
                     About us
                   </a>
