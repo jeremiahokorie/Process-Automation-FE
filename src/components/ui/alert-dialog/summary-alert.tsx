@@ -17,7 +17,7 @@ interface IProps {
   open: boolean;
   isPending?: boolean;
   handleClose: () => void;
-  handlePrint: (waybillNumber: any) => void;
+  handlePrint?: (waybillNumber: any) => void;
   reload: () => void;
   successDetails: any;
   //   handleSubmit: () => void;
