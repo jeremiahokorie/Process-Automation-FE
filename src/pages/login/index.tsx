@@ -1,5 +1,5 @@
 import { Mail } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+// import { useNavigate } from "react-router-dom";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
@@ -17,7 +17,7 @@ import useLoginUser from "@/api/authentication/use-login-user";
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   const { control, handleSubmit } = useForm<LoginInputs>({
     resolver: zodResolver(LoginSchema),
     defaultValues: {
@@ -70,7 +70,7 @@ export default function Login() {
             </div>
           </CardContent>
           <CardFooter className="flex flex-col space-y-4">
-            <div className="flex w-full items-center justify-between">
+            {/* <div className="flex w-full items-center justify-between">
               <div className="flex items-center space-x-2">
                 <input type="checkbox" />
                 <span>Remember me</span>
@@ -83,7 +83,7 @@ export default function Login() {
               >
                 Forget Password?
               </Button>
-            </div>
+            </div> */}
             <Button
               className="w-full text-white hover:bg-flame"
               type="submit"
@@ -91,7 +91,7 @@ export default function Login() {
               onClick={handleSubmit(processForm)}
               isLoading={isPending}
             />
-            <p>
+            {/* <p>
               Don't have an account?{" "}
               <span
                 className="text-flame underliner cursor-pointer"
@@ -99,7 +99,7 @@ export default function Login() {
               >
                 Sign up
               </span>
-            </p>
+            </p> */}
           </CardFooter>
         </Card>
         {/* {isError && (

@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { TextField } from "@/components/ui/forms";
+import FloatingTextField from "@/components/ui/forms/floating-input";
 import { useFormContext } from "react-hook-form";
 import { useJsApiLoader, StandaloneSearchBox } from "@react-google-maps/api";
 import config from "@/@config";
@@ -52,30 +52,35 @@ const DeliverySenderInformation = () => {
         <div className="md:mt-10 mt-5 grid lg:grid-cols-1 md:grid-cols-1 gap-x-6 md:gap-y-4 gap-y-2 sm:grid-cols-2">
           <div className=" grid lg:grid-cols-1 grid-cols-1 gap-3">
             <div className="mt-2">
-              <TextField
+              <FloatingTextField
                 label="Sender Name"
                 control={control}
                 name="senderName"
+                className="py-3"
               />
             </div>
             <div className="mt-2">
-              <TextField
+              <FloatingTextField
                 label="Sender Phone"
                 control={control}
                 name="senderPhone"
+                className="py-3"
               />
             </div>
           </div>
 
           <div className="mt-2">
-            <TextField
+            <FloatingTextField
               label="Sender Email Address"
               control={control}
               name="senderEmail"
+              className="py-3"
             />
           </div>
           <div className="">
-            <label htmlFor="senderAddress">Sender Address</label>
+            <label htmlFor="senderAddress" className="text-gray-500">
+              Sender Address
+            </label>
             {isLoaded && (
               <StandaloneSearchBox
                 onLoad={(ref) => (inputRef.current = ref)}
@@ -86,6 +91,7 @@ const DeliverySenderInformation = () => {
                   type="text"
                   name="senderAddress"
                   placeholder="start typing your address"
+                  className="py-3"
                 />
               </StandaloneSearchBox>
             )}

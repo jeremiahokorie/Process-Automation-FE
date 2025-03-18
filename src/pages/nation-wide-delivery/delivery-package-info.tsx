@@ -4,11 +4,12 @@ import { useFieldArray, useFormContext } from "react-hook-form";
 import useGetDeliveryOption from "@/api/shipping/use-get-delivery-option";
 import useGetPaymentTypes from "@/api/shipping/use-get-payment-types";
 import { Button } from "@/components/ui/button";
-import { SelectField, TextField } from "@/components/ui/forms";
 import { nairaFormat } from "@/lib/helpers";
 import AuthHTTP from "@/lib/http-client";
 import { insured, pickupType } from "@/lib/constants";
+import FloatingTextField from "@/components/ui/forms/floating-input";
 import FeeDetailsSkeletonLoader from "@/components/FeeDetailsSkeletonLoader";
+import FloatingSelectField from "@/components/ui/forms/floating-select-field";
 
 const DeliveryPackageInfo = ({ setCalculatedFee }: any) => {
   const { control, getValues, watch } = useFormContext();
@@ -97,17 +98,23 @@ const DeliveryPackageInfo = ({ setCalculatedFee }: any) => {
         <div className="mt-5 grid lg:grid-cols-1 md:grid-cols-1 gap-x-6 md:gap-y-4 gap-y-2 sm:grid-cols-2">
           <div className=" grid lg:grid-cols-2 grid-cols-1 gap-3">
             <div className="mt-2">
-              <TextField
+              <FloatingTextField
+                className="py-3"
                 label="Package Description"
                 control={control}
                 name="itemDescription"
               />
             </div>
             <div className="mt-2">
-              <TextField label="Order No" control={control} name="orderNo" />
+              <FloatingTextField
+                className="py-3"
+                label="Order No"
+                control={control}
+                name="orderNo"
+              />
             </div>
             <div className="mt-1">
-              <SelectField
+              <FloatingSelectField
                 defaultValue=""
                 label="Pickup Type"
                 // disabled
@@ -117,7 +124,7 @@ const DeliveryPackageInfo = ({ setCalculatedFee }: any) => {
               />
             </div>
             <div className="mt-1">
-              <SelectField
+              <FloatingSelectField
                 label="Delivery Type"
                 // disabled
                 control={control}
@@ -128,17 +135,17 @@ const DeliveryPackageInfo = ({ setCalculatedFee }: any) => {
           </div>
           <div className="grid lg:grid-cols-2 grid-cols-1 gap-3">
             <div className="mt-1">
-              <TextField
+              <FloatingTextField
+                className="py-3"
                 label="Package Weight(KG)"
                 control={control}
                 name="weight"
                 type="number"
-                className="p-3"
               />
             </div>
 
             <div className="mt-1">
-              <SelectField
+              <FloatingSelectField
                 label="Payment Option"
                 // disabled
                 control={control}
@@ -149,15 +156,15 @@ const DeliveryPackageInfo = ({ setCalculatedFee }: any) => {
           </div>
           <div className="grid lg:grid-cols-3 grid-cols-1 gap-3">
             <div className="mt-1">
-              <TextField
+              <FloatingTextField
+                className="py-3"
                 label="Promo Code"
                 control={control}
                 name="promoCode"
-                className="p-3"
               />
             </div>
             <div className="mt-1">
-              <SelectField
+              <FloatingSelectField
                 label="Insure?"
                 // disabled
                 control={control}
@@ -167,11 +174,11 @@ const DeliveryPackageInfo = ({ setCalculatedFee }: any) => {
             </div>
             {watchInsure === "Yes" && (
               <div className="mt-1">
-                <TextField
+                <FloatingTextField
+                  className="py-3"
                   label="Declared Value (Naira)"
                   control={control}
                   name="declaredValue"
-                  className="p-3"
                 />
               </div>
             )}
@@ -259,14 +266,16 @@ const DeliveryPackageInfo = ({ setCalculatedFee }: any) => {
               </div>
               <div className="grid lg:grid-cols-5 md:grid-cols-1 gap-x-6 md:gap-y-4 gap-y-2 sm:grid-cols-2">
                 <div className="mt-2">
-                  <TextField
+                  <FloatingTextField
+                    className="py-3"
                     label="Item Name"
                     control={control}
                     name={`shipmentItems.${index}.itemName`}
                   />
                 </div>
                 <div className="mt-2">
-                  <TextField
+                  <FloatingTextField
+                    className="py-3"
                     label="Item Unit Cost"
                     control={control}
                     name={`shipmentItems.${index}.itemUnitCost`}
@@ -274,7 +283,8 @@ const DeliveryPackageInfo = ({ setCalculatedFee }: any) => {
                   />
                 </div>
                 <div className="mt-2">
-                  <TextField
+                  <FloatingTextField
+                    className="py-3"
                     label="Item Quantity"
                     control={control}
                     name={`shipmentItems.${index}.itemQuantity`}
@@ -282,14 +292,16 @@ const DeliveryPackageInfo = ({ setCalculatedFee }: any) => {
                   />
                 </div>
                 <div className="mt-2">
-                  <TextField
+                  <FloatingTextField
+                    className="py-3"
                     label="Item Color"
                     control={control}
                     name={`shipmentItems.${index}.itemColour`}
                   />
                 </div>
                 <div className="mt-2">
-                  <TextField
+                  <FloatingTextField
+                    className="py-3"
                     label="Item Size"
                     control={control}
                     name={`shipmentItems.${index}.itemSize`}

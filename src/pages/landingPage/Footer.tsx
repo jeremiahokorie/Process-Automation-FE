@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
 
 const Footer = () => {
   return (
@@ -30,12 +31,16 @@ const Footer = () => {
                 Company
               </h3>
               <p className="font-jarkartaRegular text-sm font-light">About</p>
-              <p className="font-jarkartaRegular text-sm font-light">
-                Services
-              </p>
-              <p className="font-jarkartaRegular text-sm font-light">
-                Solutions
-              </p>
+              <Link to="/nation-delivery">
+                <p className="font-jarkartaRegular text-sm font-light">
+                  NationWide Delivery
+                </p>
+              </Link>
+              <Link to="/same-day-delivery">
+                <p className="font-jarkartaRegular text-sm font-light">
+                  Same Day Delivery
+                </p>
+              </Link>
             </div>
             <div>
               <h3 className="text-base font-jarkartaBold font-bold py-3">

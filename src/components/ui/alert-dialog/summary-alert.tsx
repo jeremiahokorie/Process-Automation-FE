@@ -69,13 +69,13 @@ export default function SummaryAlert({
             </AlertDialogAction>
             <Button
               onClick={reload}
-              className="bg-flame text-white hover:bg-flame"
+              className="bg-deepblue hover:bg-deepblue text-white md:my-0 my-3"
             >
               New Shipment Request
             </Button>
             <Button
               onClick={handlePrint}
-              className="bg-flame text-white hover:bg-flame"
+              className="bg-deepblue hover:bg-deepblue text-white"
             >
               Print WayBill
             </Button>

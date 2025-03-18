@@ -166,7 +166,7 @@ const NationWideDelivery = () => {
 
           // navigate("/dashboard");
         } else if (res?.data?.transStatus === "Failed") {
-          toast.error("Failed", { description: res?.data?.transStatusDetails });
+          toast.error("Failed", { description: res?.data?.message });
         }
       },
       onError: (err: any) => {

@@ -1,6 +1,6 @@
 import { getOrderByWayBillNumber } from "@/api/shipping/use-get-order-edit";
 import { Button } from "@/components/ui/button";
-import { SelectField, TextField } from "@/components/ui/forms";
+// import { SelectField } from "@/components/ui/forms";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -22,6 +22,8 @@ import { toast } from "sonner";
 import { DisplayIcon } from "@/components";
 import config from "@/@config";
 import FeeDetailsSkeletonLoader from "@/components/FeeDetailsSkeletonLoader";
+import FloatingTextField from "@/components/ui/forms/floating-input";
+import FloatingSelectField from "@/components/ui/forms/floating-select-field";
 
 export interface ItemProps {
   cityCode?: string;
@@ -386,11 +388,12 @@ const OrderEdit = () => {
               name="waybill"
               value={waybill}
               onChange={(e) => setWayBill(e.target.value)}
+              className="py-3"
             />
           </div>
-          <div className="pt-7">
+          <div className="pt-8">
             <Button
-              className="text-white hover:bg-flame md:w-36"
+              className="text-white hover:bg-flame md:w-44 py-6"
               type="submit"
               label="Edit"
               onClick={handleWayBillSubmit}
@@ -404,33 +407,33 @@ const OrderEdit = () => {
           <section>
             {/* sender information */}
             <div>
-              <div>
+              <div className="rounded-lg border shadow-lg p-4">
                 <h2 className="text-base font-semibold uppercase">
-                  <span className="bg-deepblue text-white p-2 rounded-md">
+                  <span className="text-deepblue p-2 rounded-md">
                     Sender Information
                   </span>
                 </h2>
                 {/* <p className="text-sm leading-6 ">
                 Provide your Sender Information.
               </p> */}
-                <div className="mt-3 grid lg:grid-cols-1 md:grid-cols-2 gap-x-6 md:gap-y-2 gap-y-2 sm:grid-cols-2">
+                <div className="mt-5 grid lg:grid-cols-1 md:grid-cols-2 gap-x-6 md:gap-y-2 gap-y-2 sm:grid-cols-2">
                   <div className="grid lg:grid-cols-3 grid-cols-1 gap-3">
                     <div>
-                      <TextField
+                      <FloatingTextField
                         label="Sender Name"
                         control={control}
                         name="senderName"
                       />
                     </div>
                     <div>
-                      <TextField
+                      <FloatingTextField
                         label="Sender Phone"
                         control={control}
                         name="senderPhone"
                       />
                     </div>
                     <div>
-                      <TextField
+                      <FloatingTextField
                         label="Sender Email Address"
                         control={control}
                         name="senderEmail"
@@ -440,7 +443,7 @@ const OrderEdit = () => {
 
                   <div className="grid lg:grid-cols-3 grid-cols-1 gap-3">
                     <div>
-                      <SelectField
+                      <FloatingSelectField
                         label="Select Pickup City"
                         name="senderCity"
                         options={formatCities}
@@ -448,7 +451,7 @@ const OrderEdit = () => {
                       />
                     </div>
                     <div>
-                      <SelectField
+                      <FloatingSelectField
                         label="Pickup Town"
                         name="senderTownID"
                         options={formatSenderDeliveryTown}
@@ -476,8 +479,7 @@ const OrderEdit = () => {
                       />
                     </div> */}
                     <div className="">
-                      <TextField
-                        className="p-3"
+                      <FloatingTextField
                         label="Sender Address"
                         control={control}
                         name="senderAddress"
@@ -488,23 +490,23 @@ const OrderEdit = () => {
               </div>
             </div>
             {/* recipient information */}
-            <div className="mt-5">
+            <div className="mt-5 rounded-lg border shadow-lg p-4">
               <h2 className="text-sm font-semibold leading-7 text-gray-900 uppercase">
-                <span className="bg-deepblue text-white p-2 rounded-md">
+                <span className="text-deepblue p-2 rounded-md">
                   Recipient Information
                 </span>
               </h2>
-              <div className="mt-3 grid lg:grid-cols-1 grid-cols-1 gap-x-6 md:gap-y-2 gap-y-4 sm:grid-cols-2">
+              <div className="mt-5 grid lg:grid-cols-1 grid-cols-1 gap-x-6 md:gap-y-2 gap-y-4 sm:grid-cols-2">
                 <div className="grid lg:grid-cols-3 grid-cols-1 gap-3">
                   <div>
-                    <TextField
+                    <FloatingTextField
                       label="Recipient Name"
                       control={control}
                       name="recipientName"
                     />
                   </div>
                   <div>
-                    <TextField
+                    <FloatingTextField
                       label="Recipient Phone"
                       control={control}
                       name="recipientPhone"
@@ -512,7 +514,7 @@ const OrderEdit = () => {
                   </div>
                   <div className="">
                     <div>
-                      <TextField
+                      <FloatingTextField
                         label="Recipient Email Address"
                         control={control}
                         name="recipientEmail"
@@ -523,7 +525,7 @@ const OrderEdit = () => {
 
                 <div className="grid lg:grid-cols-3 grid-cols-1 gap-3">
                   <div>
-                    <SelectField
+                    <FloatingSelectField
                       label="Delivery City"
                       name="recipientCity"
                       options={formatCities}
@@ -531,7 +533,7 @@ const OrderEdit = () => {
                     />
                   </div>
                   <div>
-                    <SelectField
+                    <FloatingSelectField
                       label="Delivery Town"
                       name="recipientTownID"
                       options={formatDeliveryTown}
@@ -559,73 +561,68 @@ const OrderEdit = () => {
                     />
                   </div> */}
                   <div className="">
-                    <TextField
+                    <FloatingTextField
                       label="Recipient Town"
                       control={control}
                       name="recipientAddress"
-                      className="p-3"
                     />
                   </div>
                 </div>
               </div>
             </div>
             {/* package information */}
-            <div>
+            <div className="rounded-lg border shadow-lg p-4 mt-3">
               <div className="mt-3">
                 <h2 className="text-base font-semibold leading-7 text-gray-900 uppercase">
-                  <span className="bg-deepblue text-white p-2 rounded-md">
+                  <span className="text-deepblue p-2 rounded-md">
                     Package Information
                   </span>
                 </h2>
 
-                <div className="mt-3 grid lg:grid-cols-1 md:grid-cols-1 gap-x-6 md:gap-y-4 gap-y-2 sm:grid-cols-2">
+                <div className="mt-5 grid lg:grid-cols-1 md:grid-cols-1 gap-x-6 md:gap-y-4 gap-y-2 sm:grid-cols-2">
                   <div className=" grid lg:grid-cols-4 md:grid-cols-2 grid-cols-1 gap-3">
                     <div className="mt-1">
-                      <SelectField
+                      <FloatingSelectField
                         label="Pickup Type"
-                        // disabled
                         control={control}
                         options={pickupType}
                         name="pickupType"
                       />
                     </div>
                     <div className="mt-1">
-                      <SelectField
+                      <FloatingSelectField
                         label="Delivery Type"
-                        // disabled
                         control={control}
                         options={formatDeliveryTypes}
                         name="deliveryType"
                       />
                     </div>
                     <div className="mt-1">
-                      <SelectField
+                      <FloatingSelectField
                         label="Payment Option"
-                        // disabled
                         control={control}
                         options={formatPaymentTypes}
                         name="paymentType"
                       />
                     </div>
                     <div className="mt-1">
-                      <TextField
+                      <FloatingTextField
                         label="Order No"
                         control={control}
                         name="orderNo"
-                        className="p-3"
                       />
                     </div>
                   </div>
                   <div className="grid md:grid-cols-2  grid-cols-1 gap-3">
                     <div>
-                      <TextField
+                      <FloatingTextField
                         label="Package Description"
                         control={control}
                         name="description"
                       />
                     </div>
                     <div>
-                      <TextField
+                      <FloatingTextField
                         label="Package Weight(KG)"
                         control={control}
                         name="weight"
@@ -716,14 +713,14 @@ const OrderEdit = () => {
                       </div>
                       <div className="grid lg:grid-cols-5 md:grid-cols-1 gap-x-6 md:gap-y-4 gap-y-2 sm:grid-cols-2">
                         <div className="mt-2">
-                          <TextField
+                          <FloatingTextField
                             label="Item Name"
                             control={control}
                             name={`shipmentItems.${index}.itemName`}
                           />
                         </div>
                         <div className="mt-2">
-                          <TextField
+                          <FloatingTextField
                             label="Item Unit Cost"
                             control={control}
                             name={`shipmentItems.${index}.itemUnitCost`}
@@ -731,7 +728,7 @@ const OrderEdit = () => {
                           />
                         </div>
                         <div className="mt-2">
-                          <TextField
+                          <FloatingTextField
                             label="Item Quantity"
                             control={control}
                             name={`shipmentItems.${index}.itemQuantity`}
@@ -739,14 +736,14 @@ const OrderEdit = () => {
                           />
                         </div>
                         <div className="mt-2">
-                          <TextField
+                          <FloatingTextField
                             label="Item Color"
                             control={control}
                             name={`shipmentItems.${index}.itemColour`}
                           />
                         </div>
                         <div className="mt-2">
-                          <TextField
+                          <FloatingTextField
                             label="Item Size"
                             control={control}
                             name={`shipmentItems.${index}.itemSize`}

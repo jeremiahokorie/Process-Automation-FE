@@ -30,6 +30,17 @@ import useMutateSameDayDelivery from "@/api/shipping/use-mutate-same-day-deliver
 import config from "@/@config";
 // import useGetMerchantInfo from "@/api/shipping/use-get-merchant-info";
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+
 type FieldName = keyof Inputs;
 
 const initialValues = {
@@ -60,6 +71,7 @@ const SameDayDelivery = () => {
   const [summary, setSummary] = useState(false);
   const [successDetails, setSuccessDetails] = useState({});
   const [getWayBill, setGetWayBill] = useState("");
+  const [showTimeCheckModal, setShowTimeCheckModal] = useState(false);
 
   // const { data: merchantInfo } = useGetMerchantInfo();
   const { isPending, mutate: createSameDayDelivery } =
@@ -74,6 +86,28 @@ const SameDayDelivery = () => {
   });
 
   const { trigger } = methods;
+
+  useEffect(() => {
+    const currentTime = new Date();
+    const currentHour = currentTime.getHours();
+    const isPastThreePM = currentHour >= 15; // 15 is 3PM in 24-hour format
+
+    if (isPastThreePM) {
+      setShowTimeCheckModal(true);
+    }
+  }, []);
+
+  // Handle cancel button in time check modal
+  const handleTimeCheckCancel = () => {
+    setShowTimeCheckModal(false);
+    navigate(-1); // Go back to previous page
+  };
+
+  // Handle OK button in time check modal
+  const handleTimeCheckConfirm = () => {
+    setShowTimeCheckModal(false);
+    // Allow user to continue with the form
+  };
 
   const RenderStep = useCallback(() => {
     switch (activeStep) {
@@ -240,6 +274,37 @@ const SameDayDelivery = () => {
           />
         </div>
       </div>
+
+      {/* Time Check Modal */}
+      <AlertDialog
+        open={showTimeCheckModal}
+        onOpenChange={setShowTimeCheckModal}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-center">
+              Same Day Delivery Not Available
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-center">
+              Same day delivery orders are only available before 3PM. Any order
+              placed now will be processed for next-day delivery. Do you want to
+              continue?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={handleTimeCheckCancel}>
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleTimeCheckConfirm}
+              className="bg-flame text-white hover:bg-flame"
+            >
+              OK
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       <ConfirmAlert
         open={alert}
         handleSubmit={methods.handleSubmit(processForm)}

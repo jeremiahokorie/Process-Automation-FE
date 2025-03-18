@@ -1,8 +1,8 @@
-import { TextField } from "@/components/ui/forms";
 import { useFormContext } from "react-hook-form";
 import { useJsApiLoader, StandaloneSearchBox } from "@react-google-maps/api";
 import { useRef } from "react";
 import config from "@/@config";
+import FloatingTextField from "@/components/ui/forms/floating-input";
 
 export interface ItemProps {
   cityCode?: string;
@@ -42,27 +42,30 @@ const DeliveryRecipientInfo = () => {
         <div className="md:mt-10 mt-5 grid lg:grid-cols-1 grid-cols-1 gap-x-6 md:gap-y-8 gap-y-4 sm:grid-cols-2">
           <div className="grid lg:grid-cols-1 grid-cols-1 gap-3">
             <div className="mt-2">
-              <TextField
+              <FloatingTextField
                 label="Recipient Name"
                 control={control}
                 name="recipientName"
+                className="py-3"
               />
             </div>
             <div className="mt-2">
-              <TextField
+              <FloatingTextField
                 label="Recipient Phone"
                 control={control}
                 name="recipientPhone"
+                className="py-3"
               />
             </div>
           </div>
 
           <div className="">
             <div className="mt-2">
-              <TextField
+              <FloatingTextField
                 label="Recipient Email Address"
                 control={control}
                 name="recipientEmail"
+                className="py-3"
               />
             </div>
           </div>
@@ -74,7 +77,9 @@ const DeliveryRecipientInfo = () => {
             />
           </div> */}
           <div className="">
-            <label htmlFor="recipientAddress">Recipient Address</label>
+            <label htmlFor="recipientAddress" className="text-gray-500">
+              Recipient Address
+            </label>
             {isLoaded && (
               <StandaloneSearchBox
                 onLoad={(ref) => (inputRef.current = ref)}
@@ -85,6 +90,7 @@ const DeliveryRecipientInfo = () => {
                   type="text"
                   name="recipientAddress"
                   placeholder="start typing your address"
+                  className="py-3"
                 />
               </StandaloneSearchBox>
             )}

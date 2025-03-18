@@ -1,6 +1,7 @@
 import useGetCities from "@/api/shipping/use-get-cities";
 import useGetDropOffAddress from "@/api/shipping/use-get-dropoff-address";
-import { ReactSelect, TextField } from "@/components/ui/forms";
+import FloatingTextField from "@/components/ui/forms/floating-input";
+import FloatingReactSelectField from "@/components/ui/forms/floating-react-select";
 import { useMemo } from "react";
 import { useFormContext } from "react-hook-form";
 
@@ -68,32 +69,35 @@ const DeliverySenderInformation = () => {
         <div className="md:mt-10 mt-5 grid lg:grid-cols-1 md:grid-cols-1 gap-x-6 md:gap-y-4 gap-y-2 sm:grid-cols-2">
           <div className=" grid lg:grid-cols-2 grid-cols-1 gap-3">
             <div className="mt-2">
-              <TextField
+              <FloatingTextField
                 label="Sender Name"
                 control={control}
                 name="senderName"
+                className="py-3"
               />
             </div>
             <div className="mt-2">
-              <TextField
+              <FloatingTextField
                 label="Sender Phone"
                 control={control}
                 name="senderPhone"
+                className="py-3"
               />
             </div>
           </div>
 
           <div className="mt-2">
-            <TextField
+            <FloatingTextField
               label="Sender Email Address"
               control={control}
               name="senderEmail"
+              className="py-3"
             />
           </div>
 
           <div className="grid lg:grid-cols-2 grid-cols-1 gap-3">
             <div>
-              <ReactSelect
+              <FloatingReactSelectField
                 label="Select Pickup City"
                 control={control}
                 name="senderCity"
@@ -103,7 +107,7 @@ const DeliverySenderInformation = () => {
               />
             </div>
             <div>
-              <ReactSelect
+              <FloatingReactSelectField
                 label="Pickup Town"
                 control={control}
                 name="senderTownID"
@@ -114,10 +118,11 @@ const DeliverySenderInformation = () => {
             </div>
           </div>
           <div className="">
-            <TextField
+            <FloatingTextField
               label="Sender Address"
               control={control}
               name="senderAddress"
+              className="py-3"
             />
           </div>
         </div>

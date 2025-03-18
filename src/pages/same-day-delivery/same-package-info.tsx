@@ -2,12 +2,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { useFormContext } from "react-hook-form";
 // import { Button } from "@/components/ui/button";
-import { SelectField, TextField } from "@/components/ui/forms";
+// import { SelectField, TextField } from "@/components/ui/forms";
 import { nairaFormat } from "@/lib/helpers";
 import AuthHTTP from "@/lib/http-client";
 import { insured } from "@/lib/constants";
 import { toast } from "sonner";
+import FloatingTextField from "@/components/ui/forms/floating-input";
 import FeeDetailsSkeletonLoader from "@/components/FeeDetailsSkeletonLoader";
+import FloatingSelectField from "@/components/ui/forms/floating-select-field";
 
 const DeliveryPackageInfo = ({ setCalculatedFee }: any) => {
   const { control, getValues, watch, setValue } = useFormContext();
@@ -122,18 +124,24 @@ const DeliveryPackageInfo = ({ setCalculatedFee }: any) => {
         <div className="mt-5 grid lg:grid-cols-1 md:grid-cols-1 gap-x-6 md:gap-y-4 gap-y-2 sm:grid-cols-2">
           <div className=" grid lg:grid-cols-1 grid-cols-1 gap-3">
             <div className="mt-2">
-              <TextField
+              <FloatingTextField
                 label="Package Description"
                 control={control}
                 name="itemDescription"
+                className="py-3"
               />
             </div>
             <div className="mt-2">
-              <TextField label="Item Name" control={control} name="itemName" />
+              <FloatingTextField
+                label="Item Name"
+                control={control}
+                name="itemName"
+                className="py-3"
+              />
             </div>
             <div className=" grid lg:grid-cols-2 grid-cols-1 gap-3">
               <div className="mt-2">
-                <SelectField
+                <FloatingSelectField
                   label="Insure?"
                   // disabled
                   control={control}
@@ -143,18 +151,19 @@ const DeliveryPackageInfo = ({ setCalculatedFee }: any) => {
               </div>
               {watchInsureShipment === "Yes" && (
                 <div className="mt-2">
-                  <TextField
+                  <FloatingTextField
                     label="Declared Value  (Naira)"
                     control={control}
                     name="declaredValue"
-                    className="p-3"
+                    className="py-3"
                   />
                 </div>
               )}
             </div>
 
             <div className="mt-2">
-              <TextField
+              <FloatingTextField
+                className="py-3"
                 disabled
                 label="Package Weight"
                 control={control}

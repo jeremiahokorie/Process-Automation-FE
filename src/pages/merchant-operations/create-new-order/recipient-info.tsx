@@ -1,8 +1,10 @@
 import useGetCities from "@/api/shipping/use-get-cities";
 import useGetDropOffAddress from "@/api/shipping/use-get-dropoff-address";
-import { ReactSelect, TextField } from "@/components/ui/forms";
+// import { ReactSelect, TextField } from "@/components/ui/forms";
 import { useMemo } from "react";
 import { useFormContext } from "react-hook-form";
+import FloatingTextField from "@/components/ui/forms/floating-input";
+import FloatingReactSelectField from "@/components/ui/forms/floating-react-select";
 
 export interface ItemProps {
   cityCode?: string;
@@ -50,7 +52,7 @@ const RecipientInfo = () => {
   }, [cities]);
 
   return (
-    <div>
+    <div className="space-y-5">
       <div>
         <h2 className="text-base font-semibold leading-7 text-gray-900">
           Recipient Information
@@ -59,36 +61,39 @@ const RecipientInfo = () => {
           Please provide recipient Information.
         </p>
 
-        <div className="md:mt-10 mt-5 grid lg:grid-cols-1 grid-cols-1 gap-x-6 md:gap-y-8 gap-y-4 sm:grid-cols-2">
+        <div className="md:mt-10 mt-5 grid lg:grid-cols-1 grid-cols-1 gap-x-6 md:gap-y-4 gap-y-2 sm:grid-cols-2">
           <div className="grid lg:grid-cols-2 grid-cols-1 gap-3">
             <div className="mt-2">
-              <TextField
+              <FloatingTextField
                 label="Recipient Name"
                 control={control}
                 name="recipientName"
+                className="py-3"
               />
             </div>
             <div className="mt-2">
-              <TextField
+              <FloatingTextField
                 label="Recipient Phone"
                 control={control}
                 name="recipientPhone"
+                className="py-3"
               />
             </div>
           </div>
 
           <div className="">
             <div className="mt-2">
-              <TextField
+              <FloatingTextField
                 label="Recipient Email Address"
                 control={control}
                 name="recipientEmail"
+                className="py-3"
               />
             </div>
           </div>
           <div className="grid lg:grid-cols-2 grid-cols-1 gap-3">
             <div>
-              <ReactSelect
+              <FloatingReactSelectField
                 label="Delivery City"
                 control={control}
                 name="recipientCity"
@@ -98,7 +103,7 @@ const RecipientInfo = () => {
               />
             </div>
             <div>
-              <ReactSelect
+              <FloatingReactSelectField
                 label="Delivery Town"
                 control={control}
                 name="recipientTownID"
@@ -109,10 +114,11 @@ const RecipientInfo = () => {
             </div>
           </div>
           <div className="">
-            <TextField
+            <FloatingTextField
               label="Recipient Town"
               control={control}
               name="recipientAddress"
+              className="py-3"
             />
           </div>
         </div>
