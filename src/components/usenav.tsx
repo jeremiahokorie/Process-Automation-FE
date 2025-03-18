@@ -1,21 +1,21 @@
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
 import { Button } from "./ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import useAuthStore from "@/stores/user-store";
+import useGetMerchantInfo from "@/api/shipping/use-get-merchant-info";
 // import { useNavigate } from "react-router-dom";
 // import Link from "next/link";
 
 export default function UserNav() {
   const logout = useAuthStore((state) => state.reset);
+  const { data: merchantInfo } = useGetMerchantInfo();
   // const navigate = useNavigate();
 
   return (
@@ -24,26 +24,35 @@ export default function UserNav() {
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-10 w-10">
             <AvatarImage src="/avatars/02.png" alt="" />
-            <AvatarFallback>VA</AvatarFallback>
+            <AvatarFallback>
+              {" "}
+              {merchantInfo?.merchantName
+                ?.split(" ")
+                ?.slice(0, 2)
+                ?.join(" ")}{" "}
+            </AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="z-[99998] w-56">
         <DropdownMenuLabel>
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">Victor Ajayi</p>
+            <p className="text-sm font-medium leading-none">
+              {" "}
+              {merchantInfo?.merchantName}{" "}
+            </p>
             <p className="text-xs leading-none text-muted-foreground">
-              ovajayi@gmail.com
+              {merchantInfo?.email}
             </p>
           </div>
         </DropdownMenuLabel>
-        <DropdownMenuSeparator />
+        {/* <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <DropdownMenuItem>
             Profile
             <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
           </DropdownMenuItem>
-        </DropdownMenuGroup>
+        </DropdownMenuGroup> */}
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onClick={() => {

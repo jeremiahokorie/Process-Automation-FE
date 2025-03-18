@@ -67,7 +67,7 @@ export default function SummaryAlertSameDay({
             <div className="mb-3">
               <Button
                 onClick={reload}
-                className="bg-flame text-white hover:bg-flame w-full"
+                className="bg-deepblue hover:bg-deepblue text-white w-full"
               >
                 New Shipment
               </Button>
@@ -76,7 +76,7 @@ export default function SummaryAlertSameDay({
               <Button
                 // onClick={() => handlePrint(successDetails?.waybillNumber)}
                 onClick={handlePrint}
-                className="bg-flame text-white hover:bg-flame w-full"
+                className="bg-deepblue hover:bg-deepblue text-white w-full"
               >
                 Print WayBill
               </Button>
