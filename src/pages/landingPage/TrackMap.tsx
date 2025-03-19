@@ -64,14 +64,13 @@ const TrackMap = () => {
       const response = await getTrackWaybillNumber({
         waybillNumber: watchWayBill,
       });
-      console.log({ response });
-      setShipmentData(response);
-      setAllowedMap(true);
-      reset();
       if (response?.length > 0) {
         toast.success("Shipment Status", {
           description: response[0]?.statusDescription,
         });
+        setShipmentData(response);
+        setAllowedMap(true);
+        reset();
       } else
         toast.error("Failed", {
           description: "Can't confirm status at the moment",
@@ -105,7 +104,7 @@ const TrackMap = () => {
             />
           </div>
           <Button
-            className="px-6 py-1 rounded-full text-white hover:bg-flame font-medium tracking-tight md:w-32 w-auto"
+            className="px-6 py-1 rounded-md text-white hover:bg-flame font-medium tracking-tight md:w-32 w-auto"
             type="button"
             label="Check"
             onClick={processForm}
