@@ -1,10 +1,11 @@
-import config from "@/@config";
+// import config from "@/@config";
 import { MdLocationOff } from "react-icons/md";
 
 const MapTrack = ({ allowedMap }: { allowedMap: boolean }) => {
   return (
     <div className="max-w-full list-none transition-none overflow-hidden w-[700px] h-[600px]">
-      {allowedMap ? (
+      {/* {
+      allowedMap ? (
         <div id="gmap-canvas" className="h-full w-full max-w-full">
           <iframe
             className="h-full w-full border-0"
@@ -14,7 +15,8 @@ const MapTrack = ({ allowedMap }: { allowedMap: boolean }) => {
             aria-hidden="false"
           ></iframe>
         </div>
-      ) : (
+      ) : ( */}
+      {allowedMap && (
         <div className="flex flex-col items-center justify-center h-full bg-gray-100 text-gray-700">
           <div className="flex flex-col items-center p-8 bg-white shadow-md rounded-lg">
             <MdLocationOff className="text-red-500 text-6xl mb-4" />

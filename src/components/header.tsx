@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { BsList } from "react-icons/bs";
 import { useSideBarToggle } from "@/hooks/use-sidebar-toggle";
-import ThemeSwitcher from "./theme-switcher";
+// import ThemeSwitcher from "./theme-switcher";
 import UserNav from "./usenav";
 import { cn } from "@/lib/utils";
 
@@ -52,9 +52,9 @@ export default function Header() {
         </button>
 
         <div className="order-1 flex items-center justify-between gap-10 sm:order-2">
-          <div className="">
+          {/* <div className="">
             <ThemeSwitcher />
-          </div>
+          </div> */}
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-sidebar-muted text-center">
             <UserNav />
           </div>

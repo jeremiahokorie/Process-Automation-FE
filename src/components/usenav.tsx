@@ -4,19 +4,21 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
 import { Button } from "./ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import useAuthStore from "@/stores/user-store";
 import useGetMerchantInfo from "@/api/shipping/use-get-merchant-info";
-// import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import ProfileAvatar from "./profile-avatar";
 // import Link from "next/link";
 
 export default function UserNav() {
   const logout = useAuthStore((state) => state.reset);
   const { data: merchantInfo } = useGetMerchantInfo();
-  // const navigate = useNavigate();
+  const navigate = useNavigate();
 
   return (
     <DropdownMenu>
@@ -25,11 +27,7 @@ export default function UserNav() {
           <Avatar className="h-10 w-10">
             <AvatarImage src="/avatars/02.png" alt="" />
             <AvatarFallback>
-              {" "}
-              {merchantInfo?.merchantName
-                ?.split(" ")
-                ?.slice(0, 2)
-                ?.join(" ")}{" "}
+              <ProfileAvatar size={100} className="bg-deepblue" />
             </AvatarFallback>
           </Avatar>
         </Button>
@@ -53,6 +51,10 @@ export default function UserNav() {
             <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
           </DropdownMenuItem>
         </DropdownMenuGroup> */}
+        <DropdownMenuItem onClick={() => navigate("/change-password")}>
+          Change Password
+          <DropdownMenuShortcut>⌘C</DropdownMenuShortcut>
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onClick={() => {

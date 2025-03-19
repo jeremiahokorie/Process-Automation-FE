@@ -37,11 +37,12 @@ const SIDENAV_ITEMS: SideNavItem[] = [
         submenu: true,
         subMenuItems: [
           { title: "Topup My Wallet", path: "/merchant/wallet-topup" },
-          { title: "Requery Topup", path: "/merchant/requery-topup" },
+          // { title: "Requery Topup", path: "/merchant/requery-topup" },
           { title: "Create New Order", path: "/merchant/new-order" },
           { title: "Edit Existing Order", path: "/merchant/edit-order" },
           { title: "Batch Pickup Upload", path: "/merchant/upload" },
           { title: "Print Waybill", path: "/merchant/waybill" },
+          { title: "Merchant Shipments", path: "/merchant/shipments" },
         ],
       },
     ],

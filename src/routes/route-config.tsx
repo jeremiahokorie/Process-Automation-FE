@@ -15,6 +15,8 @@ import RequeryTopUp from "@/pages/rquery-topup";
 import BatchUpload from "@/pages/batch-upload";
 import SameDayDelivery from "@/pages/same-day-delivery";
 import NationWideDelivery from "@/pages/nation-wide-delivery";
+import ChangePassword from "@/pages/Change-Password";
+import MerchantShipment from "@/pages/merchant-shipments";
 
 const routeConfig = [
   {
@@ -99,6 +101,15 @@ const routeConfig = [
         // index: true,
         path: "/merchant/waybill",
         element: <WayBill />,
+      },
+      {
+        // index: true,
+        path: "/merchant/shipments",
+        element: <MerchantShipment />,
+      },
+      {
+        path: "/change-password",
+        element: <ChangePassword />,
       },
     ],
   },

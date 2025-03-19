@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import herobg from "../../../public/hero3.svg";
 import phone from "../../../public/screen2.png";
 import path from "../../../public/path24.svg";
-import { SubmitHandler, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { Inputs, trackSchema } from "@/validations/track-shema";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { TextField } from "@/components/ui/forms";
@@ -12,8 +12,9 @@ import client1 from "../../assets/11.png";
 import client2 from "../../assets/22.png";
 import client3 from "../../assets/33.png";
 import { toast } from "sonner";
-// import axios from "axios";
-import { HTTP } from "@/lib/http-client";
+
+import { useState } from "react";
+import { getTrackWaybillNumber } from "@/api/shipping/use-get-tracking";
 
 export const FadeUp = (delay: any) => {
   return {
@@ -36,30 +37,42 @@ export const FadeUp = (delay: any) => {
 };
 
 const Hero = () => {
-  const { control, handleSubmit } = useForm<Inputs>({
+  const [loading, setLoading] = useState(false);
+  const { control, watch } = useForm<Inputs>({
     resolver: yupResolver(trackSchema),
     defaultValues: {
-      trackingNumber: "",
+      waybillNumber: "",
     },
   });
 
-  const processForm: SubmitHandler<Inputs> = async (data) => {
-    // loginUser(data);
-    console.log({ data });
+  const watchWayBill = watch("waybillNumber");
+
+  const processForm = async () => {
     try {
-      const response = HTTP.get("/api/operations/TrackShipment", {
-        params: {
-          trackingNumber: data.trackingNumber,
-        },
+      setLoading(true);
+      const response = await getTrackWaybillNumber({
+        waybillNumber: watchWayBill,
       });
       console.log({ response });
+      if (response?.length > 0) {
+        toast.success("Shipment Status", {
+          description: response[0]?.statusDescription,
+        });
+      } else
+        toast.error("Failed", {
+          description: "Can't confirm status at the moment",
+        });
+      setLoading(false);
     } catch (error: any) {
       console.log({ error });
       toast.error("Failed", {
         description: "Can't confirm status at the moment",
       });
+    } finally {
+      setLoading(false);
     }
   };
+
   return (
     <>
       <LandingHeader />
@@ -102,26 +115,34 @@ const Hero = () => {
                 Deliver your package quickly, cheaply and easily only here, we
                 prioritize the safety of your package.
               </motion.p>
-              <form onSubmit={handleSubmit(processForm)}>
+              <form>
                 <div className="flex gap-3 items-center py-6">
                   <div>
                     <TextField
                       // label="From"
-                      name="trackingNumber"
+                      name="waybillNumber"
                       control={control}
                       // icon={<CiLocationOn size={24} />}
                       iconPosition="left"
-                      placeholder="Tracking Number"
+                      placeholder="Waybill Number"
                       className="rounded-xl max-w-md"
                     />
                   </div>
                   <Button
+                    className="px-6 py-1 rounded-xl text-white hover:bg-flame font-medium tracking-tight md:w-32 w-auto"
+                    type="button"
+                    label="Check"
+                    onClick={processForm}
+                    isLoading={loading}
+                  />
+                  {/* <Button
+                    isLoading={loading}
                     type="submit"
                     onClick={handleSubmit(processForm)}
                     className=" px-6 py-1 rounded-xl text-white hover:bg-flame font-medium tracking-tight md:w-32 w-auto"
                   >
                     Check
-                  </Button>
+                  </Button> */}
                 </div>
               </form>
               <div className="flex gap-2 w-full px-4">
