@@ -93,18 +93,17 @@ const OrderEdit = () => {
 
   const handleWayBillSubmit = async (e: any) => {
     e.preventDefault();
+    if (waybill === "") return;
     try {
       setLoading(true);
       const response = await getOrderByWayBillNumber({
         waybillNumber: waybill,
       });
 
-      console.log({ response });
-
-      setOrderResponse(response[0]);
       if (response?.length > 0) {
         setShowStepper(true);
-      }
+        setOrderResponse(response[0]);
+      } else toast.info("Info", { description: "Waybill Number Not Found" });
       setLoading(false);
     } catch (error) {
       console.log({ error });
