@@ -85,7 +85,7 @@ export default function SideBarMenuItem({ item }: { item: MenuList }) {
           {!toggleCollapse && (
             <div
               className={`overflow-hidden transition-all duration-500 ease-in-out ${
-                subMenuOpen ? "max-h-64 opacity-100" : "max-h-0 opacity-0"
+                subMenuOpen ? "max-h-auto opacity-100" : "max-h-0 opacity-0"
               }`}
             >
               <div className="rounded-b-md bg-opacity-50 bg-gray-800">

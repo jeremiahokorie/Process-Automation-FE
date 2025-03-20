@@ -43,6 +43,7 @@ const SIDENAV_ITEMS: SideNavItem[] = [
           { title: "Batch Pickup Upload", path: "/merchant/upload" },
           { title: "Print Waybill", path: "/merchant/waybill" },
           { title: "Merchant Shipments", path: "/merchant/shipments" },
+          { title: "Track Shipment", path: "/merchant/track-shipment" },
         ],
       },
     ],
