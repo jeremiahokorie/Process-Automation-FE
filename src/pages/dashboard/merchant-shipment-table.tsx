@@ -7,6 +7,7 @@ import {
 // import { CirclePlus, SquarePen } from "lucide-react";
 import DataTableSSR from "@/components/ui/table/datatable-ssr";
 import useGetMerchantShipmentStatus from "@/api/dashboard/use-get-merchant-shipment";
+import { format } from "date-fns";
 
 // import { useGetDummyMembers } from "@/api/members/use-get-members";
 
@@ -66,7 +67,11 @@ export default function MerchantShipmentStatusTable() {
       {
         accessorKey: "statusDate",
         header: "Status Date",
-        cell: ({ row }) => <span>{row.original.statusDate || "N/A"}</span>,
+        cell: ({ row }) => (
+          <span>
+            {format(row.original.statusDate, "yyyy-MM-dd: HH:mm") || "N/A"}
+          </span>
+        ),
       },
       {
         accessorKey: "currentStatus",

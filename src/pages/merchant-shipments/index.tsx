@@ -112,6 +112,11 @@ const MerchantShipment = () => {
       {
         accessorKey: "statusDate",
         header: "Status Date",
+        cell: ({ row }) => (
+          <span>
+            {format(row.original.statusDate, "yyyy-MM-dd: HH:mm") || "N/A"}
+          </span>
+        ),
       },
     ],
     [],

@@ -8,6 +8,7 @@ import { CiLocationOn } from "react-icons/ci";
 import { useState } from "react";
 import { getTrackWaybillNumber } from "@/api/shipping/use-get-tracking";
 import { toast } from "sonner";
+import { format } from "date-fns";
 
 // const deliveryStatus = [
 //   {
@@ -175,7 +176,10 @@ const TrackMap = () => {
                 <h3 className="text-base font-medium text-gray-500">
                   {item?.statusDescription}
                 </h3>
-                <p className="text-sm text-gray-400">{item?.statusDate}</p>
+                <p className="text-sm text-gray-400">
+                  {" "}
+                  {format(item.statusDate, "yyyy-MM-dd: HH:mm")}
+                </p>
               </div>
             </div>
           ))}

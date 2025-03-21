@@ -10,6 +10,7 @@ import { useForm } from "react-hook-form";
 import { CiLocationOn } from "react-icons/ci";
 import { toast } from "sonner";
 import MapTrack from "../landingPage/Map";
+import { format } from "date-fns";
 
 const MerchantTrackShipment = () => {
   const [allowedMap, setAllowedMap] = useState(false);
@@ -108,7 +109,9 @@ const MerchantTrackShipment = () => {
                   <h3 className="text-base font-medium text-gray-500">
                     {item?.statusDescription}
                   </h3>
-                  <p className="text-sm text-gray-400">{item?.statusDate}</p>
+                  <p className="text-sm text-gray-400">
+                    {format(item.statusDate, "yyyy-MM-dd: HH:mm")}
+                  </p>
                 </div>
               </div>
             ))}
