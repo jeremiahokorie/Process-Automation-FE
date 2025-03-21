@@ -115,7 +115,7 @@ const RecipientInfo = () => {
           </div>
           <div className="">
             <FloatingTextField
-              label="Recipient Town"
+              label="Recipient Address"
               control={control}
               name="recipientAddress"
               className="py-3"

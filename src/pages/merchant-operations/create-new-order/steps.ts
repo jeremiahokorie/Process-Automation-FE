@@ -37,7 +37,7 @@ const steps = [
       "deliveryType",
       "orderNo",
       "pickupType",
-      "shiptmentItems",
+      "shipmentItems",
     ],
     show: true,
   },
