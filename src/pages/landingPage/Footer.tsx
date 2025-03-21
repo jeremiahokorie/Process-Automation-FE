@@ -17,12 +17,15 @@ const Footer = () => {
         <div className="flex flex-col sm:flex-row sm:justify-between">
           <div className="py-4 max-w-md">
             <h3 className="text-base font-jarkartaBold font-bold py-4">
-              About Click and Ship
+              About GoWheel
             </h3>
-            <p className="text-sm font-jarkartaLight font-light">
-              Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam
-              dictum aliquet accumsan porta lectus ridiculus in mattis. Netus
-              sodales in volutpat ullamcorper amet adipiscing fermentum.
+            <p className="text-sm font-jarkartaLight font-light text-justify">
+              GoWheel is a reliable and efficient courier service platform
+              designed to simplify deliveries for businesses and individuals.
+              With seamless booking, real-time tracking, and secure handling, we
+              ensure fast, safe, and hassle-free transportation of packages.
+              Whether it's same-day delivery or scheduled shipments, GoWheel is
+              your trusted courier partner.
             </p>
           </div>
           <div className="flex justify-between lg:flex-row lg:gap-32 md:gap-20 py-6">
@@ -30,34 +33,39 @@ const Footer = () => {
               <h3 className="text-base font-jarkartaBold font-bold py-3">
                 Company
               </h3>
-              <p className="font-jarkartaRegular text-sm font-light">About</p>
-              <Link to="/nation-delivery">
-                <p className="font-jarkartaRegular text-sm font-light">
-                  NationWide Delivery
-                </p>
-              </Link>
-              <Link to="/same-day-delivery">
-                <p className="font-jarkartaRegular text-sm font-light">
-                  Same Day Delivery
-                </p>
-              </Link>
+
+              <div className="flex flex-col gap-2">
+                <p className="font-jarkartaRegular text-sm font-light">About</p>
+                <Link to="/nation-delivery">
+                  <p className="font-jarkartaRegular text-sm font-light">
+                    NationWide Delivery
+                  </p>
+                </Link>
+                <Link to="/same-day-delivery">
+                  <p className="font-jarkartaRegular text-sm font-light">
+                    Same Day Delivery
+                  </p>
+                </Link>
+              </div>
             </div>
             <div>
               <h3 className="text-base font-jarkartaBold font-bold py-3">
                 Help
               </h3>
-              <p className="font-jarkartaRegular text-sm font-light">
-                Customer Support
-              </p>
-              <p className="font-jarkartaRegular text-sm font-light">
-                Delivery Details
-              </p>
-              <p className="font-jarkartaRegular text-sm font-light">
-                Terms & Conditions
-              </p>
-              <p className="font-jarkartaRegular text-sm font-light">
-                Privacy Policy
-              </p>
+              <div className="flex flex-col gap-2">
+                <p className="font-jarkartaRegular text-sm font-light">
+                  Customer Support
+                </p>
+                <p className="font-jarkartaRegular text-sm font-light">
+                  Delivery Details
+                </p>
+                <p className="font-jarkartaRegular text-sm font-light">
+                  Terms & Conditions
+                </p>
+                <p className="font-jarkartaRegular text-sm font-light">
+                  Privacy Policy
+                </p>
+              </div>
             </div>
           </div>
         </div>

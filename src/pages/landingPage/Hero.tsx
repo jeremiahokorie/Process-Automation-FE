@@ -76,11 +76,11 @@ const Hero = () => {
   return (
     <>
       <LandingHeader />
-      <section id="home" className="">
+      <section id="home" className="overflow-hidden">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:min-h-[650px]">
           {/* Brand Info */}
           <div className="flex flex-col lg:justify-center py-16 md:py-10 lg:py-0 relative z-20">
-            <div className="container text-center md:text-left lg:max-w-[520px] lg:w-[520px] w-[366px]">
+            <div className="container text-center md:text-left lg:max-w-[520px] lg:w-[520px] w-auto">
               <motion.h1
                 variants={FadeUp(0.6)}
                 initial="initial"

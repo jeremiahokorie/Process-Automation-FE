@@ -26,7 +26,7 @@ const LandingHeader = () => {
   return (
     <header className="sticky top-0 backdrop-blur-lg z-30">
       <div className="lg:mt-10 md:mt-4 mt-10">
-        <div className="container border rounded-3xl py-4 px-14 bg-gray-100">
+        <div className="container border rounded-3xl py-4 px-14 bg-gray-50">
           <div className="flex items-center justify-between">
             <img src={logo} alt="logo" className="h-16 w-24" />
 

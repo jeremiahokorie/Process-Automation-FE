@@ -1,45 +1,49 @@
 import { Button } from "@/components/ui/button";
-import { HiOutlineMenuAlt3 } from "react-icons/hi";
 import { motion } from "framer-motion";
 import gre from "../../assets/group.png";
 import { Service } from "./Service";
+import { FaHandHoldingUsd } from "react-icons/fa";
+import { ShieldCheck } from "lucide-react";
+import { BiSupport } from "react-icons/bi";
 
 const services = [
   {
-    icon: <HiOutlineMenuAlt3 />,
+    icon: <FaHandHoldingUsd className="size-7" />,
     title: "Transparent Pricing",
     description:
-      "Why you have to use our services, because you will get a very satisfying service and goods are guaranteed safe",
+      "No hidden fees or surprises; you get clear, upfront pricing for every delivery.",
   },
   {
-    icon: <HiOutlineMenuAlt3 />,
-    title: "Safety for Package",
+    icon: <ShieldCheck className="size-7" />,
+    title: "Safety for Packages",
     description:
-      "Why you have to use our services, because you will get a very satisfying service and goods are guaranteed safe",
+      "We handle every package with care, ensuring secure and timely deliveries",
   },
   {
-    icon: <HiOutlineMenuAlt3 />,
-    title: "Customer Service 24/7",
+    // icon: <Headphones className="size-7" />,
+    icon: <BiSupport className="size-7" />,
+    title: "24/7 Customer Service",
     description:
-      "Why you have to use our services, because you will get a very satisfying service and goods are guaranteed safe",
+      "Our dedicated support team is always available to assist you anytime, anywhere.",
   },
 ];
 
 const Services = () => {
   return (
-    <section id="services" className="">
+    <section id="services" className="overflow-hidden">
       <div className="md:px-10 px-5 bg-[#FAE1BA80]">
         <div className="container py-16">
           <div className="flex flex-col items-center">
-            <div className="w-[390px]">
+            <div className="w-[390px] px-14 md:px-0">
               <h3 className="text-center pt-0 md:text-4xl text-xl font-jarkartaBold text-deepblue">
                 Why should you use our services?
               </h3>
             </div>
-            <div className="max-w-xl mx-auto md:w-[400px]">
+            <div className="max-w-xl mx-auto md:w-[500px]">
               <p className="md:text-[14px] text-sm text-center font-light pt-3 font-jarkartaRegular">
-                Why you have to use our services, because you will get a very
-                satisfying service and goods are guaranteed safe
+                With GoWheel, you are guaranteed a prioritize efficiency,
+                security, and customer satisfaction to ensure a seamless
+                delivery experience
               </p>
             </div>
           </div>
@@ -72,15 +76,13 @@ const Services = () => {
             <div className="max-w-xl flex flex-col items-center justify-center">
               <div className="lg:w-[478px]">
                 <h3 className="pt-0 font-extrabold lg:text-4xl md:text-2xl lg:leading-10 text-xl leading-5 text-deepblue">
-                  Click and Ship Service at your door
+                  Gowheel Service at your door
                 </h3>
                 <div className="max-w-xl mx-auto">
                   <p className="md:text-base text-sm font-jarkartaLight font-light lg:py-7 py-4">
-                    Lorem Ipsum adalah contoh teks atau dummy dalam industri
-                    percetakan dan penataan huruf atau typesetting. Lorem Ipsum
-                    telah menjadi standar contoh teks sejak tahun 1500an, saat
-                    seorang tukang cetak yang tidak dikenal mengambil sebuah
-                    kumpulan teks dan mengacaknya untuk menjadi sebuah
+                    We’re excited to bring convenience right to your doorstep
+                    with our ever progressive solution. Whether it’s a package,
+                    document, or gift, we make courier effortless for you.
                   </p>
                   <Button className="px-6 py-1 rounded-full text-white hover:bg-deepblue font-medium inline-flex items-center justify-center tracking-tight">
                     Learn more
