@@ -561,7 +561,7 @@ const OrderEdit = () => {
                   </div> */}
                   <div className="">
                     <FloatingTextField
-                      label="Recipient Town"
+                      label="Recipient Address"
                       control={control}
                       name="recipientAddress"
                     />

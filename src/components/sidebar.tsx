@@ -47,7 +47,7 @@ function SideBar() {
             })}
           >
             <h3 className="text-2xl font-thin leading-5">
-              Click<span className="font-extrabold">&Ship</span>
+              Go<span className="font-extrabold">Wheel</span>
             </h3>
             <p className="w-full pt-2 text-xs font-extralight leading-3">
               Your number one shipping company
