@@ -3,7 +3,7 @@ import Footer from "./Footer";
 import Hero from "./Hero";
 import How from "./How";
 import Services from "./Services";
-import Testimonial from "./Testimonial";
+// import Testimonial from "./Testimonial";
 
 const LandingPage = () => {
   //   const navigate = useNavigate();
@@ -18,7 +18,7 @@ const LandingPage = () => {
           <Services />
           <How />
           <Courier />
-          <Testimonial />
+          {/* <Testimonial /> */}
           <Footer />
         </div>
       </div>

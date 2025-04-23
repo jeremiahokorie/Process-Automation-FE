@@ -18,6 +18,7 @@ import NationWideDelivery from "@/pages/nation-wide-delivery";
 import ChangePassword from "@/pages/Change-Password";
 import MerchantShipment from "@/pages/merchant-shipments";
 import MerchantTrackShipment from "@/pages/merchant-track-shipment";
+import ContactUs from "@/pages/contact-us";
 
 const routeConfig = [
   {
@@ -42,6 +43,11 @@ const routeConfig = [
         // index: true,
         path: "/register",
         element: <Register />,
+      },
+      {
+        // index: true,
+        path: "/contact",
+        element: <ContactUs />,
       },
       {
         // index: true,

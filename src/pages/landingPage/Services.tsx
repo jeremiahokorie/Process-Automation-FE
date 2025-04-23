@@ -76,13 +76,14 @@ const Services = () => {
             <div className="max-w-xl flex flex-col items-center justify-center">
               <div className="lg:w-[478px]">
                 <h3 className="pt-0 font-extrabold lg:text-4xl md:text-2xl lg:leading-10 text-xl leading-5 text-deepblue">
-                  Gowheel Service at your door
+                  Delivery Service at your door
                 </h3>
                 <div className="max-w-xl mx-auto">
                   <p className="md:text-base text-sm font-jarkartaLight font-light lg:py-7 py-4">
                     We’re excited to bring convenience right to your doorstep
                     with our ever progressive solution. Whether it’s a package,
-                    document, or gift, we make courier effortless for you.
+                    document, or gift, we make last-mile delivery effortless for
+                    you..
                   </p>
                   <Button className="px-6 py-1 rounded-full text-white hover:bg-deepblue font-medium inline-flex items-center justify-center tracking-tight">
                     Learn more

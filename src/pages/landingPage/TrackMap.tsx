@@ -107,7 +107,7 @@ const TrackMap = () => {
           <Button
             className="px-6 py-1 rounded-md text-white hover:bg-flame font-medium tracking-tight md:w-32 w-auto"
             type="button"
-            label="Check"
+            label="Track Delivery"
             onClick={processForm}
             isLoading={loading}
           />

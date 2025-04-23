@@ -13,7 +13,7 @@ const Courier = () => {
         <div className="py-16">
           <Tabs defaultValue="rates" className="w-full">
             <TabsList>
-              <TabsTrigger value="rates">Courier Rates</TabsTrigger>
+              <TabsTrigger value="rates">Estimated Rate</TabsTrigger>
               <TabsTrigger value="tracking">Tracking</TabsTrigger>
             </TabsList>
             <div className="bg-gray-100 p-8 rounded-lg">

@@ -9,9 +9,11 @@ const Footer = () => {
           <h3 className="font-jarkartaBold text-3xl py-5 max-w-sm">
             Let’s help make your delivery faster 💪
           </h3>
-          <Button className="inline-flex items-center justify-center px-6 py-1 rounded-full hover:bg-flame font-medium tracking-tight text-white">
-            Contact Us
-          </Button>
+          <Link to="/contact">
+            <Button className="inline-flex items-center justify-center px-6 py-1 rounded-full hover:bg-flame font-medium tracking-tight text-white">
+              Contact Us
+            </Button>
+          </Link>
         </div>
         <div className="border-t-2 mt-6"></div>
         <div className="flex flex-col sm:flex-row sm:justify-between">
@@ -35,7 +37,6 @@ const Footer = () => {
               </h3>
 
               <div className="flex flex-col gap-2">
-                <p className="font-jarkartaRegular text-sm font-light">About</p>
                 <Link to="/nation-delivery">
                   <p className="font-jarkartaRegular text-sm font-light">
                     NationWide Delivery
