@@ -48,10 +48,10 @@ const LandingHeader = () => {
                 About us
               </a>
               <a href="#services">Services</a>
-              <a href="#how">How</a>
+              {/* <a href="#how">How</a> */}
               <a href="#solutions">Solutions</a>
-              <a href="#testimonial">Testimonials</a>
-              <a href="#contact">Contact us</a>
+              {/* <a href="#testimonial">Testimonials</a> */}
+              <Link to="/contact">Contact us</Link>
               <section className="cursor-pointer">
                 <HoverCard>
                   <HoverCardTrigger>Deliveries</HoverCardTrigger>
@@ -67,16 +67,16 @@ const LandingHeader = () => {
                 icon={<Mail size={24} />}
                 iconPosition="start"
                 onClick={() => navigate("/login")}
-                className="px-6 py-1 rounded-full text-black bg-white hover:bg-flame font-medium inline-flex items-center justify-center tracking-tight"
+                className="px-6 py-1 rounded-full text-white hover:bg-deepblue font-medium inline-flex items-center justify-center tracking-tight"
               >
                 Login
               </Button>
-              <Button
+              {/* <Button
                 // icon={<HiOutlineMenuAlt3 size={30}/>}
                 label="Signup"
                 onClick={() => navigate("/register")}
                 className="px-6 py-1 rounded-full text-white hover:bg-deepblue font-medium inline-flex items-center justify-center tracking-tight"
-              />
+              /> */}
             </nav>
 
             {/* Mobile Navigation Menu */}
@@ -89,15 +89,15 @@ const LandingHeader = () => {
                   <a onClick={closeMenu} href="#services">
                     Services
                   </a>
-                  <a onClick={closeMenu} href="#how">
+                  {/* <a onClick={closeMenu} href="#how">
                     How
-                  </a>
+                  </a> */}
                   <a onClick={closeMenu} href="#solutions">
                     Solutions
                   </a>
-                  <a onClick={closeMenu} href="#testimonial">
+                  {/* <a onClick={closeMenu} href="#testimonial">
                     Testimonials
-                  </a>
+                  </a> */}
                   <a onClick={closeMenu} href="#contact">
                     Contact us
                   </a>
@@ -114,12 +114,12 @@ const LandingHeader = () => {
                   >
                     Login
                   </Button>
-                  <Button
+                  {/* <Button
                     onClick={() => navigate("/register")}
                     className=" px-6 py-1 rounded-full text-white hover:bg-deepblue font-medium inline-flex items-center justify-center tracking-tight"
                   >
                     Signup
-                  </Button>
+                  </Button> */}
                 </div>
               </ul>
             )}

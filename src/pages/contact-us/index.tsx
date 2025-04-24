@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { IoCall, IoLogoLinkedin } from "react-icons/io5";
 import { IoMdMail } from "react-icons/io";
 import AOS from "aos";
@@ -11,11 +11,15 @@ import TextField from "@/components/ui/forms/floating-input";
 import Footer from "../landingPage/Footer";
 import { ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { TextArea } from "@/components/ui/forms";
+import { toast } from "sonner";
+import emailjs from "@emailjs/browser";
 
 const ContactUs = () => {
+  const form = useRef<any>();
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
-  const { handleSubmit, control } = useForm({
+  const { handleSubmit, control, reset } = useForm({
     mode: "all",
     defaultValues: {
       email: "",
@@ -30,9 +34,32 @@ const ContactUs = () => {
     navigate(-1);
   };
 
-  const onSubmit = async (values: any) => {
+  const onSubmit = async () => {
     setIsLoading(true);
-    console.log({ values });
+    emailjs
+      .sendForm(
+        "service_qmj8twx",
+        "template_4o6o5ki",
+        form.current as any,
+        "TFzu2V_nXlY98a8NX",
+      )
+      .then(
+        (result) => {
+          if (result.status === 200) {
+            toast.success("Successful", {
+              description:
+                "Thank you for contacting us, we'll reach out shortly",
+            });
+            reset();
+            setIsLoading(false);
+          }
+        },
+        (error) => {
+          console.log(error.text);
+          toast.error("Error", { description: "Please try again later" });
+          setIsLoading(false);
+        },
+      );
   };
 
   useEffect(() => {
@@ -105,6 +132,7 @@ const ContactUs = () => {
             ></div>
             <div className="relative z-10 bg-white rounded-xl shadow-lg p-8 text-gray-600 md:w-80">
               <form
+                ref={form}
                 onSubmit={handleSubmit(onSubmit)}
                 className="flex flex-col space-y-4"
               >
@@ -169,17 +197,14 @@ const ContactUs = () => {
                     }}
                     className="rounded-lg"
                   />
-                  <TextField
-                    control={control}
-                    name="message"
-                    rules={{
-                      required: {
-                        value: true,
-                        message: "Message is required",
-                      },
-                    }}
-                    placeholder="Type your message here."
-                  />
+                  <div>
+                    <TextArea
+                      label="Message"
+                      name="message"
+                      control={control}
+                      rows={2}
+                    />
+                  </div>
                 </div>
                 <Button
                   disabled={isLoading}
