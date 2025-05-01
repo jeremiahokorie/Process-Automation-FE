@@ -1,6 +1,7 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import RateForm from "./RateForm";
 import TrackMap from "./TrackMap";
+import RateFormNationWide from "./RateFormNationwide";
 
 const Courier = () => {
   return (
@@ -11,14 +12,24 @@ const Courier = () => {
           <span className="text-flame font-jarkartaBold">Solution</span>
         </h3>
         <div className="py-16">
-          <Tabs defaultValue="rates" className="w-full">
+          <Tabs defaultValue="rates">
             <TabsList>
-              <TabsTrigger value="rates">Estimated Rate</TabsTrigger>
+              <TabsTrigger value="rates">
+                <span className="hidden md:block pr-2">Estimated </span> Same
+                Day Rate
+              </TabsTrigger>
+              <TabsTrigger value="nationwide">
+                <span className="hidden md:block pr-2"> Estimated </span> Nation
+                Wide Rate
+              </TabsTrigger>
               <TabsTrigger value="tracking">Tracking</TabsTrigger>
             </TabsList>
             <div className="bg-gray-100 p-8 rounded-lg">
               <TabsContent value="rates">
                 <RateForm />
+              </TabsContent>
+              <TabsContent value="nationwide">
+                <RateFormNationWide />
               </TabsContent>
               <TabsContent value="tracking">
                 <TrackMap />

@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import EventFileUpload from "./batch-file-upload";
 import { Button } from "@/components/ui/button";
 import { DisplayIcon } from "@/components";
@@ -29,6 +29,8 @@ const BatchUpload = () => {
     pageIndex: 0,
     pageSize: 10,
   });
+  const [isButtonDisabled, setIsButtonDisabled] = useState(false);
+  const [buttonTimer, setButtonTimer] = useState(0);
 
   const pagination = useMemo(() => {
     return {
@@ -38,10 +40,24 @@ const BatchUpload = () => {
   }, [pageIndex, pageSize]);
 
   const [file, setFile] = useState<any>(initialState);
-  // const [data, setData] = useState({});
   const resetFile = () => setFile(initialState);
   const { isPending, mutate: batchUploadPickUp } =
     useMutateBatchUploadShipmentsPickup();
+
+  // Effect for countdown timer
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+
+    if (isButtonDisabled && buttonTimer > 0) {
+      interval = setInterval(() => {
+        setButtonTimer((prevTimer) => prevTimer - 1);
+      }, 1000);
+    }
+
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [isButtonDisabled, buttonTimer]);
 
   const processForm = (e: any) => {
     e.preventDefault();
@@ -52,7 +68,17 @@ const BatchUpload = () => {
       onSuccess: (res) => {
         console.log({ res });
         setUploadData(res?.data);
-        console.log("data message", res.data);
+        toast.success("Upload successful");
+
+        // Disable button for 30 seconds
+        setIsButtonDisabled(true);
+        setButtonTimer(30);
+
+        // Re-enable the button after 30 seconds
+        setTimeout(() => {
+          setIsButtonDisabled(false);
+          setButtonTimer(0);
+        }, 30000);
       },
       onError: (err: any) => {
         console.log({ err });
@@ -140,9 +166,12 @@ const BatchUpload = () => {
             <Button
               className="text-white hover:bg-flame w-1/4"
               type="submit"
-              label="Upload"
+              label={
+                isButtonDisabled ? `Please wait (${buttonTimer}s)` : "Upload"
+              }
               onClick={processForm}
               isLoading={isPending}
+              disabled={isButtonDisabled || isPending}
             />
           </div>
         </form>
@@ -156,16 +185,11 @@ const BatchUpload = () => {
         <DataTableSSR
           data={uploadData}
           columns={columns}
-          // pageCount={resourceData?.data?.totalPages}
-          // totalRecords={resourceData?.data?.totalElements}
           pagination={pagination}
           setPagination={setPagination}
-          // isLoading={isLoading}
-          // setSearchText={setSearchText}
           pageSizeOptions={[5, 10, 20, 30, 50]}
           columnVisibility={columnVisibility}
           setColumnVisibility={setColumnVisibility}
-          // pageSize={10}
         />
       </section>
     </section>

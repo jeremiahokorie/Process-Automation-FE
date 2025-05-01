@@ -32,7 +32,7 @@ const RateForm = () => {
     defaultValues: {
       from: "",
       to: "",
-      weight: "",
+      weight: 0.5,
     },
   });
 
@@ -42,7 +42,7 @@ const RateForm = () => {
     const formattedData = {
       origin: data?.from,
       destination: data?.to,
-      weight: Number(data?.weight),
+      weight: 0.5,
     };
 
     setLoading(true);
@@ -69,6 +69,11 @@ const RateForm = () => {
   };
   return (
     <div>
+      <div className="pb-3 text-center">
+        <span className="bg-flame text-white px-2 py-1 rounded-md font-jarkartaMedium md:text-base text-xs">
+          Note: Estimated same day delivery must be BIKE SIZE SHIPMENT
+        </span>
+      </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <div className="">
           <label
@@ -92,6 +97,7 @@ const RateForm = () => {
             </StandaloneSearchBox>
           )}
         </div>
+
         <div className="">
           <label
             htmlFor="senderAddress"
@@ -118,6 +124,7 @@ const RateForm = () => {
       <div className="md:flex items-center justify-center gap-5 md:mt-10 mt-5">
         <div>
           <TextField
+            disabled
             label="Weight"
             name="weight"
             type="number"

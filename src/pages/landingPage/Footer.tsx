@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
+import logo from "../../../public/logo.jpeg";
 
 const Footer = () => {
   return (
@@ -18,9 +19,12 @@ const Footer = () => {
         <div className="border-t-2 mt-6"></div>
         <div className="flex flex-col sm:flex-row sm:justify-between">
           <div className="py-4 max-w-md">
-            <h3 className="text-base font-jarkartaBold font-bold py-4">
-              About GoWheel
-            </h3>
+            <div className="flex gap-5 items-center pb-3">
+              <img src={logo} alt="logo" className="h-10 w-16 rounded-sm" />
+              <h3 className="text-base font-jarkartaBold font-bold py-4">
+                About GoWheel
+              </h3>
+            </div>
             <p className="text-sm font-jarkartaLight font-light text-justify">
               GoWheel is a reliable and efficient courier service platform
               designed to simplify deliveries for businesses and individuals.
@@ -33,20 +37,24 @@ const Footer = () => {
           <div className="flex justify-between lg:flex-row lg:gap-32 md:gap-20 py-6">
             <div>
               <h3 className="text-base font-jarkartaBold font-bold py-3">
-                Company
+                Ship Now
               </h3>
 
               <div className="flex flex-col gap-2">
-                <Link to="/nation-delivery">
-                  <p className="font-jarkartaRegular text-sm font-light">
-                    NationWide Delivery
-                  </p>
-                </Link>
-                <Link to="/same-day-delivery">
-                  <p className="font-jarkartaRegular text-sm font-light">
-                    Same Day Delivery
-                  </p>
-                </Link>
+                <div className="hover:text-flame">
+                  <Link to="/nation-delivery">
+                    <p className="font-jarkartaRegular text-sm font-light">
+                      Nationwide Delivery
+                    </p>
+                  </Link>
+                </div>
+                <div className="hover:text-flame">
+                  <Link to="/same-day-delivery">
+                    <p className="font-jarkartaRegular text-sm font-light">
+                      Same Day Delivery
+                    </p>
+                  </Link>
+                </div>
               </div>
             </div>
             <div>

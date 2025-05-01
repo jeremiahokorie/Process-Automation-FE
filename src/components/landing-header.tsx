@@ -44,21 +44,33 @@ const LandingHeader = () => {
 
             {/* Navigation Links for Desktop */}
             <nav className="hidden lg:flex md:hidden gap-6 text-deepblue items-center font-jarkartaMedium font-bold">
-              <a onClick={closeMenu} href="#home">
+              <a onClick={closeMenu} href="#home" className="hover:text-flame">
                 About us
               </a>
-              <a href="#services">Services</a>
+              <a href="#services" className="hover:text-flame">
+                Services
+              </a>
               {/* <a href="#how">How</a> */}
-              <a href="#solutions">Solutions</a>
+              <a href="#solutions" className="hover:text-flame">
+                Solutions
+              </a>
               {/* <a href="#testimonial">Testimonials</a> */}
-              <Link to="/contact">Contact us</Link>
+              <Link to="/contact" className="hover:text-flame">
+                Contact us
+              </Link>
               <section className="cursor-pointer">
                 <HoverCard>
-                  <HoverCardTrigger>Deliveries</HoverCardTrigger>
+                  <HoverCardTrigger className="px-6 py-2 bg-flame rounded-full text-white hover:bg-deepblue font-medium inline-flex items-center justify-center tracking-tight">
+                    Ship Now
+                  </HoverCardTrigger>
                   <HoverCardContent>
-                    <div className="flex flex-col items-center justify-center gap-4">
-                      <Link to="/nation-delivery">Nation Wide Delivery</Link>
-                      <Link to="/same-day-delivery">Same Day Delivery</Link>
+                    <div className="flex flex-col items-center justify-center gap-2">
+                      <div className="hover:bg-deepblue hover:text-white px-4 py-1 rounded-md">
+                        <Link to="/nation-delivery">Nation Wide Delivery</Link>
+                      </div>
+                      <div className="hover:bg-deepblue hover:text-white px-4 py-1 rounded-md">
+                        <Link to="/same-day-delivery">Same Day Delivery</Link>
+                      </div>
                     </div>
                   </HoverCardContent>
                 </HoverCard>
@@ -69,7 +81,7 @@ const LandingHeader = () => {
                 onClick={() => navigate("/login")}
                 className="px-6 py-1 rounded-full text-white hover:bg-deepblue font-medium inline-flex items-center justify-center tracking-tight"
               >
-                Login
+                Merchants Login
               </Button>
               {/* <Button
                 // icon={<HiOutlineMenuAlt3 size={30}/>}

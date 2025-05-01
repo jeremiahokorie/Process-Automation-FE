@@ -50,7 +50,7 @@ function SideBar() {
               Go<span className="font-extrabold">Wheel</span>
             </h3>
             <p className="w-full pt-2 text-xs font-extralight leading-3">
-              Your number one shipping company
+              Your number one shipping platform
             </p>
           </div>
         </div>

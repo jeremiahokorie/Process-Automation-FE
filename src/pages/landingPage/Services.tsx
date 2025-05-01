@@ -5,6 +5,7 @@ import { Service } from "./Service";
 import { FaHandHoldingUsd } from "react-icons/fa";
 import { ShieldCheck } from "lucide-react";
 import { BiSupport } from "react-icons/bi";
+import { Link } from "react-router-dom";
 
 const services = [
   {
@@ -85,9 +86,22 @@ const Services = () => {
                     document, or gift, we make last-mile delivery effortless for
                     you..
                   </p>
-                  <Button className="px-6 py-1 rounded-full text-white hover:bg-deepblue font-medium inline-flex items-center justify-center tracking-tight">
+                  <div className="flex gap-4">
+                    <Link to="/nation-delivery">
+                      <Button className="inline-flex items-center justify-center px-6 py-1 rounded-full hover:bg-flame font-medium tracking-tight text-white">
+                        Nationwide Delivery
+                      </Button>
+                    </Link>
+                    <Link to="/same-day-delivery">
+                      <Button className="inline-flex items-center justify-center px-6 py-1 rounded-full hover:bg-flame font-medium tracking-tight text-white">
+                        Same Day Delivery
+                      </Button>
+                    </Link>
+                  </div>
+
+                  {/* <Button className="px-6 py-1 rounded-full text-white hover:bg-deepblue font-medium inline-flex items-center justify-center tracking-tight">
                     Learn more
-                  </Button>
+                  </Button> */}
                 </div>
               </div>
             </div>
