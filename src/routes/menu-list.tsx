@@ -7,6 +7,7 @@ import {
   // ScanSearch,
   BookOpenCheck,
 } from "lucide-react";
+import { BsKanban } from "react-icons/bs";
 
 const SIDENAV_ITEMS: SideNavItemGroup[] = [
   {
@@ -18,12 +19,12 @@ const SIDENAV_ITEMS: SideNavItemGroup[] = [
         icon: <LucideLayoutDashboard size={20} />,
       },
       {
-        title: "My Business",
+        title: "Ministry of Commerce",
         path: "/registered-business",
         icon: <Building2 size={20} />,
       },
       {
-        title: "Land Application",
+        title: "Ministry of Lands",
         path: "/apply-land",
         icon: <Building2 size={20} />,
       },
@@ -47,11 +48,17 @@ const SIDENAV_ITEMS: SideNavItemGroup[] = [
         path: "/all-business",
         icon: <BriefcaseBusiness size={20} />,
       },
-      // {
-      //   title: "Roles & Permissions",
-      //   path: "/roles",
-      //   icon: <ScanSearch size={20} />,
-      // },
+      {
+        title: "Manage Min. of Lands",
+        path: "/ministries",
+        icon: <BsKanban size={20} />,
+        submenu: true,
+        subMenuItems: [
+          { title: "Statutory Allocation", path: "/ministries/statutory" },
+          { title: "Grand Rent", path: "/ministries/rent" },
+          { title: "C of 0", path: "/ministries/cof0" },
+        ],
+      },
     ],
   },
 ];

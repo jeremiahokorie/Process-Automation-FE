@@ -1,14 +1,24 @@
-import { useForm } from "react-hook-form";
+import { SubmitHandler, useForm } from "react-hook-form";
 import { Building2, MapPin, Mail } from "lucide-react";
 import { DatePickerField, TextField } from "@/components/ui/forms";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  BusinessRegisterInputs,
+  BusinessRegisterSchema,
+} from "@/validations/business-registration-schem";
 
 const BusinessRegistrationForm = () => {
-  const { handleSubmit, control } = useForm();
+  const { control, handleSubmit } = useForm<BusinessRegisterInputs>({
+    resolver: zodResolver(BusinessRegisterSchema),
+    // defaultValues: {
+    //   birsNumber: "",
+    // },
+  });
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const onSubmit = (data: any) => {
-    console.log("Registration form data:", data);
-    // Handle form submission to API
+  const processForm: SubmitHandler<BusinessRegisterInputs> = async (data) => {
+    // loginUser(data);
+
+    console.log({ data });
   };
 
   return (
@@ -26,7 +36,7 @@ const BusinessRegistrationForm = () => {
         </p>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={handleSubmit(processForm)} className="space-y-6">
         {/* Business Information Section */}
         <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
           <h2
@@ -116,18 +126,7 @@ const BusinessRegistrationForm = () => {
                 className="text-black"
               />
             </div>
-
-            <div>
-              <TextField
-                label="City/Town"
-                name="city"
-                control={control}
-                iconPosition="left"
-                placeholder="Enter city"
-                className="text-black"
-              />
-            </div>
-            <div>
+            <div className="col-span-2">
               <TextField
                 label="Email"
                 name="email"
@@ -138,6 +137,17 @@ const BusinessRegistrationForm = () => {
                 className="text-black"
               />
             </div>
+            {/* 
+            <div>
+              <TextField
+                label="City/Town"
+                name="city"
+                control={control}
+                iconPosition="left"
+                placeholder="Enter city"
+                className="text-black"
+              />
+            </div> */}
           </div>
         </div>
 
