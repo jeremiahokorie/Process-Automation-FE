@@ -13,12 +13,13 @@ import BusinessRenewal from "@/pages/Business/business-renewal";
 import Login from "@/pages/login";
 import LandingPage from "@/pages/landingPage";
 import RegistrationPage from "@/pages/register";
-import Dashboard from "@/pages/Dashboard";
+// import Dashboard from "@/pages/Dashboard";
 import Land from "@/pages/land";
 import GrandRent from "@/pages/land/GrandRent";
 import COF0 from "@/pages/land/cof0";
 import StatutoryAllocation from "@/pages/land/statutory-allocation";
 import LoginWithBIRS from "@/pages/login/login-with-birs";
+import Dashboard from "@/pages/Dashboard";
 
 const routeConfig = [
   {
