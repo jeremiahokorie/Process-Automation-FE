@@ -11,7 +11,7 @@ export const LoginSchema = z.object({
 });
 
 export const LoginWithBIRSSchema = z.object({
-  birsNumber: z.string().min(5, { message: "MDA Name is required" }),
+  birsNumber: z.string().min(5, { message: "BIRS number is required" }),
 });
 
 export type LoginInputs = z.infer<typeof LoginSchema>;
