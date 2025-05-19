@@ -1,7 +1,8 @@
 import classNames from "classnames";
 import { useSideBarToggle } from "@/hooks/use-sidebar-toggle";
 import SideBarMenuItem from "./sidebar-menu-item";
-import { SideNavItemGroup } from "@/types/areas";
+import { SideNavItemGroup } from "@/types/type";
+// import { SideNavItemGroup } from "@/types/areas";
 
 function SideBarMenuGroup({ menuGroup }: { menuGroup: SideNavItemGroup }) {
   const { toggleCollapse } = useSideBarToggle();

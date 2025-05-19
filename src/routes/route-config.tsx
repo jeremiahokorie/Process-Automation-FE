@@ -1,24 +1,24 @@
 import PublicRoute from "./public-route";
+import ProtectedRoute from "./protected-route";
 import PublicLayout from "@/layout/public-layout";
 import RootLayout from "@/layout/root-layout";
-import ProtectedRoute from "./protected-route";
-import Dashboard from "@/pages/dashboard";
-import TrackOrder from "@/pages/trackOrder";
+
+import UsersPage from "@/pages/users";
+import AllBusinessPage from "@/pages/Business";
+import MDA from "@/pages/mda";
+import RegisteredBusiness from "@/pages/Business/registered-business";
+import Roles from "@/pages/roles";
+import BusinessRegistrationForm from "@/pages/Business/business-reg-form";
+import BusinessRenewal from "@/pages/Business/business-renewal";
 import Login from "@/pages/login";
-import CreateNewOrder from "@/pages/merchant-operations/create-new-order";
-import Register from "@/pages/register";
 import LandingPage from "@/pages/landingPage";
-import OrderEdit from "@/pages/OrderEdit/order-edit";
-import WalletTopUp from "@/pages/wallet-topup";
-import WayBill from "@/pages/waybill";
-import RequeryTopUp from "@/pages/rquery-topup";
-import BatchUpload from "@/pages/batch-upload";
-import SameDayDelivery from "@/pages/same-day-delivery";
-import NationWideDelivery from "@/pages/nation-wide-delivery";
-import ChangePassword from "@/pages/Change-Password";
-import MerchantShipment from "@/pages/merchant-shipments";
-import MerchantTrackShipment from "@/pages/merchant-track-shipment";
-import ContactUs from "@/pages/contact-us";
+import RegistrationPage from "@/pages/register";
+import Dashboard from "@/pages/Dashboard";
+import Land from "@/pages/land";
+import GrandRent from "@/pages/land/GrandRent";
+import COF0 from "@/pages/land/cof0";
+import StatutoryAllocation from "@/pages/land/statutory-allocation";
+import LoginWithBIRS from "@/pages/login/login-with-birs";
 
 const routeConfig = [
   {
@@ -41,23 +41,13 @@ const routeConfig = [
       },
       {
         // index: true,
+        path: "/login-with-birs",
+        element: <LoginWithBIRS />,
+      },
+      {
+        // index: true,
         path: "/register",
-        element: <Register />,
-      },
-      {
-        // index: true,
-        path: "/contact",
-        element: <ContactUs />,
-      },
-      {
-        // index: true,
-        path: "/nation-delivery",
-        element: <NationWideDelivery />,
-      },
-      {
-        // index: true,
-        path: "/same-day-delivery",
-        element: <SameDayDelivery />,
+        element: <RegistrationPage />,
       },
     ],
   },
@@ -75,53 +65,48 @@ const routeConfig = [
         element: <Dashboard />,
       },
       {
-        // index: true,
-        path: "/track-order",
-        element: <TrackOrder />,
+        path: "/users",
+        element: <UsersPage />,
       },
       {
-        // index: true,
-        path: "/merchant/new-order",
-        element: <CreateNewOrder />,
+        path: "/apply-land",
+        element: <Land />,
       },
       {
-        // index: true,
-        path: "/merchant/wallet-topup",
-        element: <WalletTopUp />,
+        path: "/all-business",
+        element: <AllBusinessPage />,
       },
       {
-        // index: true,
-        path: "/merchant/requery-topup",
-        element: <RequeryTopUp />,
+        path: "/mda",
+        element: <MDA />,
       },
       {
-        // index: true,
-        path: "/merchant/edit-order",
-        element: <OrderEdit />,
+        path: "/registered-business",
+        element: <RegisteredBusiness />,
       },
       {
-        // index: true,
-        path: "/merchant/upload",
-        element: <BatchUpload />,
+        path: "/business/registration",
+        element: <BusinessRegistrationForm />,
       },
       {
-        // index: true,
-        path: "/merchant/waybill",
-        element: <WayBill />,
+        path: "/business/renewal",
+        element: <BusinessRenewal />,
       },
       {
-        // index: true,
-        path: "/merchant/shipments",
-        element: <MerchantShipment />,
+        path: "/roles",
+        element: <Roles />,
       },
       {
-        // index: true,
-        path: "/merchant/track-shipment",
-        element: <MerchantTrackShipment />,
+        path: "/grand-rent",
+        element: <GrandRent />,
       },
       {
-        path: "/change-password",
-        element: <ChangePassword />,
+        path: "/c-of-0",
+        element: <COF0 />,
+      },
+      {
+        path: "/statutory-allocation",
+        element: <StatutoryAllocation />,
       },
     ],
   },

@@ -1,13 +1,18 @@
 import { z } from "zod";
-// import { emailSchema } from "./schema";
 
-export const LoginSchema = z
-  .object({
-    password: z.string().min(6, { message: "Password must be at least 6 characters" }),
-    userName: z.string().min(3, { message: "Username is required" }),
-  })
-  // .extend({
-  //   email: emailSchema,
-  // });
+export const LoginSchema = z.object({
+  password: z
+    .string()
+    .min(6, { message: "Password must be at least 6 characters" }),
+  email: z
+    .string()
+    .min(1, { message: "Email address is required" })
+    .email({ message: "Please enter a valid email" }),
+});
+
+export const LoginWithBIRSSchema = z.object({
+  birsNumber: z.string().min(5, { message: "MDA Name is required" }),
+});
 
 export type LoginInputs = z.infer<typeof LoginSchema>;
+export type LoginWithBirsInputs = z.infer<typeof LoginWithBIRSSchema>;

@@ -58,15 +58,10 @@
     --deepblue: 213, 41%, 21%; /* hsl(213, 41%, 21%) */
     --deepblue-foreground: 210, 20%, 98%; /* hsl(210, 20%, 98%) */
 
-    --sidebar: 213, 41%, 21%;
-    --sidebar-foreground: 210, 10%, 15%;
-    --sidebar-muted: 210, 30%, 92%;
-    --sidebar-muted-foreground: 210, 10%, 15%;
-
-    /* --sidebar: 24, 100%, 50%;
-    --sidebar-foreground: 20 14.3% 4.1%;
-    --sidebar-muted: 60 4.8% 95.9%;
-    --sidebar-muted-foreground: 20 14.3% 4.1%; */
+    --sidebar: 150, 100%, 15%;
+    --sidebar-foreground: 0, 0%, 98%;
+    --sidebar-muted: 150, 70%, 25%;
+    --sidebar-muted-foreground: 0, 0%, 95%;
   }
 
   .dark {
@@ -182,7 +177,7 @@
 .connector {
   position: absolute;
   height: 5px;
-  background-color: greenyellow; 
+  background-color: greenyellow;
   /* z-index: -1;  */
 }
 .connector-1-2 {

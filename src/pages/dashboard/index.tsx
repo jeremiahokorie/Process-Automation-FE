@@ -1,11 +1,7 @@
-import DashboardSummaryCards from "./dashboard-summary-cards";
-import MerchantShipmentStatusTable from "./merchant-shipment-table";
-
 const Dashboard = () => {
   return (
     <div>
-      <DashboardSummaryCards />
-      <MerchantShipmentStatusTable />
+      <div>Access all our available MDA HERE</div>
     </div>
   );
 };

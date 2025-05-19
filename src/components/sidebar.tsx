@@ -1,78 +1,69 @@
 import classNames from "classnames";
-// import { useEffect, useState } from "react";
 import { useSideBarToggle } from "@/hooks/use-sidebar-toggle";
 import SideBarMenuGroup from "./sidebar-menu-group";
-// import { SideBarLogo } from './sidebar-logo';
-import SIDENAV_ITEMS from "@/routes/menu-list";
+// import SIDENAV_ITEMS from "@/routes/menu-constant";
 import { cn } from "@/lib/utils";
-import { SideNavItem } from "@/types/sidenav-item";
-import IdleTimerModal from "./idle-timer-modal";
-// import logo from "../../public/logo.jpeg";
+import SIDENAV_ITEMS from "@/routes/menu-list";
+// import logoSvg from "../../public/etzLogo.webp";
+// import { DropdownMenu, DropdownMenuTrigger } from "./ui/dropdown-menu";
+// import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+// import useAuthStore from "@/stores/user-store";
 
 function SideBar() {
-  // const [mounted, setMounted] = useState(false);
+  // const { modalIsOpen } = useGlobalProvider();
   const { toggleCollapse } = useSideBarToggle();
+  // const role = useAuthStore((state) => state.role);
+  // const userEmail = localStorage.getItem("email");
+  // const firstName = localStorage.getItem("firstName")!;
+  // const lastName = localStorage.getItem("lastName")!;
 
   const asideStyle = classNames(
-    "bg-sidebar overflow-y-auto overflow-x-auto fixed h-full shadow-sm shadow-slate-500/40 transition duration-300 ease-in-out z-[50]",
+    "overflow-y-auto overflow-x-auto h-screen fixed bg-sidebar shadow-sm shadow-slate-500/40 transition duration-300 ease-in-out z-[50]",
     {
-      "w-[17rem]": !toggleCollapse,
+      "w-[16rem]": !toggleCollapse,
       "sm:w-[5.4rem] sm:left-0 left-[-100%]": toggleCollapse,
       // "bg-black/80": modalIsOpen,
     },
   );
 
-  // useEffect(() => setMounted(true), []);
-
   return (
     <aside className={asideStyle}>
       <div
-        className={cn(
-          "sidebar-top fixed flex items-center px-4 py-4 backdrop-blur",
-          // "shadow-sm shadow-slate-500/40",
-          {
-            "w-[17rem]": !toggleCollapse,
-            "left-[-100%] sm:left-0 sm:w-[5.4rem]": toggleCollapse,
-            // "bg-black/15": modalIsOpen,
-          },
-        )}
+        className={classNames("sidebar-top fixed flex items-center px-4 py-4", {
+          "w-[15rem]": !toggleCollapse,
+          "left-[-100%] sm:left-0 sm:w-[5.4rem]": toggleCollapse,
+          // "bg-black/80": modalIsOpen,
+        })}
       >
         {/* {mounted && <h2>LOGO</h2>} */}
-        <div className="flex gap-3">
-          {/* <h3>Click & Ship</h3> */}
-          {/* <img src={logo} alt="logo" className="h-16 w-16 rounded" /> */}
+        <div className="flex items-center gap-2">
+          <img src="/logo.jpeg" alt="logo" className="h-8 w-8" />
           <div
-            className={cn("min-w-max pl-2 pt-2 text-white", {
+            className={cn("min-w-max text-sidebar-foreground", {
               hidden: toggleCollapse,
             })}
           >
             <h3 className="text-2xl font-thin leading-5">
-              Go<span className="font-extrabold">Wheel</span>
+              Bauchi<span className="font-extrabold">State MDA</span>
             </h3>
-            <p className="w-full pt-2 text-xs font-extralight leading-3">
-              Your number one shipping platform
-            </p>
           </div>
         </div>
       </div>
       <nav
-        className={cn(
-          "flex flex-col gap-2 pt-14 transition duration-300 ease-in-out",
-          {
-            // "h-screen bg-black/80": modalIsOpen,
-          },
+        className={classNames(
+          "flex flex-col gap-2 pt-20 transition duration-300 ease-in-out",
+          // {
+          //   "bg-black/80 h-screen": modalIsOpen,
+          // },
         )}
       >
-        <div className="flex flex-col gap-5 px-4 pt-10">
-          {SIDENAV_ITEMS.map((item: SideNavItem) => {
+        <div className="flex flex-col gap-2 px-4">
+          {SIDENAV_ITEMS.map((item: any) => {
             return <SideBarMenuGroup key={item.title} menuGroup={item} />;
           })}
         </div>
       </nav>
-      {/* <div style={{position:'absolute', bottom:'8px', left:'8px'}} className="p-10 w-auto">
-        <img src={logo} alt="logo" className="" />
-      </div> */}
-      <IdleTimerModal />
+      {/* <IdleTimerModal /> */}
     </aside>
   );
 }

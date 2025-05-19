@@ -1,9 +1,10 @@
 import { useLocation, Link } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { BsChevronRight } from "react-icons/bs";
-import { MenuList } from "@/types/sidenav-item";
+// import { MenuList } from "@/types/sidenav-item";
 import { useSideBarToggle } from "@/hooks/use-sidebar-toggle";
 import { cn } from "@/lib/utils";
+import { MenuList } from "@/types/sidenav-item";
 
 export default function SideBarMenuItem({ item }: { item: MenuList }) {
   const { toggleCollapse, invokeToggleCollapse } = useSideBarToggle();
@@ -40,7 +41,7 @@ export default function SideBarMenuItem({ item }: { item: MenuList }) {
   );
 
   const activeLink = cn(
-    "bg-[#1e3348] text-foreground shadow-md border border-gray-400",
+    "bg-green-600 text-foreground shadow-md border border-gray-400",
   );
 
   const navMenuDropdownItem = cn(

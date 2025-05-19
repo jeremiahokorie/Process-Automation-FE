@@ -20,6 +20,20 @@ export interface State {
   entity: EntityType | string;
 }
 
+export interface Region {
+  id: string;
+  name: string;
+  description: string;
+  location: string;
+}
+
+export interface Tenant {
+  id: string;
+  branchName: string;
+  branchEmail: string;
+  address: string;
+}
+
 export type Action =
   | { type: "OPEN_MODAL"; payload: EntityType }
   | { type: "CLOSE_MODAL" }

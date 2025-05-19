@@ -1,4 +1,3 @@
-
 /* eslint-disable no-underscore-dangle */
 import axios from "axios";
 import { jwtDecode } from "jwt-decode";
@@ -11,12 +10,6 @@ import useAuthStore from "@/stores/user-store";
 // PUBLIC HTTP client
 export const HTTP = axios.create({
   baseURL: config.baseUrl,
-  timeout: config.httpTimeout,
-});
-
-// PUBLIC HTTP client
-export const HTTPWAYBILL = axios.create({
-  baseURL: config.wayBillPrintBaseUrl,
   timeout: config.httpTimeout,
 });
 

@@ -1,6 +1,7 @@
 import { createContext, Dispatch, useMemo, useReducer } from "react";
-import { State, Action } from "@/types";
+// import { State, Action } from "@/types";
 import { EntityType } from "@/types/enum";
+import { Action, State } from "@/types";
 
 const initialState: State = {
   isModalOpen: false,

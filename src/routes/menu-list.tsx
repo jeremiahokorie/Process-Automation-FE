@@ -1,51 +1,57 @@
-import { LuLayoutDashboard } from "react-icons/lu";
-import { SideNavItem } from "@/types/sidenav-item";
-import { BsKanban } from "react-icons/bs";
+import { SideNavItemGroup } from "@/types/type";
+import {
+  LucideLayoutDashboard,
+  Building2,
+  BriefcaseBusiness,
+  Users,
+  // ScanSearch,
+  BookOpenCheck,
+} from "lucide-react";
 
-const SIDENAV_ITEMS: SideNavItem[] = [
+const SIDENAV_ITEMS: SideNavItemGroup[] = [
   {
-    title: "Main",
+    title: "Users",
     menuList: [
       {
-        title: "Dashboard",
+        title: "MDA",
         path: "/dashboard",
-        icon: <LuLayoutDashboard size={20} />,
-        permission: [],
+        icon: <LucideLayoutDashboard size={20} />,
       },
-      // {
-      //   title: "Track Order",
-      //   path: "/track-order",
-      //   icon: <IoPeopleSharp size={20} />,
-      //   permission: [],
-      // },
-      // {
-      //   title: "Shipping",
-      //   path: "/shipping",
-      //   icon: <IoPeopleSharp size={20} />,
-      //   permission: [],
-      // },
+      {
+        title: "My Business",
+        path: "/registered-business",
+        icon: <Building2 size={20} />,
+      },
+      {
+        title: "Land Application",
+        path: "/apply-land",
+        icon: <Building2 size={20} />,
+      },
     ],
   },
   {
-    title: "Manage",
+    title: "Admin",
     menuList: [
       {
-        title: "Merchant Operations",
-        path: "/merchants",
-        icon: <BsKanban size={20} />,
-        permission: [],
-        submenu: true,
-        subMenuItems: [
-          { title: "Topup My Wallet", path: "/merchant/wallet-topup" },
-          // { title: "Requery Topup", path: "/merchant/requery-topup" },
-          { title: "Create New Order", path: "/merchant/new-order" },
-          { title: "Edit Existing Order", path: "/merchant/edit-order" },
-          { title: "Batch Pickup Upload", path: "/merchant/upload" },
-          { title: "Print Waybill", path: "/merchant/waybill" },
-          { title: "Merchant Shipments", path: "/merchant/shipments" },
-          { title: "Track Shipment", path: "/merchant/track-shipment" },
-        ],
+        title: "Manage Users",
+        path: "/users",
+        icon: <Users size={20} />,
       },
+      {
+        title: "Manage MDA",
+        path: "/mda",
+        icon: <BookOpenCheck size={20} />,
+      },
+      {
+        title: "Manage Business",
+        path: "/all-business",
+        icon: <BriefcaseBusiness size={20} />,
+      },
+      // {
+      //   title: "Roles & Permissions",
+      //   path: "/roles",
+      //   icon: <ScanSearch size={20} />,
+      // },
     ],
   },
 ];
