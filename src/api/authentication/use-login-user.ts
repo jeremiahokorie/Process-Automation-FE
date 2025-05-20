@@ -11,15 +11,6 @@ type RequestPayload = {
   password: string;
 };
 
-export interface ILogin {
-  access_token: string;
-  token_type: string;
-  refresh_token: string;
-  expires_in: number;
-  name: string;
-  jti: string;
-}
-
 const useLoginUser = () => {
   const queryClient = useQueryClient();
   const addUserToStore = useAuthStore((state) => state.setUser);
@@ -27,7 +18,6 @@ const useLoginUser = () => {
     mutationFn: async (requestPayload: RequestPayload) => {
       try {
         const res = await HTTP.post("/auth/login", requestPayload);
-        console.log("auth login", res);
 
         return res;
       } catch (error) {
@@ -35,14 +25,11 @@ const useLoginUser = () => {
       }
     },
     onSuccess: (res) => {
-      console.log("on success", res);
-
-      const { accessToken, refreshToken, ...rest } = res.data.token;
-      setAuthTokenHTTP(accessToken);
-      const decodedToken = jwtDecode(accessToken);
+      const { token, ...rest } = res.data.data;
+      setAuthTokenHTTP(token);
+      const decodedToken = jwtDecode(token);
       addUserToStore({
-        accessToken,
-        refreshToken,
+        token,
         ...rest,
         ...decodedToken,
       } as any);

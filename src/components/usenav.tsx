@@ -8,14 +8,14 @@ import {
 } from "./ui/dropdown-menu";
 import { Button } from "./ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
-// import useAuthStore from "@/stores/user-store";
-import { useNavigate } from "react-router-dom";
+import useAuthStore from "@/stores/user-store";
+// import { useNavigate } from "react-router-dom";
 import ProfileAvatar from "./profile-avatar";
 // import Link from "next/link";
 
 export default function UserNav() {
-  // const logout = useAuthStore((state) => state.reset);
-  const navigate = useNavigate();
+  const logout = useAuthStore((state) => state.reset);
+  // const navigate = useNavigate();
 
   return (
     <DropdownMenu>
@@ -43,11 +43,11 @@ export default function UserNav() {
         </DropdownMenuItem> */}
         <DropdownMenuSeparator />
         <DropdownMenuItem
-          onClick={() => navigate("/")}
-          // onClick={() => {
-          //   logout();
-          //   return useAuthStore.persist.clearStorage;
-          // }}
+          // onClick={() => navigate("/")}
+          onClick={() => {
+            logout();
+            return useAuthStore.persist.clearStorage;
+          }}
         >
           Log out
         </DropdownMenuItem>

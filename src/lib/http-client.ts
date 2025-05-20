@@ -24,10 +24,10 @@ export const refreshAccessToken = async () => {
   const addUserToStore = useAuthStore.getState().setUser;
   const logout = useAuthStore.getState().reset;
   try {
-    const { accessToken, refreshToken } = useAuthStore.getState();
+    const { token, refreshToken } = useAuthStore.getState();
     const res = await HTTP.post("/api/authentication/refresh", {
       refreshToken: refreshToken,
-      accessToken: accessToken,
+      accessToken: token,
     });
     const {
       accessToken: newToken,
@@ -51,7 +51,7 @@ export const refreshAccessToken = async () => {
 
 AuthHTTP.interceptors.request.use(
   async (setting: any) => {
-    const token = useAuthStore.getState().accessToken;
+    const token = useAuthStore.getState().token;
     if (token !== null && token !== undefined && token) {
       setting.headers.Authorization = `Bearer ${token}`;
       return setting;

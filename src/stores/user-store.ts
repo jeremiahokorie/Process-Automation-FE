@@ -5,7 +5,7 @@ import { immer } from "zustand/middleware/immer";
 import setAuthToken, { setAuthTokenHTTP } from "@/lib/set-auth-token";
 
 type TState = {
-  accessToken: string;
+  token: string;
   refreshToken: string;
   isAuthenticated: boolean;
 };
@@ -17,7 +17,7 @@ type TAction = {
 
 // define the initial state
 const initialState: TState = {
-  accessToken: "",
+  token: "",
   refreshToken: "",
   isAuthenticated: false,
 };
@@ -30,7 +30,7 @@ const useAuthStore = create<TState & TAction>()(
           ...initialState,
           setUser: (payload) =>
             set((state) => {
-              state.accessToken = payload.accessToken;
+              state.token = payload.token;
               state.refreshToken = payload.refreshToken;
               state.isAuthenticated = true;
             }),
