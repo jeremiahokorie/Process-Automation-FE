@@ -14,7 +14,7 @@ const SIDENAV_ITEMS: SideNavItemGroup[] = [
     title: "Users",
     menuList: [
       {
-        title: "MDA",
+        title: "Dashboard",
         path: "/dashboard",
         icon: <LucideLayoutDashboard size={20} />,
       },

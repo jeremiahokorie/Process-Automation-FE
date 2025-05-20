@@ -7,7 +7,7 @@ import { setAuthTokenHTTP } from "@/lib/set-auth-token";
 import useAuthStore from "@/stores/user-store";
 
 type RequestPayload = {
-  userName: string;
+  email: string;
   password: string;
 };
 
@@ -26,16 +26,17 @@ const useLoginUser = () => {
   return useMutation({
     mutationFn: async (requestPayload: RequestPayload) => {
       try {
-        const res = await HTTP.post(
-          "/api/authentication/login",
-          requestPayload
-        );
+        const res = await HTTP.post("/auth/login", requestPayload);
+        console.log("auth login", res);
+
         return res;
       } catch (error) {
         return Promise.reject(error);
       }
     },
     onSuccess: (res) => {
+      console.log("on success", res);
+
       const { accessToken, refreshToken, ...rest } = res.data.token;
       setAuthTokenHTTP(accessToken);
       const decodedToken = jwtDecode(accessToken);

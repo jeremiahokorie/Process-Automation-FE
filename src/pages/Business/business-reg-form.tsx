@@ -6,9 +6,17 @@ import {
   BusinessRegisterInputs,
   BusinessRegisterSchema,
 } from "@/validations/business-registration-schem";
+import useMutateBusiness from "@/api/business/use-mutate-business";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
+import { RequestMethod } from "@/types/enum";
 
 const BusinessRegistrationForm = () => {
-  const { control, handleSubmit } = useForm<BusinessRegisterInputs>({
+  const isEdit = false;
+  const navigate = useNavigate();
+  const { mutateAsync: mutateRegBusiness, isPending } = useMutateBusiness();
+  const { control, handleSubmit, reset } = useForm<BusinessRegisterInputs>({
     resolver: zodResolver(BusinessRegisterSchema),
     // defaultValues: {
     //   birsNumber: "",
@@ -18,7 +26,32 @@ const BusinessRegistrationForm = () => {
   const processForm: SubmitHandler<BusinessRegisterInputs> = async (data) => {
     // loginUser(data);
 
-    console.log({ data });
+    const requestPayload = {
+      ...data,
+    };
+
+    mutateRegBusiness(
+      {
+        requestMethod: isEdit ? RequestMethod.PUT : RequestMethod.POST,
+        requestPayload,
+      },
+      {
+        onSuccess: (res) => {
+          console.log({ res });
+          toast.success("Business Registration", {
+            description: res?.data?.message,
+          });
+          reset();
+          navigate("/registered-business");
+        },
+        onError: (err: any) => {
+          console.log({ err });
+
+          const { message } = err.response.data;
+          toast.error(message);
+        },
+      },
+    );
   };
 
   return (
@@ -99,7 +132,7 @@ const BusinessRegistrationForm = () => {
                 label="Date Registered"
                 allowSameDay
                 control={control}
-                showYear={false}
+                // showYear={false}
                 dateFormat="do MMMM, yyyy"
               />
             </div>
@@ -153,7 +186,14 @@ const BusinessRegistrationForm = () => {
 
         {/* Submit Button */}
         <div className="flex justify-end">
-          <button
+          <Button
+            className="w-full text-white bg-green-600 hover:bg-green-700"
+            type="submit"
+            label="Submit Registration"
+            onClick={handleSubmit(processForm)}
+            isLoading={isPending}
+          />
+          {/* <button
             type="submit"
             className="px-6 py-3 rounded-md text-white font-medium transition-colors"
             style={{
@@ -162,7 +202,7 @@ const BusinessRegistrationForm = () => {
             }}
           >
             Submit Registration
-          </button>
+          </button> */}
         </div>
       </form>
     </div>

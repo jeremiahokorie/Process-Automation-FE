@@ -5,11 +5,10 @@ export const RegisterSchema = z.object({
   password: z
     .string()
     .min(6, { message: "Password must be at least 6 characters" }),
-  phoneNumber: z.string().min(5, { message: "Phone Number is required" }),
-  firstName: z.string().min(5, { message: "First Name is required" }),
+  phoneNumber: z.string().min(10, { message: "Phone Number is required" }),
+  firstName: z.string().min(3, { message: "First Name is required" }),
   address: z.string().min(5, { message: "Address is required" }),
-  lastName: z.string().min(5, { message: "Last Name is required" }),
-  username: z.string().min(5, { message: "User Name is required" }),
+  lastName: z.string().min(3, { message: "Last Name is required" }),
   email: z
     .string()
     .min(1, { message: "Email address is required" })

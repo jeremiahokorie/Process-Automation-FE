@@ -59,7 +59,7 @@ const MDATable = () => {
       <section>
         <section className="my-5 flex justify-between">
           <div>
-            <h2 className="text-2xl font-semibold">All MDA</h2>
+            <h2 className="text-2xl font-semibold">Manage all MDA's</h2>
           </div>
 
           <div className="flex gap-3">

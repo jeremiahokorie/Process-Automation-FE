@@ -6,7 +6,12 @@ export const BusinessRegisterSchema = z.object({
   ownerName: z.string().min(5, { message: "Owner Name is required" }),
   phone: z.string().min(10, { message: "Phone is required" }),
   businessNumber: z.string().min(5, { message: "Business Number is required" }),
-  dateRegistered: z.string().min(5, { message: "User Name is required" }),
+  dateRegistered: z
+    .union([z.string(), z.date()])
+    .refine((date) => new Date(date).toString() !== "Invalid Date", {
+      message: "A valid date joined is required",
+    })
+    .transform((date) => new Date(date)),
   address: z.string().min(5, { message: "Address is required" }),
   email: z
     .string()

@@ -1,7 +1,9 @@
+import RegisteredBusinessTable from "./registered-business-table";
+
 const AllBusinessPage = () => {
   return (
     <div>
-      <div>All Business Page</div>
+      <RegisteredBusinessTable />
     </div>
   );
 };

@@ -1,7 +1,9 @@
+import DashboardSummaryCards from "./dashboard-summary-cards";
+
 const Dashboard = () => {
   return (
     <div>
-      <div>Access all our available MDA HERE</div>
+      <DashboardSummaryCards />
     </div>
   );
 };
