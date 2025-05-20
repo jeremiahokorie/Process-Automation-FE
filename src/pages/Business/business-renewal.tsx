@@ -2,13 +2,55 @@
 import { useForm } from "react-hook-form";
 import { Building2, Mail } from "lucide-react";
 import { TextField } from "@/components/ui/forms";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  BusinessRenewalInputs,
+  BusinessRenewalSchema,
+} from "@/validations/business-renewal-schema";
+import useMutateRenewals from "@/api/business/use-mutate-renewal";
+import { Button } from "@/components/ui/button";
+import { RequestMethod } from "@/types/enum";
+import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
 
 const BusinessRenewal = () => {
-  const { handleSubmit, control } = useForm();
+  const isEdit = false;
+  const navigate = useNavigate();
+  const { mutateAsync: mutateRenewalBusiness, isPending } = useMutateRenewals();
+  const { control, handleSubmit, reset } = useForm<BusinessRenewalInputs>({
+    resolver: zodResolver(BusinessRenewalSchema),
+    // defaultValues: {
+    //   birsNumber: "",
+    // },
+  });
 
-  const onSubmit = (data: any) => {
-    console.log("Registration form data:", data);
-    // Handle form submission to API
+  const processForm = (data: any) => {
+    const requestPayload = {
+      ...data,
+    };
+
+    mutateRenewalBusiness(
+      {
+        requestMethod: isEdit ? RequestMethod.PUT : RequestMethod.POST,
+        requestPayload,
+      },
+      {
+        onSuccess: (res) => {
+          console.log({ res });
+          toast.success("Business Renewal", {
+            description: res?.data?.message,
+          });
+          reset();
+          navigate("/registered-business");
+        },
+        onError: (err: any) => {
+          console.log({ err });
+
+          const { message } = err.response.data;
+          toast.error(message);
+        },
+      },
+    );
   };
 
   return (
@@ -26,7 +68,7 @@ const BusinessRenewal = () => {
         </p>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={handleSubmit(processForm)} className="space-y-6">
         {/* Business Information Section */}
         <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
           <h2
@@ -40,11 +82,11 @@ const BusinessRenewal = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="col-span-2">
               <TextField
-                label="Business Name"
-                name="businessName"
+                label="Business Number"
+                name="businessNumber"
                 control={control}
                 iconPosition="left"
-                placeholder="Enter your business name"
+                placeholder="Enter your business number"
                 className="text-black"
               />
             </div>
@@ -64,16 +106,13 @@ const BusinessRenewal = () => {
 
         {/* Submit Button */}
         <div className="flex justify-end">
-          <button
+          <Button
+            className="w-full text-white bg-green-600 hover:bg-green-700"
             type="submit"
-            className="px-6 py-3 rounded-md text-white font-medium transition-colors"
-            style={{
-              backgroundColor: "hsl(150, 100%, 15%)",
-              boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
-            }}
-          >
-            Submit Renewal
-          </button>
+            label="Submit Renewal"
+            // onClick={handleSubmit(processForm)}
+            isLoading={isPending}
+          />
         </div>
       </form>
     </div>

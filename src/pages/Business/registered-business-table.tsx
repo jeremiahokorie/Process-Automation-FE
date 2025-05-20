@@ -4,11 +4,16 @@ import {
   PaginationState,
   VisibilityState,
 } from "@tanstack/react-table";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import useGetBusiness from "@/api/business/use-get-business";
+import { ThumbsDown, ThumbsUp } from "lucide-react";
+import CommentAlert from "@/components/ui/alert-dialog/comment-alert";
 
 const RegisteredBusinessTable = () => {
   //   const { onModalOpen } = useGlobalProvider();
+  const [reject, setReject] = useState(false);
+  const [selectedBusiness, setSelectedBusiness] = useState({});
+  const [approvalModal, setApprovalModal] = useState(false);
   const { data, isLoading } = useGetBusiness();
 
   console.log({ data });
@@ -27,6 +32,26 @@ const RegisteredBusinessTable = () => {
       pageSize,
     };
   }, [pageIndex, pageSize]);
+
+  const handleApprovalModal = useCallback(
+    (data: any) => {
+      setApprovalModal(!approvalModal);
+      setSelectedBusiness(data);
+      setReject(false);
+    },
+    [approvalModal],
+  );
+
+  const handleRejectModal = useCallback(
+    (data: any) => {
+      setReject(true);
+      setApprovalModal(!approvalModal);
+      setSelectedBusiness(data);
+    },
+    [approvalModal],
+  );
+
+  //   const processApproval = () => {};
 
   const columns = useMemo<ColumnDef<any>[]>(
     () => [
@@ -67,8 +92,28 @@ const RegisteredBusinessTable = () => {
         accessorKey: "businessNumber",
         header: "Business Number",
       },
+      {
+        header: "...",
+        id: "action",
+        cell: ({ row }) => {
+          return (
+            <div className="flex items-center justify-center gap-3">
+              <ThumbsUp
+                color="green"
+                size={20}
+                onClick={() => handleApprovalModal(row.original)}
+              />
+              <ThumbsDown
+                color="red"
+                size={20}
+                onClick={() => handleRejectModal(row.original)}
+              />
+            </div>
+          );
+        },
+      },
     ],
-    [],
+    [handleApprovalModal, handleRejectModal],
   );
 
   return (
@@ -104,6 +149,15 @@ const RegisteredBusinessTable = () => {
           setColumnVisibility={setColumnVisibility}
         />
       </section>
+      <CommentAlert
+        reject={reject}
+        open={approvalModal}
+        message="Please add comment"
+        selectedBusiness={selectedBusiness}
+        // handleSubmit={processApproval}
+        handleClose={() => setApprovalModal(false)}
+        // isPending={isHOM ? isPending : isPendingAHOM}
+      />
     </div>
   );
 };
