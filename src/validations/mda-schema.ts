@@ -6,4 +6,4 @@ export const MDASchema = z.object({
   code: z.string().min(5, { message: "MDA code is required" }),
 });
 
-export type MDAInputs = z.infer<typeof MDASchema>;
+export type MDAInputs = z.infer<typeof MDASchema>

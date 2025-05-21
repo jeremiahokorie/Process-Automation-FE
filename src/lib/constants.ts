@@ -112,3 +112,27 @@ export const insured = [
     value: "No",
   },
 ];
+
+export const ApprovalStatus = {
+  approved: "APPROVED",
+  pending: "PENDING",
+};
+
+export const permitType = [
+  {
+    label: "MINING",
+    value: "MINING",
+  },
+  {
+    label: "INDUSTRIAL",
+    value: "INDUSTRIAL",
+  },
+  {
+    label: "COMMERCIAL",
+    value: "COMMERCIAL",
+  },
+  {
+    label: "MUNICIPAL",
+    value: "MUNICIPAL",
+  },
+];

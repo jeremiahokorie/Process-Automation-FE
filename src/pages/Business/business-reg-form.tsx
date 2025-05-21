@@ -80,7 +80,7 @@ const BusinessRegistrationForm = () => {
             Business Information
           </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="">
             <div className="col-span-2">
               <TextField
                 label="Business Name"
@@ -92,49 +92,53 @@ const BusinessRegistrationForm = () => {
               />
             </div>
 
-            <div>
-              <TextField
-                label="Business Owner"
-                name="ownerName"
-                control={control}
-                iconPosition="left"
-                placeholder="Enter owner name"
-                className="text-black"
-              />
+            <div className="grid md:grid-cols-2 grid-cols-1 gap-5 py-5">
+              <div>
+                <TextField
+                  label="Business Owner"
+                  name="ownerName"
+                  control={control}
+                  iconPosition="left"
+                  placeholder="Enter owner name"
+                  className="text-black"
+                />
+              </div>
+
+              <div>
+                <TextField
+                  label="Phone Number"
+                  name="phone"
+                  control={control}
+                  iconPosition="left"
+                  placeholder="Enter phone"
+                  className="text-black"
+                />
+              </div>
             </div>
 
-            <div>
-              <TextField
-                label="Phone Number"
-                name="phone"
-                control={control}
-                iconPosition="left"
-                placeholder="Enter phone"
-                className="text-black"
-              />
-            </div>
+            <div className="grid md:grid-cols-2 grid-cols-1 gap-5">
+              <div>
+                <TextField
+                  label="Business Number"
+                  name="businessNumber"
+                  control={control}
+                  icon={<Mail size={18} />}
+                  iconPosition="left"
+                  placeholder="Enter your business number"
+                  className="text-black"
+                />
+              </div>
 
-            <div>
-              <TextField
-                label="Business Number"
-                name="businessNumber"
-                control={control}
-                icon={<Mail size={18} />}
-                iconPosition="left"
-                placeholder="Enter your business number"
-                className="text-black"
-              />
-            </div>
-
-            <div>
-              <DatePickerField
-                name="dateRegistered"
-                label="Date Registered"
-                allowSameDay
-                control={control}
-                // showYear={false}
-                dateFormat="do MMMM, yyyy"
-              />
+              <div>
+                <DatePickerField
+                  name="dateRegistered"
+                  label="Date Registered"
+                  allowSameDay
+                  control={control}
+                  // showYear={false}
+                  dateFormat="do MMMM, yyyy"
+                />
+              </div>
             </div>
           </div>
         </div>

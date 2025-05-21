@@ -4,6 +4,7 @@ import SideBarMenuGroup from "./sidebar-menu-group";
 // import SIDENAV_ITEMS from "@/routes/menu-constant";
 import { cn } from "@/lib/utils";
 import SIDENAV_ITEMS from "@/routes/menu-list";
+import IdleTimerModal from "./idle-timer-modal";
 // import logoSvg from "../../public/etzLogo.webp";
 // import { DropdownMenu, DropdownMenuTrigger } from "./ui/dropdown-menu";
 // import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
@@ -63,7 +64,7 @@ function SideBar() {
           })}
         </div>
       </nav>
-      {/* <IdleTimerModal /> */}
+      <IdleTimerModal />
     </aside>
   );
 }

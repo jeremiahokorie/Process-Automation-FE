@@ -61,7 +61,9 @@ const UsersTable = () => {
     <div>
       <section className="my-5 flex justify-between">
         <div>
-          <h2 className="text-2xl font-semibold">Manage All Users</h2>
+          <h2 className="text-2xl font-semibold">
+            Manage All Registered Users
+          </h2>
         </div>
       </section>
       <div>

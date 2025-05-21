@@ -1,14 +1,29 @@
+import useMutateGrants from "@/api/land/use-mutate-grant";
+import { Button } from "@/components/ui/button";
 import TextField from "@/components/ui/forms/floating-input";
+import EventFileUpload from "@/components/upload/batch-file-upload";
+import { RequestMethod } from "@/types/enum";
 import {
   GrandRentSchema,
   GrandRentSchemaInputs,
 } from "@/validations/grand-rent-schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Building2 } from "lucide-react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
+
+const initialState = {
+  result: {},
+  preview: "",
+  hasFile: false,
+  error: [],
+};
 
 const GrandRent = () => {
-  const { control, handleSubmit } = useForm<GrandRentSchemaInputs>({
+  const navigate = useNavigate();
+  const { control, handleSubmit, reset } = useForm<GrandRentSchemaInputs>({
     resolver: zodResolver(GrandRentSchema),
     defaultValues: {
       landNo: "",
@@ -18,8 +33,45 @@ const GrandRent = () => {
     },
   });
 
+  const [file, setFile] = useState<any>(initialState);
+  const resetFile = () => setFile(initialState);
+
+  const { mutateAsync: mutateGrants, isPending } = useMutateGrants();
+
   const processForm = async (data: any) => {
     console.log({ data });
+    const formattedData = {
+      ...data,
+    };
+
+    const formData: any = new FormData();
+    formData.append("landNo", formattedData.landNo);
+    formData.append("record", formattedData.record);
+    formData.append("baNo", formattedData.baNo);
+    formData.append("rent", formattedData.rent);
+    formData.append("optionalFile", file.result);
+
+    mutateGrants(
+      {
+        requestMethod: RequestMethod.POST,
+        formData,
+      },
+      {
+        onSuccess: (res) => {
+          console.log({ res });
+          toast.success("Grand Rent", {
+            description: res?.data?.message,
+          });
+          reset();
+          navigate("/apply-land");
+        },
+        onError: (err: any) => {
+          console.log({ err });
+          const { message } = err.response.data;
+          toast.error(message);
+        },
+      },
+    );
   };
   return (
     <div className="p-6 max-w-4xl mx-auto">
@@ -87,21 +139,25 @@ const GrandRent = () => {
                 className="text-black"
               />
             </div>
+            <div className="col-span-2">
+              <EventFileUpload
+                resetFile={resetFile}
+                file={file}
+                setFile={setFile}
+              />
+            </div>
           </div>
         </div>
 
         {/* Submit Button */}
         <div className="flex justify-end">
-          <button
+          <Button
+            className="w-full text-white bg-green-600 hover:bg-green-700"
             type="submit"
-            className="px-6 py-3 rounded-md text-white font-medium transition-colors"
-            style={{
-              backgroundColor: "hsl(150, 100%, 15%)",
-              boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
-            }}
-          >
-            Submit
-          </button>
+            label="Submit"
+            onClick={handleSubmit(processForm)}
+            isLoading={isPending}
+          />
         </div>
       </form>
     </div>

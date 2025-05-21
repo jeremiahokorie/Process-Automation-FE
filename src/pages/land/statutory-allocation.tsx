@@ -4,6 +4,10 @@ import TextField from "@/components/ui/forms/floating-input";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import useMutateAllocations from "@/api/land/use-mutate-allocation";
+import { RequestMethod } from "@/types/enum";
+import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
 
 // Define TypeScript interfaces
 interface FormState {
@@ -34,12 +38,15 @@ export const StatutorySchema = z.object({
 export type StatutoryInputs = z.infer<typeof StatutorySchema>;
 
 export default function StatutoryAllocation(): JSX.Element {
-  const { control, handleSubmit } = useForm<StatutoryInputs>({
+  const navigate = useNavigate();
+  const { control, handleSubmit, reset } = useForm<StatutoryInputs>({
     resolver: zodResolver(StatutorySchema),
     defaultValues: {
       applicantName: "",
     },
   });
+  const { mutateAsync: mutateAllocations, isPending } = useMutateAllocations();
+
   // Form state with TypeScript type
   const [formState, setFormState] = useState<FormState>({
     passport_photos: null,
@@ -50,7 +57,6 @@ export default function StatutoryAllocation(): JSX.Element {
   });
 
   const [errors, setErrors] = useState<FormErrors>({});
-  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [submitStatus, setSubmitStatus] = useState<SubmitStatus | null>(null);
 
   const fileRequirements: FileRequirements = {
@@ -106,46 +112,45 @@ export default function StatutoryAllocation(): JSX.Element {
       return;
     }
 
-    setIsSubmitting(true);
+    const formattedData = {
+      ...formState,
+      ...data,
+    };
 
-    try {
-      const formattedData = {
-        ...formState,
-        ...data,
-      };
+    const formData: any = new FormData();
+    formData.append("applicantName", formattedData.applicantName);
+    formData.append(
+      "administrative_charges",
+      formattedData.administrative_charges,
+    );
+    formData.append("declaration_of_age", formattedData.declaration_of_age);
+    formData.append("passport_photos", formattedData.passport_photos);
+    formData.append("processing_fees", formattedData.processing_fees);
+    formData.append("tax_clearances", formattedData.tax_clearances);
 
-      console.log({ formattedData });
+    console.log({ formattedData });
+    mutateAllocations(
+      {
+        requestMethod: RequestMethod.POST,
+        formData,
+      },
+      {
+        onSuccess: (res) => {
+          console.log({ res });
+          toast.success("Statutory Allocation", {
+            description: res?.data?.message,
+          });
+          reset();
+          navigate("/apply-land");
+        },
+        onError: (err: any) => {
+          console.log({ err });
 
-      // Simulating API call with timeout
-      // await new Promise((resolve) => setTimeout(resolve, 1500));
-
-      // setSubmitStatus({
-      //   success: true,
-      //   message: "All documents successfully uploaded!",
-      // });
-
-      // Reset form after successful submission
-      // setTimeout(() => {
-      //   setFormState({
-      //     passport_photos: null,
-      //     tax_clearances: null,
-      //     declaration_of_age: null,
-      //     administrative_charges: null,
-      //     processing_fees: null,
-      //   });
-      //   setErrors({});
-      //   setSubmitStatus(null);
-      // }, 3000);
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    } catch (error: any) {
-      setSubmitStatus({
-        success: false,
-        message:
-          "An error occurred while uploading your documents. Please try again.",
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
+          const { message } = err.response.data;
+          toast.error(message);
+        },
+      },
+    );
   };
 
   // Type the field name parameter to ensure it's a valid key of FormState
@@ -294,10 +299,10 @@ export default function StatutoryAllocation(): JSX.Element {
             <button
               type="submit"
               onClick={handleSubmit(processForm)}
-              disabled={isSubmitting}
+              disabled={isPending}
               className="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:bg-blue-300 disabled:cursor-not-allowed transition-colors"
             >
-              {isSubmitting ? (
+              {isPending ? (
                 <span className="flex items-center">
                   <svg
                     className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
@@ -327,27 +332,6 @@ export default function StatutoryAllocation(): JSX.Element {
             </button>
           </div>
         </div>
-
-        {/* Help section */}
-        {/* <div className="bg-green-50 border border-green-200 rounded-lg p-6 mb-8">
-          <h3 className="text-lg font-medium text-green-800 mb-2">
-            Need Assistance?
-          </h3>
-          <p className="text-green-700 mb-4">
-            If you're having trouble with your application, our support team is
-            here to help.
-          </p>
-          <div className="flex space-x-4">
-            <div className="bg-white rounded-md p-4 flex-1 shadow-sm border border-green-100">
-              <h4 className="font-medium text-green-800 mb-1">Email Support</h4>
-              <p className="text-sm text-green-700">support@example.com</p>
-            </div>
-            <div className="bg-white rounded-md p-4 flex-1 shadow-sm border border-green-100">
-              <h4 className="font-medium text-green-800 mb-1">Phone Support</h4>
-              <p className="text-sm text-green-700">+1 (555) 123-4567</p>
-            </div>
-          </div>
-        </div> */}
       </div>
     </div>
   );

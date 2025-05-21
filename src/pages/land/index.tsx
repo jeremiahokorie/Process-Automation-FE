@@ -8,15 +8,15 @@ const Land = () => {
   const navigate = useNavigate();
 
   const handleCof0 = () => {
-    navigate("/c-of-0");
+    navigate("/apply-land/c-of-0");
   };
 
   const handleGrandRent = () => {
-    navigate("/grand-rent");
+    navigate("/apply-land/grand-rent");
   };
 
   const handleStatutory = () => {
-    navigate("/statutory-allocation");
+    navigate("/apply-land/statutory-allocation");
   };
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50">

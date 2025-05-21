@@ -1,0 +1,124 @@
+import DataTableSSR from "@/components/ui/table/datatable-ssr";
+import {
+  ColumnDef,
+  PaginationState,
+  VisibilityState,
+} from "@tanstack/react-table";
+import { useMemo, useState } from "react";
+import { format } from "date-fns";
+import useGetCof0 from "@/api/land/use-get-cof0";
+import { ApprovalStatus } from "@/lib/constants";
+
+const OccupancyTable = () => {
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
+    districtHeadLetter: false,
+    surveyData: false,
+    localGovernmentConfirmationLetter: false,
+  });
+  const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
+    pageIndex: 0,
+    pageSize: 10,
+  });
+
+  const { data, isLoading } = useGetCof0();
+
+  const pagination = useMemo(() => {
+    return {
+      pageIndex,
+      pageSize,
+    };
+  }, [pageIndex, pageSize]);
+
+  //   const processApproval = () => {};
+
+  const columns = useMemo<ColumnDef<any>[]>(
+    () => [
+      {
+        accessorKey: "serialNumber",
+        header: "#",
+        cell: ({ row }: any) => {
+          const serialNumber = row.index + 1;
+          return <span className="font-bold uppercase">{serialNumber}</span>;
+        },
+        enableHiding: false,
+      },
+      {
+        accessorKey: "applicantName",
+        header: "Applicant Name ",
+      },
+      {
+        accessorKey: "districtHeadLetter",
+        header: "District Head Letter",
+      },
+      {
+        accessorKey: "salesAgreement",
+        header: "Sales Agreement",
+      },
+      {
+        accessorKey: "declarationOfAge",
+        header: "Declaration Of Age",
+      },
+      {
+        accessorKey: "taxClearance",
+        header: "Tax Clearance",
+      },
+      {
+        accessorKey: "surveyData",
+        header: "Survey Data",
+      },
+      {
+        accessorKey: "localGovernmentConfirmationLetter",
+        header: "Local Government Confirmation Letter",
+      },
+      {
+        accessorKey: "status",
+        header: "Status",
+        cell: ({ row }) =>
+          row.original.status === ApprovalStatus.approved ? (
+            <span style={{ color: "#38AF6B" }}>APPROVED</span>
+          ) : row.original.status === ApprovalStatus.pending ? (
+            <span style={{ color: "#FFD700" }}>PENDING</span>
+          ) : (
+            ""
+          ),
+      },
+      {
+        accessorKey: "createdAt",
+        header: "Created Date",
+        cell: ({ row }) => {
+          const { createdAt } = row?.original as any;
+          return format(createdAt, "do MMMM, yyyy");
+        },
+      },
+    ],
+    [],
+  );
+
+  return (
+    <div>
+      <section>
+        <section className="my-5 flex justify-between">
+          <div>
+            <h2 className="text-2xl font-semibold">
+              Certificate of Occupancy (C of O)
+            </h2>
+          </div>
+        </section>
+        <DataTableSSR
+          data={data || []}
+          columns={columns}
+          pageCount={20}
+          totalRecords={12}
+          pagination={pagination}
+          isLoading={isLoading}
+          setPagination={setPagination}
+          pageSizeOptions={[5, 10, 20, 30, 50]}
+          columnVisibility={columnVisibility}
+          setColumnVisibility={setColumnVisibility}
+        />
+      </section>
+    </div>
+  );
+};
+
+export default OccupancyTable;

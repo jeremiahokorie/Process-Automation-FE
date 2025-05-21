@@ -19,6 +19,13 @@ import COF0 from "@/pages/land/cof0";
 import StatutoryAllocation from "@/pages/land/statutory-allocation";
 import LoginWithBIRS from "@/pages/login/login-with-birs";
 import Dashboard from "@/pages/Home";
+import StatutoryTable from "@/pages/land/allocation";
+import GrantTable from "@/pages/land/grant-table";
+import OccupancyTable from "@/pages/land/occupancy-table";
+import BASEPA from "@/pages/BASEPA";
+import RenewPermit from "@/pages/BASEPA/renew-permit";
+import ApplyPermit from "@/pages/BASEPA/apply-permit";
+import BasepaTable from "@/pages/BASEPA/basepa-table";
 
 const routeConfig = [
   {
@@ -85,11 +92,11 @@ const routeConfig = [
         element: <RegisteredBusiness />,
       },
       {
-        path: "/business/registration",
+        path: "/registered-business/registration",
         element: <BusinessRegistrationForm />,
       },
       {
-        path: "/business/renewal",
+        path: "/registered-business/renewal",
         element: <BusinessRenewal />,
       },
       {
@@ -97,16 +104,44 @@ const routeConfig = [
         element: <Roles />,
       },
       {
-        path: "/grand-rent",
+        path: "/apply-land/grand-rent",
         element: <GrandRent />,
       },
       {
-        path: "/c-of-0",
+        path: "/apply-land/c-of-0",
         element: <COF0 />,
       },
       {
-        path: "/statutory-allocation",
+        path: "/apply-land/statutory-allocation",
         element: <StatutoryAllocation />,
+      },
+      {
+        path: "/ministries/statutory",
+        element: <StatutoryTable />,
+      },
+      {
+        path: "ministries/rent",
+        element: <GrantTable />,
+      },
+      {
+        path: "ministries/cof0",
+        element: <OccupancyTable />,
+      },
+      {
+        path: "/BASEPA",
+        element: <BASEPA />,
+      },
+      {
+        path: "/BASEPA/renew-permit",
+        element: <RenewPermit />,
+      },
+      {
+        path: "/BASEPA/apply-permit",
+        element: <ApplyPermit />,
+      },
+      {
+        path: "/basepa-table",
+        element: <BasepaTable />,
       },
     ],
   },

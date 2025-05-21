@@ -2,7 +2,7 @@ import DashboardSummaryCards from "./dashboard-summary-cards";
 
 const Dashboard = () => {
   return (
-    <div>
+    <div className="bg-gray-100 h-screen">
       <DashboardSummaryCards />
     </div>
   );

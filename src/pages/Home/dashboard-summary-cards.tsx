@@ -1,42 +1,29 @@
-import { ArrowLeftRight, CheckCheck } from "lucide-react";
-import SummaryCardContent from "./summary-card-contents";
+import StatsCard from "@/components/StatsCard";
 
 export default function DashboardSummaryCards() {
-  // const { data: DPRData } = useGetMerchantYearToDateDPR();
-  // const { data: dashboardCounterData } = useGetDashboardCounter();
-
-  // console.log({ dashboardCounterData });
-
   return (
-    <div>
-      <div className="my-4 grid lg:grid-cols-3 grid-cols-2 gap-4">
-        <SummaryCardContent
+    <div className="mt-5 px-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <StatsCard
           title="Registered Business"
-          description={"N/A"}
-          icon={ArrowLeftRight}
-          iconColor="text-blue-500"
-          iconBgColor="bg-blue-100"
+          value="5,240"
+          icon="income"
+          change="+5.2%"
+          changeType="up"
         />
-        <SummaryCardContent
-          title="Pending Renewal"
-          description={"N/A"}
-          icon={ArrowLeftRight}
-          iconColor="text-blue-500"
-          iconBgColor="bg-blue-100"
+        <StatsCard
+          title="Pending Approval"
+          value="2,750"
+          icon="expense"
+          change="-2.1%"
+          changeType="down"
         />
-        <SummaryCardContent
+        <StatsCard
           title="Pending Statutory Allocation"
-          description={"N/A"}
-          icon={CheckCheck}
-          iconColor="text-green-500"
-          iconBgColor="bg-green-100"
-        />
-        <SummaryCardContent
-          title="Pending Grand Rent"
-          description={"N/A"}
-          icon={CheckCheck}
-          iconColor="text-green-500"
-          iconBgColor="bg-green-100"
+          value="550"
+          icon="income"
+          change="+12.3%"
+          changeType="up"
         />
       </div>
     </div>

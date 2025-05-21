@@ -14,7 +14,6 @@ import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 
 const BusinessRenewal = () => {
-  const isEdit = false;
   const navigate = useNavigate();
   const { mutateAsync: mutateRenewalBusiness, isPending } = useMutateRenewals();
   const { control, handleSubmit, reset } = useForm<BusinessRenewalInputs>({
@@ -31,7 +30,7 @@ const BusinessRenewal = () => {
 
     mutateRenewalBusiness(
       {
-        requestMethod: isEdit ? RequestMethod.PUT : RequestMethod.POST,
+        requestMethod: RequestMethod.PUT,
         requestPayload,
       },
       {

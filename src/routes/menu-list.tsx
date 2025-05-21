@@ -6,6 +6,7 @@ import {
   Users,
   // ScanSearch,
   BookOpenCheck,
+  Factory,
 } from "lucide-react";
 import { BsKanban } from "react-icons/bs";
 
@@ -28,6 +29,11 @@ const SIDENAV_ITEMS: SideNavItemGroup[] = [
         path: "/apply-land",
         icon: <Building2 size={20} />,
       },
+      {
+        title: "BASEPA",
+        path: "/BASEPA",
+        icon: <Building2 size={20} />,
+      },
     ],
   },
   {
@@ -47,6 +53,11 @@ const SIDENAV_ITEMS: SideNavItemGroup[] = [
         title: "Manage Business",
         path: "/all-business",
         icon: <BriefcaseBusiness size={20} />,
+      },
+      {
+        title: "Manage BASEPA",
+        path: "/basepa-table",
+        icon: <Factory size={20} />,
       },
       {
         title: "Manage Min. of Lands",

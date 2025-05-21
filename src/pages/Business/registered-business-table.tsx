@@ -8,6 +8,7 @@ import { useCallback, useMemo, useState } from "react";
 import useGetBusiness from "@/api/business/use-get-business";
 import { ThumbsDown, ThumbsUp } from "lucide-react";
 import CommentAlert from "@/components/ui/alert-dialog/comment-alert";
+import { ApprovalStatus } from "@/lib/constants";
 
 const RegisteredBusinessTable = () => {
   //   const { onModalOpen } = useGlobalProvider();
@@ -83,6 +84,18 @@ const RegisteredBusinessTable = () => {
       {
         accessorKey: "email",
         header: "Email",
+      },
+      {
+        accessorKey: "status",
+        header: "Status",
+        cell: ({ row }) =>
+          row.original.status === ApprovalStatus.approved ? (
+            <span style={{ color: "#38AF6B" }}>APPROVED</span>
+          ) : row.original.status === ApprovalStatus.pending ? (
+            <span style={{ color: "#FFD700" }}>PENDING</span>
+          ) : (
+            ""
+          ),
       },
       {
         accessorKey: "dateRegistered",
@@ -163,3 +176,25 @@ const RegisteredBusinessTable = () => {
 };
 
 export default RegisteredBusinessTable;
+
+// {
+//   "applicantName": null,
+//   "contactPerson": null,
+//   "phone": null,
+//   "email": "string",
+//   "address": null,
+//   "permitType": null,
+//   "wasteDescription": null,
+//   "wasteSource": null,
+//   "wasteQuantity": null,
+//   "disposalFrequency": null,
+//   "disposalMethod": null,
+//   "disposalLocation": null,
+//   "facilityName": "string",
+//   "facilityAddress": "string",
+//   "industryType": null,
+//   "operationalLicenseNumber": null,
+//   "hasEnvironmentalAudit": null,
+//   "applicationDate": "2025-05-21",
+//   "status": "PENDING"
+// }

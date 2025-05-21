@@ -15,8 +15,8 @@ export default function useMutateRenewals() {
     mutationFn: async ({ requestPayload, requestMethod }: IProps) => {
       try {
         let res: any;
-        if (requestMethod === RequestMethod.POST) {
-          res = await AuthHTTP.post(url, requestPayload);
+        if (requestMethod === RequestMethod.PUT) {
+          res = await AuthHTTP.put(url, requestPayload);
         }
         // if (requestMethod === RequestMethod.PUT) {
         //   res = await AuthHTTP.put(`${url}/${id}`, requestPayload);

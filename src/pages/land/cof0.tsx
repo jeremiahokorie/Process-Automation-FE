@@ -5,14 +5,18 @@ import TextField from "@/components/ui/forms/floating-input";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useNavigate } from "react-router-dom";
+import useMutateOccupancy from "@/api/land/use-mutate-cof0";
+import { RequestMethod } from "@/types/enum";
+import { toast } from "sonner";
 
 interface FormState {
-  districtHeadLetter: File | null;
-  salesAgreement: File | null;
-  declarationOfAge: File | null;
-  taxClearance: File | null;
-  surveyData: File | null;
-  localGovernmentConfirmationLetter: File | null;
+  district_head_letter: File | null;
+  sales_agreement: File | null;
+  declaration_of_age: File | null;
+  tax_clearance: File | null;
+  survey_data: File | null;
+  local_government_confirmation_letter: File | null;
 }
 
 interface FormErrors {
@@ -35,32 +39,34 @@ export const StatutorySchema = z.object({
 export type StatutoryInputs = z.infer<typeof StatutorySchema>;
 
 const COF0 = () => {
-  const { control, handleSubmit } = useForm<StatutoryInputs>({
+  const navigate = useNavigate();
+  const { control, handleSubmit, reset } = useForm<StatutoryInputs>({
     resolver: zodResolver(StatutorySchema),
     defaultValues: {
       applicantName: "",
     },
   });
+  const { mutateAsync: mutateOccupancy, isPending } = useMutateOccupancy();
+
   const [formState, setFormState] = useState<FormState>({
-    districtHeadLetter: null,
-    salesAgreement: null,
-    declarationOfAge: null,
-    taxClearance: null,
-    surveyData: null,
-    localGovernmentConfirmationLetter: null,
+    district_head_letter: null,
+    sales_agreement: null,
+    declaration_of_age: null,
+    tax_clearance: null,
+    survey_data: null,
+    local_government_confirmation_letter: null,
   });
 
   const [errors, setErrors] = useState<FormErrors>({});
-  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [submitStatus, setSubmitStatus] = useState<SubmitStatus | null>(null);
 
   const fileRequirements: FileRequirements = {
-    districtHeadLetter: "District Head Letter (JPG, PNG)",
-    salesAgreement: "Sales Agreement (PDF)",
-    declarationOfAge: "Declaration of age document (PDF)",
-    taxClearance: "Tax clearance (PDF, JPG)",
-    surveyData: "Survey Data(PDF, JPG)",
-    localGovernmentConfirmationLetter:
+    district_head_letter: "District Head Letter (JPG, PNG)",
+    sales_agreement: "Sales Agreement (PDF)",
+    declaration_of_age: "Declaration of age document (PDF)",
+    tax_clearance: "Tax clearance (PDF, JPG)",
+    survey_data: "Survey Data(PDF, JPG)",
+    local_government_confirmation_letter:
       "Local Government Confirmation letter (PDF, JPG)",
   };
 
@@ -109,24 +115,46 @@ const COF0 = () => {
       return;
     }
 
-    setIsSubmitting(true);
+    const formattedData = {
+      ...formState,
+      ...data,
+    };
 
-    try {
-      const formattedData = {
-        ...formState,
-        ...data,
-      };
+    const formData: any = new FormData();
+    formData.append("applicantName", formattedData.applicantName);
+    formData.append("district_head_letter", formattedData.district_head_letter);
+    formData.append("sales_agreement", formattedData.sales_agreement);
+    formData.append("declaration_of_age", formattedData.declaration_of_age);
+    formData.append("tax_clearance", formattedData.tax_clearance);
+    formData.append("survey_data", formattedData.survey_data);
+    formData.append(
+      "local_government_confirmation_letter",
+      formattedData.local_government_confirmation_letter,
+    );
 
-      console.log({ formattedData });
-    } catch (error: any) {
-      setSubmitStatus({
-        success: false,
-        message:
-          "An error occurred while uploading your documents. Please try again.",
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
+    console.log({ formattedData });
+    mutateOccupancy(
+      {
+        requestMethod: RequestMethod.POST,
+        formData,
+      },
+      {
+        onSuccess: (res) => {
+          console.log({ res });
+          toast.success("Certificate of Occupancy", {
+            description: res?.data?.message,
+          });
+          reset();
+          navigate("/apply-land");
+        },
+        onError: (err: any) => {
+          console.log({ err });
+
+          const { message } = err.response.data;
+          toast.error(message);
+        },
+      },
+    );
   };
 
   const renderFileInput = (
@@ -234,13 +262,13 @@ const COF0 = () => {
                 />
               </div>
 
-              {renderFileInput("districtHeadLetter", "District Head Letter")}
-              {renderFileInput("salesAgreement", "Sales Agreement")}
-              {renderFileInput("declarationOfAge", "Declaration of age")}
-              {renderFileInput("taxClearance", "Tax clearance")}
-              {renderFileInput("surveyData", "Survey Data")}
+              {renderFileInput("district_head_letter", "District Head Letter")}
+              {renderFileInput("sales_agreement", "Sales Agreement")}
+              {renderFileInput("declaration_of_age", "Declaration of age")}
+              {renderFileInput("tax_clearance", "Tax clearance")}
+              {renderFileInput("survey_data", "Survey Data")}
               {renderFileInput(
-                "localGovernmentConfirmationLetter",
+                "local_government_confirmation_letter",
                 "Local Government Confirmation letter",
               )}
             </div>
@@ -275,10 +303,10 @@ const COF0 = () => {
             <button
               type="submit"
               onClick={handleSubmit(processForm)}
-              disabled={isSubmitting}
+              disabled={isPending}
               className="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:bg-blue-300 disabled:cursor-not-allowed transition-colors"
             >
-              {isSubmitting ? (
+              {isPending ? (
                 <span className="flex items-center">
                   <svg
                     className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"

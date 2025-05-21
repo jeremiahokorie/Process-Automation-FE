@@ -8,11 +8,11 @@ const RegisteredBusiness = () => {
   const navigate = useNavigate();
 
   const handleRegistration = () => {
-    navigate("/business/registration");
+    navigate("/registered-business/registration");
   };
 
   const handleRenewal = () => {
-    navigate("/business/renewal");
+    navigate("/registered-business/renewal");
   };
   return (
     <>

@@ -13,10 +13,15 @@ import { TextArea } from "../forms";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "../button";
+import useApproveBusiness from "@/api/business/use-approve-business";
+import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
+import QueryKeys from "@/api/query-keys";
+import useRejectBusiness from "@/api/business/use-reject-business";
 
 interface IProps {
   open: boolean;
-  isPending?: boolean;
+  // isPending?: boolean;
   handleClose: () => void;
   reject: boolean;
   message: string;
@@ -34,18 +39,47 @@ export default function CommentAlert({
   reject,
   handleClose,
   //   handleSubmit,
-  isPending,
+  // isPending,
   message,
   selectedBusiness,
 }: IProps) {
-  const { control, handleSubmit } = useForm<ApprovalInputs>({
+  const queryClient = useQueryClient();
+  const { control, handleSubmit, reset } = useForm<ApprovalInputs>({
     resolver: zodResolver(ApprovalSchema),
     // defaultValues: {
     //   birsNumber: "",
     // },
   });
 
-  const processForm = () => {};
+  const { mutateAsync: approveBusiness, isPending } = useApproveBusiness();
+  const { mutateAsync: rejectBusiness, isPending: isRejecting } =
+    useRejectBusiness();
+
+  const processForm = async (data: any) => {
+    console.log({ data });
+    const requestPayload = {
+      ...data,
+    };
+    try {
+      const res = reject
+        ? await rejectBusiness({
+            requestPayload,
+            businessNumber: selectedBusiness?.businessNumber,
+          })
+        : await approveBusiness({
+            requestPayload,
+            businessNumber: selectedBusiness?.businessNumber,
+          });
+
+      toast.success("Successful", { description: res?.data?.message });
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.GET_BUSINESS] });
+      handleClose();
+      reset();
+    } catch (error: any) {
+      const { message } = error.response.data;
+      toast.error(message);
+    }
+  };
 
   console.log({ selectedBusiness });
   console.log({ reject });
@@ -71,7 +105,10 @@ export default function CommentAlert({
               />
             </div>
             <AlertDialogFooter>
-              <AlertDialogCancel disabled={isPending} onClick={handleClose}>
+              <AlertDialogCancel
+                disabled={isPending || isRejecting}
+                onClick={handleClose}
+              >
                 Cancel
               </AlertDialogCancel>
               <Button
@@ -79,7 +116,7 @@ export default function CommentAlert({
                 type="submit"
                 label={`${reject ? "Reject" : "Approve"}`}
                 onClick={handleSubmit(processForm)}
-                isLoading={isPending}
+                isLoading={isPending || isRejecting}
               />
             </AlertDialogFooter>
           </form>

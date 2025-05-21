@@ -1,7 +1,11 @@
 enum QueryKeys {
   GET_MDA = "GET_MDA",
   GET_USERS = "GET_USERS",
-  GET_BUSINESS = "GET_BUSINESS"
+  GET_BUSINESS = "GET_BUSINESS",
+  GET_ALLOCATIONS = "GET_ALLOCATIONS",
+  GET_GRANT = "GET_GRANT",
+  COF0 = "COF0",
+  GET_BASEPA = "GET_BASEPA",
 }
 
 export default QueryKeys;
