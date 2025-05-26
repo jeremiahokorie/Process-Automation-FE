@@ -59,9 +59,7 @@ const BASEPA = () => {
               <h3 className="text-xl font-bold text-blue-700 mb-2">
                 Renew Permit
               </h3>
-              <p className="text-gray-600 text-center">
-                Renew your existing permit
-              </p>
+              <p className="text-gray-600 text-center">Renew existing permit</p>
               <button
                 onClick={handleRenewal}
                 className="mt-6 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-6 rounded-md transition-colors cursor-pointer"

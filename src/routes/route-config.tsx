@@ -26,6 +26,7 @@ import BASEPA from "@/pages/BASEPA";
 import RenewPermit from "@/pages/BASEPA/renew-permit";
 import ApplyPermit from "@/pages/BASEPA/apply-permit";
 import BasepaTable from "@/pages/BASEPA/basepa-table";
+import ReportGeneratorPage from "@/pages/reporting";
 
 const routeConfig = [
   {
@@ -142,6 +143,10 @@ const routeConfig = [
       {
         path: "/basepa-table",
         element: <BasepaTable />,
+      },
+      {
+        path: "/reporting",
+        element: <ReportGeneratorPage />,
       },
     ],
   },

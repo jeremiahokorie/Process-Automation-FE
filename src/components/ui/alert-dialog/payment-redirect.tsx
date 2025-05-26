@@ -8,23 +8,23 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "../button";
-import { nairaFormat } from "@/lib/helpers";
 import verified from "../../../assets/verified.png";
 
 interface IProps {
   open: boolean;
+  title: string;
   isPending?: boolean;
   handleClose: () => void;
   handlePrint: (waybillNumber: any) => void;
   reload: () => void;
-  successDetails: any;
+  // successDetails: any;
   //   handleSubmit: () => void;
 }
 
-export default function SummaryAlertNextDay({
+export default function PaymentRedirect({
   open,
+  title,
   handleClose,
-  successDetails,
   reload,
   handlePrint,
 }: IProps) {
@@ -38,50 +38,37 @@ export default function SummaryAlertNextDay({
             </AlertDialogTitle>
             <AlertDialogDescription className="flex flex-col">
               <span className="text-black font-normal text-center text-base">
-                {" "}
-                Successfully Submitted!{" "}
+                Successfully Submitted!
               </span>
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <div className="md:mt-2">
-            <div className="flex justify-between items-center">
-              <h3 className="font-bold">Waybill Number</h3>
-              <p> {successDetails?.waybillNumber} </p>
-            </div>
-            {/* <div className="flex justify-between items-center">
-              <h3 className="font-bold">Payment Ref.</h3>
-              <p> {successDetails?.paymentRef} </p>
-            </div> */}
+          {/* <div className="md:mt-2">
             <div className="flex justify-between items-center pt-3">
               <h3 className="font-bold">Total Amount</h3>
               <p> {nairaFormat.format(successDetails?.totalAmount)} </p>
             </div>
-          </div>
+          </div> */}
           <AlertDialogFooter className="md:pt-3">
             <AlertDialogAction
               onClick={handleClose}
-              className="bg-deepblue hover:bg-deepblue text-white"
+              className="bg-teal-600 hover:bg-teal-700 text-white"
             >
               Home
             </AlertDialogAction>
             <Button
               onClick={reload}
-              className="bg-deepblue hover:bg-deepblue text-white"
+              className="bg-teal-600 hover:bg-teal-700 text-white"
             >
-              New Shipment
+              {title}
             </Button>
             <div className="mb-3">
               <Button
-                // onClick={() => handlePrint(successDetails?.waybillNumber)}
                 onClick={handlePrint}
-                className="bg-deepblue hover:bg-deepblue text-white w-full"
+                className="bg-teal-600 hover:bg-teal-700 text-white w-full"
               >
-                Print WayBill
+                Go To Checkout
               </Button>
             </div>
-            {/* <AlertDialogAction className="bg-flame text-white hover:bg-flame">
-              Print WayBill
-            </AlertDialogAction> */}
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

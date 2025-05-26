@@ -18,7 +18,7 @@ export default function SideBarMenuItem({ item }: { item: MenuList }) {
   // Effect to reopen submenu when sidebar expands
   useEffect(() => {
     if (!toggleCollapse && item.submenu) {
-      setSubMenuOpen(true);
+      setSubMenuOpen(false);
     }
   }, [toggleCollapse, item.submenu]);
 

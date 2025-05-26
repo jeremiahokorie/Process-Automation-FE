@@ -9,12 +9,22 @@ import TextField from "@/components/ui/forms/floating-input";
 import { DatePickerField } from "@/components/ui/forms";
 import { Button } from "@/components/ui/button";
 import FloatingSelectField from "@/components/ui/forms/floating-select-field";
-import { permitType } from "@/lib/constants";
+import { permitType, WasteSource } from "@/lib/constants";
 import { format } from "date-fns";
 import useMutateApplyPermit from "@/api/basepa/use-mutate-permit";
 import { RequestMethod } from "@/types/enum";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import EventFileUpload from "@/components/upload/batch-file-upload";
+import PaymentRedirect from "@/components/ui/alert-dialog/payment-redirect";
+
+const initialState = {
+  result: {},
+  preview: "",
+  hasFile: false,
+  error: [],
+};
 
 const ApplyPermit = () => {
   const navigate = useNavigate();
@@ -22,6 +32,11 @@ const ApplyPermit = () => {
     useForm<WastePermitInputs>({
       resolver: zodResolver(ApplyPermitSchema),
     });
+
+  const [file, setFile] = useState<any>(initialState);
+  const [successData, setSuccessData] = useState<any>({});
+  const [success, setSuccess] = useState(false);
+  const resetFile = () => setFile(initialState);
 
   const hasAudit = watch("hasEnvironmentalAudit");
   const { mutateAsync: mutateApplyPermit, isPending } = useMutateApplyPermit();
@@ -46,16 +61,52 @@ const ApplyPermit = () => {
             description: res?.data?.message,
           });
           reset();
-          navigate("/BASEPA");
+          setSuccess(true);
+          setSuccessData(res?.data?.data);
+          const width = 600;
+          const height = 700;
+          const left = window.screen.width / 2 - width / 2;
+          const top = window.screen.height / 2 - height / 2;
+
+          window.open(
+            res?.data?.data?.authorizationUrl,
+            "PaymentWindow",
+            `width=${width},height=${height},top=${top},left=${left},resizable=yes,scrollbars=yes`,
+          );
+          // navigate("/BASEPA");
         },
         onError: (err: any) => {
           console.log({ err });
 
           const { message } = err.response.data;
-          toast.error(message);
+          toast.error("Error", { description: message });
         },
       },
     );
+  };
+
+  const handlePrint = () => {
+    // Define popup window size and position
+    const width = 800;
+    const height = 900;
+    const left = window.screen.width / 2 - width / 2;
+    const top = window.screen.height / 2 - height / 2;
+
+    const isMobile =
+      /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
+      window.innerWidth < 768;
+
+    if (isMobile) {
+      // Open in a new tab on mobile
+      window.open(successData?.authorizationUrl, "_blank");
+    } else {
+      // Open a popup window on desktop
+      window.open(
+        successData?.authorizationUrl,
+        "PrintWaybillWindow",
+        `width=${width},height=${height},top=${top},left=${left},resizable=yes,scrollbars=yes`,
+      );
+    }
   };
 
   return (
@@ -172,7 +223,17 @@ const ApplyPermit = () => {
                         className="text-black"
                       />
                     </div>
-                    <div>
+                    <div className="mt-1">
+                      <FloatingSelectField
+                        defaultValue=""
+                        label="Waste Source"
+                        // disabled
+                        control={control}
+                        options={WasteSource}
+                        name="wasteSource"
+                      />
+                    </div>
+                    {/* <div>
                       <TextField
                         label="Waste Source"
                         name="wasteSource"
@@ -181,7 +242,7 @@ const ApplyPermit = () => {
                         placeholder="Enter Waste source"
                         className="text-black"
                       />
-                    </div>
+                    </div> */}
                     <div>
                       <TextField
                         label="Waste Quantity (tons)"
@@ -330,6 +391,14 @@ const ApplyPermit = () => {
                       />
                     </div>
                   </div>
+                  <p className="mt-4 font-bold">Additional Files</p>
+                  <div className="col-span-2">
+                    <EventFileUpload
+                      resetFile={resetFile}
+                      file={file}
+                      setFile={setFile}
+                    />
+                  </div>
                 </div>
 
                 {/* Submit Button */}
@@ -354,6 +423,14 @@ const ApplyPermit = () => {
           </div>
         </div>
       </div>
+
+      <PaymentRedirect
+        title="Apply New Permit"
+        open={success}
+        handlePrint={handlePrint}
+        handleClose={() => navigate("/BASEPA")}
+        reload={() => window.location.reload()}
+      />
     </div>
   );
 };

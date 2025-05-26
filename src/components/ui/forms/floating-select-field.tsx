@@ -75,7 +75,7 @@ export default function FloatingSelectField(props: InputProps) {
             : "text-gray-500";
 
         const baseClass = cn(
-          "w-full border-2 rounded-md transition-all duration-200 py-6 px-3 bg-transparent ring-0 focus:ring-0 focus:ring-offset-0",
+          "w-full border-2 rounded-md transition-all duration-200 py-5 px-3 bg-transparent ring-0 focus:ring-0 focus:ring-offset-0",
           borderColor,
           icon && "pl-10",
           className,

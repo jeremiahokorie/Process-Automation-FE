@@ -7,6 +7,7 @@ import {
   // ScanSearch,
   BookOpenCheck,
   Factory,
+  ReceiptPoundSterlingIcon,
 } from "lucide-react";
 import { BsKanban } from "react-icons/bs";
 
@@ -32,6 +33,16 @@ const SIDENAV_ITEMS: SideNavItemGroup[] = [
       {
         title: "BASEPA",
         path: "/BASEPA",
+        icon: <Building2 size={20} />,
+      },
+      {
+        title: "OAG Bauchi",
+        path: "/oag-bauchi",
+        icon: <Building2 size={20} />,
+      },
+      {
+        title: "BIRS",
+        path: "/birs",
         icon: <Building2 size={20} />,
       },
     ],
@@ -60,7 +71,7 @@ const SIDENAV_ITEMS: SideNavItemGroup[] = [
         icon: <Factory size={20} />,
       },
       {
-        title: "Manage Min. of Lands",
+        title: "Min. of Lands",
         path: "/ministries",
         icon: <BsKanban size={20} />,
         submenu: true,
@@ -69,6 +80,11 @@ const SIDENAV_ITEMS: SideNavItemGroup[] = [
           { title: "Grand Rent", path: "/ministries/rent" },
           { title: "C of 0", path: "/ministries/cof0" },
         ],
+      },
+      {
+        title: "Reporting",
+        path: "/reporting",
+        icon: <ReceiptPoundSterlingIcon size={20} />,
       },
     ],
   },

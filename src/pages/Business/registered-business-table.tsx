@@ -17,8 +17,6 @@ const RegisteredBusinessTable = () => {
   const [approvalModal, setApprovalModal] = useState(false);
   const { data, isLoading } = useGetBusiness();
 
-  console.log({ data });
-
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
     businessNumber: false,
   });
@@ -92,7 +90,13 @@ const RegisteredBusinessTable = () => {
           row.original.status === ApprovalStatus.approved ? (
             <span style={{ color: "#38AF6B" }}>APPROVED</span>
           ) : row.original.status === ApprovalStatus.pending ? (
-            <span style={{ color: "#FFD700" }}>PENDING</span>
+            <span style={{ color: "#FFA500" }}>PENDING</span>
+          ) : row.original.status === ApprovalStatus.rejected ? (
+            <span style={{ color: "#EF4444" }}>REJECTED</span>
+          ) : row.original.status === ApprovalStatus.under_review ? (
+            <span style={{ color: "#3B82F6" }}>UNDER REVIEW</span>
+          ) : row.original.status === ApprovalStatus.cancelled ? (
+            <span style={{ color: "#6B7280" }}>CANCELLED</span>
           ) : (
             ""
           ),

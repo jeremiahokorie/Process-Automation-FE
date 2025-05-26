@@ -2,7 +2,8 @@
 import { parse, set, formatISO } from "date-fns";
 import _ from "lodash";
 
-export const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+export const delay = (ms: number) =>
+  new Promise((resolve) => setTimeout(resolve, ms));
 
 // format time into minutes and seconds
 export function formatTime(seconds: number) {
@@ -15,7 +16,11 @@ export function formatTime(seconds: number) {
 }
 
 // Utility function to generate a range of numbers
-export const range = (start: number, end: number, step: number = 1): number[] => {
+export const range = (
+  start: number,
+  end: number,
+  step: number = 1
+): number[] => {
   const output: number[] = [];
   for (let i = start; i < end; i += step) {
     output.push(i);
@@ -45,19 +50,35 @@ export function getDateJoinedISO(val: string, key: string) {
   // Step 2: Set the day to the 1st of the month (since it's month/year only)
   const adjustedDate = set(parsedDate, { date: 1 });
   // Step 3: Convert the adjusted date to an ISO string
-  const isoStringDateJoined = formatISO(adjustedDate, { representation: "complete" });
+  const isoStringDateJoined = formatISO(adjustedDate, {
+    representation: "complete",
+  });
 
   return isoStringDateJoined;
 }
 
 export function fullNameInitials(fullName: string) {
-  const initials = _.map(fullName?.split(" "), (word) => _.upperFirst(word[0])).join("");
+  const initials = _.map(fullName?.split(" "), (word) =>
+    _.upperFirst(word[0])
+  ).join("");
   return initials;
 }
 
-
-export const nairaFormat = new Intl.NumberFormat('en-NG', {
-  style: 'currency',
-  currency: 'NGN',
-  currencyDisplay: 'symbol',
+export const nairaFormat = new Intl.NumberFormat("en-NG", {
+  style: "currency",
+  currency: "NGN",
+  currencyDisplay: "symbol",
 });
+
+export const getMimeType = (fileType: string) => {
+  switch (fileType.toLowerCase()) {
+    case "excel":
+      return "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    case "csv":
+      return "text/csv";
+    case "pdf":
+      return "application/pdf";
+    default:
+      return "application/octet-stream";
+  }
+};

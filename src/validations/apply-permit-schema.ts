@@ -3,9 +3,16 @@ import { z } from "zod";
 // Define permit types enum for type safety
 export const PermitTypes = {
   MINING: "MINING",
-  INDUSTRIAL: "INDUSTRIAL",
-  COMMERCIAL: "COMMERCIAL",
-  MUNICIPAL: "MUNICIPAL",
+  FORESTRY: "FORESTRY",
+  SOLID_WASTE_DISPOSAL: "SOLID WASTE DISPOSAL",
+  INDUSTRIAL_WASTE_DISPOSAL: "INDUSTRIAL WASTE DISPOSAL",
+  HAZARDOUS_WASTE_PERMIT: "HAZARDOUS WASTE PERMIT",
+} as const;
+
+export const WasteSources = {
+  HOUSEHOLD: "HOUSEHOLD",
+  INDUSTORY: "INDUSTORY",
+  HOSPITAL: "HOSPITAL",
 } as const;
 
 // Create the validation schema using Zod
@@ -42,28 +49,24 @@ export const ApplyPermitSchema = z.object({
     .max(200, { message: "Address cannot exceed 200 characters" }),
 
   // Waste Information
-  permitType: z.enum(
-    [
-      PermitTypes.MINING,
-      PermitTypes.INDUSTRIAL,
-      PermitTypes.COMMERCIAL,
-      PermitTypes.MUNICIPAL,
-    ],
-    {
-      required_error: "Permit type is required",
-      invalid_type_error: "Select a valid permit type",
-    }
-  ),
+  permitType: z.string().min(1, { message: "Permit Type is required" }),
 
   wasteDescription: z
     .string()
     .min(10, { message: "Waste description must be at least 10 characters" })
     .max(500, { message: "Waste description cannot exceed 500 characters" }),
 
-  wasteSource: z
-    .string()
-    .min(5, { message: "Waste source must be at least 5 characters" })
-    .max(200, { message: "Waste source cannot exceed 200 characters" }),
+  wasteSource: z.enum(
+    [WasteSources.HOSPITAL, WasteSources.HOUSEHOLD, WasteSources.INDUSTORY],
+    {
+      required_error: "Waste Source is required",
+      invalid_type_error: "Select a valid waste source",
+    }
+  ),
+  // wasteSource: z
+  //   .string()
+  //   .min(5, { message: "Waste source must be at least 5 characters" })
+  //   .max(200, { message: "Waste source cannot exceed 200 characters" }),
 
   wasteQuantity: z
     .string()

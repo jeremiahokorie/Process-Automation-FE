@@ -8,6 +8,7 @@ import { useMemo, useState } from "react";
 import { format } from "date-fns";
 import { ApprovalStatus } from "@/lib/constants";
 import useGetGrantRent from "@/api/land/use-get-grants";
+import { ThumbsDown, ThumbsUp } from "lucide-react";
 
 const GrantTable = () => {
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
@@ -65,7 +66,13 @@ const GrantTable = () => {
           row.original.status === ApprovalStatus.approved ? (
             <span style={{ color: "#38AF6B" }}>APPROVED</span>
           ) : row.original.status === ApprovalStatus.pending ? (
-            <span style={{ color: "#FFD700" }}>PENDING</span>
+            <span style={{ color: "#FFA500" }}>PENDING</span>
+          ) : row.original.status === ApprovalStatus.rejected ? (
+            <span style={{ color: "#EF4444" }}>REJECTED</span>
+          ) : row.original.status === ApprovalStatus.under_review ? (
+            <span style={{ color: "#3B82F6" }}>UNDER REVIEW</span>
+          ) : row.original.status === ApprovalStatus.cancelled ? (
+            <span style={{ color: "#6B7280" }}>CANCELLED</span>
           ) : (
             ""
           ),
@@ -76,6 +83,26 @@ const GrantTable = () => {
         cell: ({ row }) => {
           const { createdAt } = row?.original as any;
           return format(createdAt, "do MMMM, yyyy");
+        },
+      },
+      {
+        header: "...",
+        id: "action",
+        cell: () => {
+          return (
+            <div className="flex items-center justify-center gap-3">
+              <ThumbsUp
+                color="green"
+                size={20}
+                // onClick={() => handleApprovalModal(row.original)}
+              />
+              <ThumbsDown
+                color="red"
+                size={20}
+                // onClick={() => handleRejectModal(row.original)}
+              />
+            </div>
+          );
         },
       },
     ],

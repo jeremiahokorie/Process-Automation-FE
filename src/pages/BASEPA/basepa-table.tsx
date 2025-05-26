@@ -4,13 +4,17 @@ import {
   PaginationState,
   VisibilityState,
 } from "@tanstack/react-table";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ThumbsDown, ThumbsUp } from "lucide-react";
 import { ApprovalStatus } from "@/lib/constants";
 import useGetBasepa from "@/api/basepa/use-get-basepa";
+import BasepaModal from "./basepa-modal";
 
 const BasepaTable = () => {
   //   const { onModalOpen } = useGlobalProvider();
+  const [reject, setReject] = useState(false);
+  const [selectedBasepa, setSelectedBasepa] = useState({});
+  const [approvalModal, setApprovalModal] = useState(false);
   const { data, isLoading } = useGetBasepa();
 
   console.log({ data });
@@ -19,7 +23,7 @@ const BasepaTable = () => {
     wasteSource: false,
     email: false,
     permitType: false,
-    phone: false,
+    // phone: false,
   });
   const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
     pageIndex: 0,
@@ -32,6 +36,24 @@ const BasepaTable = () => {
       pageSize,
     };
   }, [pageIndex, pageSize]);
+
+  const handleApprovalModal = useCallback(
+    (data: any) => {
+      setApprovalModal(!approvalModal);
+      setSelectedBasepa(data);
+      setReject(false);
+    },
+    [approvalModal],
+  );
+
+  const handleRejectModal = useCallback(
+    (data: any) => {
+      setReject(true);
+      setApprovalModal(!approvalModal);
+      setSelectedBasepa(data);
+    },
+    [approvalModal],
+  );
 
   //   const processApproval = () => {};
 
@@ -83,47 +105,53 @@ const BasepaTable = () => {
         header: "Has Environmental Audit",
       },
       {
+        accessorKey: "operationalLicenseNumber",
+        header: "Operational License Number",
+      },
+      {
+        accessorKey: "applicationDate",
+        header: "Application Date",
+      },
+      {
         accessorKey: "status",
         header: "Status",
         cell: ({ row }) =>
           row.original.status === ApprovalStatus.approved ? (
             <span style={{ color: "#38AF6B" }}>APPROVED</span>
           ) : row.original.status === ApprovalStatus.pending ? (
-            <span style={{ color: "#FFD700" }}>PENDING</span>
+            <span style={{ color: "#FFA500" }}>PENDING</span>
+          ) : row.original.status === ApprovalStatus.rejected ? (
+            <span style={{ color: "#EF4444" }}>REJECTED</span>
+          ) : row.original.status === ApprovalStatus.under_review ? (
+            <span style={{ color: "#3B82F6" }}>UNDER REVIEW</span>
+          ) : row.original.status === ApprovalStatus.cancelled ? (
+            <span style={{ color: "#6B7280" }}>CANCELLED</span>
           ) : (
             ""
           ),
       },
       {
-        accessorKey: "dateRegistered",
-        header: "Date Registered",
-      },
-      {
-        accessorKey: "businessNumber",
-        header: "Business Number",
-      },
-      {
         header: "...",
         id: "action",
-        cell: () => {
+        cell: ({ row }) => {
           return (
             <div className="flex items-center justify-center gap-3">
               <ThumbsUp
                 color="green"
                 size={20}
-                // onClick={() => handleApprovalModal(row.original)}
+                onClick={() => handleApprovalModal(row.original)}
               />
               <ThumbsDown
                 color="red"
                 size={20}
-                // onClick={() => handleRejectModal(row.original)}
+                onClick={() => handleRejectModal(row.original)}
               />
             </div>
           );
         },
       },
     ],
-    [],
+    [handleApprovalModal, handleRejectModal],
   );
 
   return (
@@ -131,7 +159,7 @@ const BasepaTable = () => {
       <section>
         <section className="my-5 flex justify-between">
           <div>
-            <h2 className="text-2xl font-semibold">Manage all Business</h2>
+            <h2 className="text-2xl font-semibold">Manage BASEPA</h2>
           </div>
           {/* 
           <div className="flex gap-3">
@@ -159,6 +187,15 @@ const BasepaTable = () => {
           setColumnVisibility={setColumnVisibility}
         />
       </section>
+      <BasepaModal
+        reject={reject}
+        open={approvalModal}
+        message="Please add comment"
+        selectedBasepa={selectedBasepa}
+        // handleSubmit={processApproval}
+        handleClose={() => setApprovalModal(false)}
+        // isPending={isHOM ? isPending : isPendingAHOM}
+      />
     </div>
   );
 };

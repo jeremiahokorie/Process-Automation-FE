@@ -116,6 +116,9 @@ export const insured = [
 export const ApprovalStatus = {
   approved: "APPROVED",
   pending: "PENDING",
+  rejected: "REJECTED",
+  cancelled: "CANCELLED",
+  under_review: "UNDER_REVIEW",
 };
 
 export const permitType = [
@@ -124,15 +127,62 @@ export const permitType = [
     value: "MINING",
   },
   {
-    label: "INDUSTRIAL",
-    value: "INDUSTRIAL",
+    label: "FORESTRY",
+    value: "FORESTRY",
   },
   {
-    label: "COMMERCIAL",
-    value: "COMMERCIAL",
+    label: "SOLID WASTE DISPOSAL",
+    value: "SOLID_WASTE_DISPOSAL",
   },
   {
-    label: "MUNICIPAL",
-    value: "MUNICIPAL",
+    label: "INDUSTRIAL WASTE DISPOSAL",
+    value: "INDUSTRIAL_WASTE_DISPOSAL",
   },
+  {
+    label: "HAZARDOUS WASTE PERMIT",
+    value: "HAZARDOUS_WASTE_PERMIT",
+  },
+];
+
+export const WasteSource = [
+  {
+    label: "HOUSEHOLD",
+    value: "HOUSEHOLD",
+  },
+  {
+    label: "INDUSTORY",
+    value: "INDUSTORY",
+  },
+  {
+    label: "HOSPITAL",
+    value: "HOSPITAL",
+  },
+];
+
+export const applicationTypes = [
+  { value: "2", label: "GROUND RENT" },
+  { value: "3", label: " STATUTORY_ALLOCATION" },
+  { value: "1", label: "C-of-0" },
+];
+
+export const fileTypes = [
+  { value: "PDF", label: "PDF Document" },
+  { value: "EXCEL", label: "Excel Spreadsheet" },
+  // { value: "CSV", label: "CSV File" },
+  // { value: "WORD", label: "Word Document" },
+];
+
+export const reportTypes = [
+  { value: "DAILY", label: "DAILY" },
+  { value: "WEEKLY", label: "WEEKLY" },
+  { value: "MONTHLY", label: "MONTHLY" },
+  { value: "YEARLY", label: "YEARLY" },
+];
+
+export const permitTypes = [
+  { value: "MINING", label: "Mining Permit" },
+  { value: "CONSTRUCTION", label: "Construction Permit" },
+  { value: "ENVIRONMENTAL", label: "Environmental Permit" },
+  { value: "INDUSTRIAL", label: "Industrial Permit" },
+  { value: "TRANSPORTATION", label: "Transportation Permit" },
 ];

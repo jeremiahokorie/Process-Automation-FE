@@ -3,7 +3,7 @@ import { RequestMethod } from "@/types/enum";
 import AuthHTTP from "@/lib/http-client";
 
 interface IProps {
-  requestPayload: any;
+  formData: any;
   //   id?: number;
   requestMethod: RequestMethod;
 }
@@ -12,11 +12,11 @@ const url = `/commerce/registration`;
 
 export default function useMutateBusiness() {
   return useMutation({
-    mutationFn: async ({ requestPayload, requestMethod }: IProps) => {
+    mutationFn: async ({ formData, requestMethod }: IProps) => {
       try {
         let res: any;
         if (requestMethod === RequestMethod.POST) {
-          res = await AuthHTTP.post(url, requestPayload);
+          res = await AuthHTTP.post(url, formData);
         }
         // if (requestMethod === RequestMethod.PUT) {
         //   res = await AuthHTTP.put(`${url}/${id}`, requestPayload);
