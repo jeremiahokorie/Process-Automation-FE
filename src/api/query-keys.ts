@@ -6,6 +6,7 @@ enum QueryKeys {
   GET_GRANT = "GET_GRANT",
   COF0 = "COF0",
   GET_BASEPA = "GET_BASEPA",
+  GET_DASHBOARD_SUMMARY = "GET_DASHBOARD_SUMMARY"
 }
 
 export default QueryKeys;

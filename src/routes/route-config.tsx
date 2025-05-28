@@ -27,6 +27,8 @@ import RenewPermit from "@/pages/BASEPA/renew-permit";
 import ApplyPermit from "@/pages/BASEPA/apply-permit";
 import BasepaTable from "@/pages/BASEPA/basepa-table";
 import ReportGeneratorPage from "@/pages/reporting";
+import BIRS from "@/pages/BIRS";
+import OAGBauchi from "@/pages/OAGBauchi";
 
 const routeConfig = [
   {
@@ -147,6 +149,14 @@ const routeConfig = [
       {
         path: "/reporting",
         element: <ReportGeneratorPage />,
+      },
+      {
+        path: "/birs",
+        element: <BIRS />,
+      },
+      {
+        path: "/oag-bauchi",
+        element: <OAGBauchi />,
       },
     ],
   },

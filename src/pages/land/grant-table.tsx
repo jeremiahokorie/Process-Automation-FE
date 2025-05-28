@@ -114,7 +114,7 @@ const GrantTable = () => {
       <section>
         <section className="my-5 flex justify-between">
           <div>
-            <h2 className="text-2xl font-semibold">Grant Table</h2>
+            <h2 className="text-2xl font-semibold">Ground Table</h2>
           </div>
         </section>
         <DataTableSSR

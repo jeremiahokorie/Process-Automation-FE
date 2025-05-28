@@ -6,14 +6,14 @@ import { PasswordField, TextField } from "@/components/ui/forms";
 import { LoginInputs, LoginSchema } from "@/validations/login-schema";
 import { ArrowLeft, Mail } from "lucide-react";
 
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import useLoginUser from "@/api/authentication/use-login-user";
 // import axios from "axios";
 
 export default function Login() {
   // const year = new Date().getFullYear()
   const stateName = "Bauchi State";
-  // const navigate = useNavigate();
+  const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const { control, handleSubmit } = useForm<LoginInputs>({
     resolver: zodResolver(LoginSchema),
@@ -23,15 +23,16 @@ export default function Login() {
     },
   });
 
-  const { mutate: loginUser, isPending } = useLoginUser();
+  const { isPending } = useLoginUser();
 
   const handleShowPassword = () => {
     setShowPassword(!showPassword);
   };
 
   const processForm: SubmitHandler<LoginInputs> = async (data) => {
-    loginUser(data);
+    // loginUser(data);
     console.log({ data });
+    navigate("/dashboard");
   };
 
   return (

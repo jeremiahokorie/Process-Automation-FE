@@ -62,7 +62,9 @@ const Land = () => {
             <div className="bg-teal-100 p-4 rounded-full mb-4">
               <UserPlus size={32} className="text-blue-600" />
             </div>
-            <h3 className="text-xl font-bold text-blue-700 mb-2">Grand Rent</h3>
+            <h3 className="text-xl font-bold text-blue-700 mb-2">
+              Ground Rent
+            </h3>
             <p className="text-gray-600 text-center">
               Pay your annual Grand Rent to maintain legal occupation of
               state-owned property in Bauchi State

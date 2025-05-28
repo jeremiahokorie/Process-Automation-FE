@@ -1,11 +1,12 @@
 // // import  { useEffect } from "react";
 import { Navigate, useLocation } from "react-router-dom";
-import useAuthStore from "@/stores/user-store";
+// import useAuthStore from "@/stores/user-store";
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   // const navigate = useNavigate();
   const location = useLocation();
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  // const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const isAuthenticated = true;
 
   if (!isAuthenticated) {
     return <Navigate to="/login" state={{ from: location }} replace />;

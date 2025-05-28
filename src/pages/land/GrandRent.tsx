@@ -80,7 +80,7 @@ const GrandRent = () => {
           className="text-2xl font-bold mb-2"
           style={{ color: "hsl(150, 100%, 15%)" }}
         >
-          Grand Rent
+          Ground Rent
         </h1>
         <p className="text-gray-600">
           Pay your annual Grand Rent to maintain legal occupation of state-owned
