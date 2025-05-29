@@ -46,9 +46,9 @@ export default function CommentAlert({
   const queryClient = useQueryClient();
   const { control, handleSubmit, reset } = useForm<ApprovalInputs>({
     resolver: zodResolver(ApprovalSchema),
-    // defaultValues: {
-    //   birsNumber: "",
-    // },
+    defaultValues: {
+      comment: "",
+    },
   });
 
   const { mutateAsync: approveBusiness, isPending } = useApproveBusiness();

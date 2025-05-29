@@ -180,25 +180,3 @@ const RegisteredBusinessTable = () => {
 };
 
 export default RegisteredBusinessTable;
-
-// {
-//   "applicantName": null,
-//   "contactPerson": null,
-//   "phone": null,
-//   "email": "string",
-//   "address": null,
-//   "permitType": null,
-//   "wasteDescription": null,
-//   "wasteSource": null,
-//   "wasteQuantity": null,
-//   "disposalFrequency": null,
-//   "disposalMethod": null,
-//   "disposalLocation": null,
-//   "facilityName": "string",
-//   "facilityAddress": "string",
-//   "industryType": null,
-//   "operationalLicenseNumber": null,
-//   "hasEnvironmentalAudit": null,
-//   "applicationDate": "2025-05-21",
-//   "status": "PENDING"
-// }

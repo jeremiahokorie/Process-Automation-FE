@@ -4,13 +4,17 @@ import {
   PaginationState,
   VisibilityState,
 } from "@tanstack/react-table";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { format } from "date-fns";
 import useGetCof0 from "@/api/land/use-get-cof0";
 import { ApprovalStatus } from "@/lib/constants";
 import { ThumbsDown, ThumbsUp } from "lucide-react";
+import COf0Modal from "./cofo-modal";
 
 const OccupancyTable = () => {
+  const [reject, setReject] = useState(false);
+  const [selectedCOFO, setSelectedCOFO] = useState({});
+  const [approvalModal, setApprovalModal] = useState(false);
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
     districtHeadLetter: false,
     surveyData: false,
@@ -29,6 +33,24 @@ const OccupancyTable = () => {
       pageSize,
     };
   }, [pageIndex, pageSize]);
+
+  const handleApprovalModal = useCallback(
+    (data: any) => {
+      setApprovalModal(!approvalModal);
+      setSelectedCOFO(data);
+      setReject(false);
+    },
+    [approvalModal],
+  );
+
+  const handleRejectModal = useCallback(
+    (data: any) => {
+      setReject(true);
+      setApprovalModal(!approvalModal);
+      setSelectedCOFO(data);
+    },
+    [approvalModal],
+  );
 
   //   const processApproval = () => {};
 
@@ -100,25 +122,25 @@ const OccupancyTable = () => {
       {
         header: "...",
         id: "action",
-        cell: () => {
+        cell: ({ row }) => {
           return (
             <div className="flex items-center justify-center gap-3">
               <ThumbsUp
                 color="green"
                 size={20}
-                // onClick={() => handleApprovalModal(row.original)}
+                onClick={() => handleApprovalModal(row.original)}
               />
               <ThumbsDown
                 color="red"
                 size={20}
-                // onClick={() => handleRejectModal(row.original)}
+                onClick={() => handleRejectModal(row.original)}
               />
             </div>
           );
         },
       },
     ],
-    [],
+    [handleApprovalModal, handleRejectModal],
   );
 
   return (
@@ -144,6 +166,14 @@ const OccupancyTable = () => {
           setColumnVisibility={setColumnVisibility}
         />
       </section>
+      <COf0Modal
+        reject={reject}
+        open={approvalModal}
+        message="Please add comment"
+        selectedCOFO={selectedCOFO}
+        // handleSubmit={processApproval}
+        handleClose={() => setApprovalModal(false)}
+      />
     </div>
   );
 };
