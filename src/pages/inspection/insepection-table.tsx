@@ -1,22 +1,17 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import { Button } from "@/components/ui/button";
 import DataTableSSR from "@/components/ui/table/datatable-ssr";
 import {
   ColumnDef,
   PaginationState,
   VisibilityState,
 } from "@tanstack/react-table";
-import { CirclePlus, View } from "lucide-react";
+import { View } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
-import useGlobalProvider from "@/hooks/use-global-provider";
-import { EntityType } from "@/types/enum";
 import useGetInspection from "@/api/inspection/use-get-inspectation";
 import { format } from "date-fns";
 import { ApprovalStatus } from "@/lib/constants";
 import InspectionModal from "./inspection-modal";
 
 const InspectionTable = () => {
-  const { onModalOpen } = useGlobalProvider();
   const [approvalModal, setApprovalModal] = useState(false);
   const [selectedInspection, setSelectedInspection] = useState({});
   const { data, isLoading } = useGetInspection();
@@ -128,18 +123,6 @@ const InspectionTable = () => {
         <section className="my-5 flex justify-between">
           <div>
             <h2 className="text-2xl font-semibold">Manage All Request</h2>
-          </div>
-
-          <div className="flex gap-3">
-            <Button
-              type="button"
-              className="group flex items-center gap-2 active:bg-blue-200"
-              onClick={() => onModalOpen(EntityType.MDA)}
-              variant="outline"
-              size="lg"
-              label="New MDA"
-              icon={CirclePlus}
-            />
           </div>
         </section>
         <DataTableSSR
