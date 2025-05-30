@@ -29,6 +29,7 @@ import BasepaTable from "@/pages/BASEPA/basepa-table";
 import ReportGeneratorPage from "@/pages/reporting";
 import BIRS from "@/pages/BIRS";
 import OAGBauchi from "@/pages/OAGBauchi";
+import Inspection from "@/pages/inspection";
 
 const routeConfig = [
   {
@@ -157,6 +158,10 @@ const routeConfig = [
       {
         path: "/oag-bauchi",
         element: <OAGBauchi />,
+      },
+      {
+        path: "/inspection",
+        element: <Inspection />,
       },
     ],
   },

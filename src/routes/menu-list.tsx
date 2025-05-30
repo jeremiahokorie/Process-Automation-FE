@@ -8,6 +8,7 @@ import {
   BookOpenCheck,
   Factory,
   ReceiptPoundSterlingIcon,
+  InspectionPanel,
 } from "lucide-react";
 import { BsKanban } from "react-icons/bs";
 
@@ -85,6 +86,11 @@ const SIDENAV_ITEMS: SideNavItemGroup[] = [
         title: "Reporting",
         path: "/reporting",
         icon: <ReceiptPoundSterlingIcon size={20} />,
+      },
+      {
+        title: "Inspection",
+        path: "/inspection",
+        icon: <InspectionPanel size={20} />,
       },
     ],
   },

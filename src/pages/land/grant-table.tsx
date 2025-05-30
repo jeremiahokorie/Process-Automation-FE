@@ -86,7 +86,7 @@ const GrantTable = () => {
         header: "Status",
         cell: ({ row }) =>
           row.original.status === ApprovalStatus.approved ? (
-            <span style={{ color: "#38AF6B" }}>APPROVED</span>
+            <span style={{ color: "#10B981" }}>APPROVED</span>
           ) : row.original.status === ApprovalStatus.pending ? (
             <span style={{ color: "#FFA500" }}>PENDING</span>
           ) : row.original.status === ApprovalStatus.rejected ? (
@@ -95,6 +95,10 @@ const GrantTable = () => {
             <span style={{ color: "#3B82F6" }}>UNDER REVIEW</span>
           ) : row.original.status === ApprovalStatus.cancelled ? (
             <span style={{ color: "#6B7280" }}>CANCELLED</span>
+          ) : row.original.status === ApprovalStatus.reviewed ? (
+            <span style={{ color: "#7C3AED" }}>REVIEWED</span>
+          ) : row.original.status === ApprovalStatus.verified ? (
+            <span style={{ color: "#047857" }}>VERIFIED</span>
           ) : (
             ""
           ),

@@ -119,6 +119,8 @@ export const ApprovalStatus = {
   rejected: "REJECTED",
   cancelled: "CANCELLED",
   under_review: "UNDER_REVIEW",
+  reviewed: "REVIEWED",
+  verified: "VERIFIED",
 };
 
 export const permitType = [
@@ -185,4 +187,35 @@ export const permitTypes = [
   { value: "ENVIRONMENTAL", label: "Environmental Permit" },
   { value: "INDUSTRIAL", label: "Industrial Permit" },
   { value: "TRANSPORTATION", label: "Transportation Permit" },
+];
+
+export const RequestStatus = [
+  {
+    label: "APPROVED",
+    value: "APPROVED",
+  },
+  {
+    label: "PENDING",
+    value: "PENDING",
+  },
+  {
+    label: "REJECTED",
+    value: "REJECTED",
+  },
+  {
+    label: "CANCELLED",
+    value: "CANCELLED",
+  },
+  {
+    label: "UNDER_REVIEW",
+    value: "UNDER_REVIEW",
+  },
+  {
+    label: "REVIEWED",
+    value: "REVIEWED",
+  },
+  {
+    label: "VERIFIED",
+    value: "VERIFIED",
+  },
 ];
