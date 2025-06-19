@@ -1,13 +1,18 @@
 import useGetUsers from "@/api/users/use-get-users";
+import { Button } from "@/components/ui/button";
 import DataTableSSR from "@/components/ui/table/datatable-ssr";
+import useGlobalProvider from "@/hooks/use-global-provider";
+import { EntityType } from "@/types/enum";
 import {
   ColumnDef,
   PaginationState,
   VisibilityState,
 } from "@tanstack/react-table";
+import { CirclePlus, SquarePen } from "lucide-react";
 import { useMemo, useState } from "react";
 
 const UsersTable = () => {
+  const { onModalOpen, onEdit } = useGlobalProvider();
   const { data, isLoading } = useGetUsers();
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>();
   const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
@@ -53,6 +58,28 @@ const UsersTable = () => {
         accessorKey: "address",
         header: "Address",
       },
+      {
+        header: "",
+        id: "action",
+        cell: ({ row }) => {
+          return (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-5 w-5 rounded-full"
+              onClick={() =>
+                onEdit({
+                  data: row?.original,
+                  entity: EntityType.USERS,
+                })
+              }
+              type="button"
+            >
+              <SquarePen className="text-blue-600" />
+            </Button>
+          );
+        },
+      },
     ],
     [],
   );
@@ -64,6 +91,17 @@ const UsersTable = () => {
           <h2 className="text-2xl font-semibold">
             Manage All Registered Users
           </h2>
+        </div>
+        <div className="flex gap-3">
+          <Button
+            type="button"
+            className="group flex items-center gap-2 active:bg-blue-200"
+            onClick={() => onModalOpen(EntityType.USERS)}
+            variant="outline"
+            size="lg"
+            label="New User"
+            icon={CirclePlus}
+          />
         </div>
       </section>
       <div>

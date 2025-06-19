@@ -11,28 +11,44 @@ export const TITLE = [
     label: "Mrs",
     value: "Mrs",
   },
+  {
+    label: "Alhaji",
+    value: "Alhaji",
+  },
+  {
+    label: "Malam",
+    value: "Malam",
+  },
+  {
+    label: "Hajiya",
+    value: "Hajiya",
+  },
+  {
+    label: "Malama",
+    value: "Malama",
+  },
+  {
+    label: "Others",
+    value: "Others",
+  },
 ];
 
 export const MaritalStatus = [
   {
     label: "Single",
-    value: "SINGLE",
+    value: "Single",
   },
   {
     label: "Married",
-    value: "MARRIED",
+    value: "Married",
   },
   {
     label: "Divorced",
-    value: "DIVORCED",
+    value: "Divorced",
   },
   {
     label: "Widowed",
-    value: "WIDOWED",
-  },
-  {
-    label: "Separated",
-    value: "SEPARATED",
+    value: "Widowed",
   },
 ];
 
@@ -54,11 +70,11 @@ export const Status = [
 export const Gender = [
   {
     label: "Male",
-    value: "MALE",
+    value: "Male",
   },
   {
     label: "Female",
-    value: "FEMALE",
+    value: "Female",
   },
 ];
 export const MinistryClass = [
@@ -217,5 +233,138 @@ export const RequestStatus = [
   {
     label: "VERIFIED",
     value: "VERIFIED",
+  },
+];
+
+export const StateLand = [
+  {
+    label: "Yes",
+    value: "Yes",
+  },
+  {
+    label: "No",
+    value: "No",
+  },
+];
+
+export const AssignedStatus = [
+  {
+    label: "Yes",
+    value: "Yes",
+  },
+  {
+    label: "No",
+    value: "No",
+  },
+];
+
+export const IsLandDeveloped = [
+  {
+    label: "Yes",
+    value: "Yes",
+  },
+  {
+    label: "No",
+    value: "No",
+  },
+];
+
+export const TypesOfPlots = [
+  {
+    label: "Residential",
+    value: "Residential",
+  },
+  {
+    label: "Commercial",
+    value: "Commercial",
+  },
+  {
+    label: "Industrial",
+    value: "Industrial",
+  },
+  {
+    label: "Agriculture",
+    value: "Agriculture",
+  },
+  {
+    label: "Mining",
+    value: "Mining",
+  },
+  {
+    label: "Industrial/Commercial/Agriculture",
+    value: "Industrial/Commercial/Agriculture",
+  },
+  {
+    label: "Religious/Place of Worship",
+    value: "Religious/Place of Worship",
+  },
+  {
+    label: "Institutional",
+    value: "Institutional",
+  },
+  {
+    label: "Recreational",
+    value: "Recreational",
+  },
+  {
+    label: "Petrol Filling Station",
+    value: "Petrol Filling Station",
+  },
+  {
+    label: "Education",
+    value: "Education",
+  },
+  {
+    label: "Civil/Religious/Charitable Plot",
+    value: "Civil/Religious/Charitable Plot",
+  },
+];
+
+export const ResidentialType = [
+  {
+    label: "Single Family Dwellings",
+    value: "Single Family Dwellings",
+  },
+  {
+    label: "Block of Flats",
+    value: "Block of Flats",
+  },
+];
+
+export const CompensationStatus = [
+  {
+    label: "Paid",
+    value: "Paid",
+  },
+  {
+    label: "Pending",
+    value: "Pending",
+  },
+  {
+    label: "Not Paid",
+    value: "Not Paid",
+  },
+  {
+    label: "Part-payment",
+    value: "Part-payment",
+  },
+];
+
+export const LandAcquisitionMode = [
+  {
+    label: "Purchase",
+    value: "purchase",
+  },
+  {
+    label: "LGA allocation",
+    value: "LGA allocation",
+  },
+  {
+    label: "Inheritance",
+    value: "inheritance",
+  },
+  {
+    label: "Others",
+    value: "others",
   },
 ];

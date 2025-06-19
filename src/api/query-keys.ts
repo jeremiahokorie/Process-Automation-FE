@@ -8,6 +8,7 @@ enum QueryKeys {
   GET_BASEPA = "GET_BASEPA",
   GET_DASHBOARD_SUMMARY = "GET_DASHBOARD_SUMMARY",
   GET_INSPECTION = "GET_INSPECTION",
+  GET_ROLES = "GET_ROLES",
 }
 
 export default QueryKeys;

@@ -33,7 +33,7 @@ import {
 // import { Button } from "../button";
 import { TableSkeleton } from "../skeleton/table-skeleton";
 // import DataTablePagination from "./datatable-pagination";
-// import DatatableSearchInputSSR from "./datatable-search-input";
+import DatatableSearchInputSSR from "./datatable-search-input";
 // import DatatableStatusFilterSsr from "./datatable-status-filter-ssr";
 import DatatableViewOptions from "./datatable-view-options";
 import { cn } from "@/lib/utils";
@@ -73,7 +73,7 @@ export default function DataTableSSR<TData, TValue>({
   // totalRecords,
   // pageSizeOptions,
   isLoading = false,
-  // isSearchable = false,
+  isSearchable = true,
   showFooter = false,
   columnVisibility,
   setColumnVisibility,
@@ -145,7 +145,7 @@ export default function DataTableSSR<TData, TValue>({
           {header && (
             <p className="flex items-start">All Merchant Shipment Status</p>
           )}
-          {/* {isSearchable && (
+          {isSearchable && (
             <div className="w-2/5">
               <DatatableSearchInputSSR
                 placeholder="Search..."
@@ -154,7 +154,7 @@ export default function DataTableSSR<TData, TValue>({
                 debounce={1000}
               />
             </div>
-          )} */}
+          )}
           {/* {showFilter && (
             <DatatableStatusFilterSsr
               status={status}

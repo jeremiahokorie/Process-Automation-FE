@@ -1,109 +1,74 @@
-import { UserPlus } from "lucide-react";
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Building2, FileText, Menu, RotateCcw } from "lucide-react";
+import { Link } from "react-router-dom";
+import StatsAllocationCards from "./land-cards/StatsAllocationCards";
+import LandAllocationTable from "./land-cards/land-allocations-table";
 
 const Land = () => {
-  const [hoveredCard, setHoveredCard] = useState(null);
-
-  const navigate = useNavigate();
-
-  const handleCof0 = () => {
-    navigate("/apply-land/c-of-0");
-  };
-
-  const handleGrandRent = () => {
-    navigate("/apply-land/grand-rent");
-  };
-
-  const handleStatutory = () => {
-    navigate("/apply-land/statutory-allocation");
-  };
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50">
-      <h2 className="text-2xl font-bold mb-8 text-gray-800">
-        Select an Option
-      </h2>
-      <div className="grid lg:grid-cols-3 md:grid-cols-2 grid-cols-1 gap-6 px-4">
-        {/* Registration Card */}
-        <div
-          className={`flex-1 cursor-pointer rounded-lg shadow-md transition-all duration-300 
-            ${hoveredCard === "statutory" ? "transform -translate-y-2" : ""}
-           `}
-          onMouseLeave={() => setHoveredCard(null)}
-          onClick={handleStatutory}
-        >
-          <div className="flex flex-col items-center p-8 rounded-lg border-2 border-teal-500 bg-white h-full">
-            <div className="bg-teal-100 p-4 rounded-full mb-4">
-              <UserPlus size={32} className="text-teal-600" />
+    <div>
+      <header className="bg-white border-b border-gray-200 shadow-sm">
+        <div className="max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            {/* Logo and Title */}
+            <div className="flex items-center space-x-4">
+              <div className="flex items-center space-x-2">
+                <Building2 className="h-8 w-8 text-green-600" />
+                <div>
+                  <h1 className="text-xl font-bold text-gray-900">
+                    Ministry of Lands
+                  </h1>
+                  <p className="text-sm text-gray-500">
+                    Statutory Allocation Portal
+                  </p>
+                </div>
+              </div>
             </div>
-            <h3 className="text-xl font-bold text-teal-700 mb-2">
-              Statutory Allocation{" "}
-            </h3>
-            <p className="text-gray-600 text-center">
-              Claim your Statutory Allocation to access government-designated
-              funds for your local jurisdiction in Bauchi State.
-            </p>
-            <button
-              onClick={handleStatutory}
-              className="mt-6 bg-teal-600 hover:bg-teal-700 text-white font-medium py-2 px-6 rounded-md transition-colors cursor-pointer"
-            >
-              Statutory Allocation Application
-            </button>
+
+            {/* Navigation Links */}
+            <nav className="hidden md:flex items-center space-x-4">
+              <Link to="/apply-land/statutory-allocation">
+                <Button
+                  variant="outline"
+                  className="flex items-center space-x-2 border-green-600 text-green-600 hover:bg-green-50"
+                >
+                  <FileText className="h-4 w-4" />
+                  <span>Statutory Allocation</span>
+                </Button>
+              </Link>
+              <Link to="/apply-land/customary">
+                <Button
+                  variant="outline"
+                  className="flex items-center space-x-2 border-blue-600 text-blue-600 hover:bg-blue-50"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                  <span>Customary Allocation</span>
+                </Button>
+              </Link>
+            </nav>
+
+            {/* Mobile Menu Button */}
+            <Button variant="ghost" size="icon" className="md:hidden">
+              <Menu className="h-6 w-6" />
+            </Button>
           </div>
         </div>
-        <div
-          className={`flex-1 cursor-pointer rounded-lg shadow-md transition-all duration-300 
-            ${hoveredCard === "grand" ? "transform -translate-y-2" : ""}
-           `}
-          onMouseLeave={() => setHoveredCard(null)}
-          onClick={handleGrandRent}
-        >
-          <div className="flex flex-col items-center p-8 rounded-lg border-2 border-blue-500 bg-white h-full">
-            <div className="bg-teal-100 p-4 rounded-full mb-4">
-              <UserPlus size={32} className="text-blue-600" />
-            </div>
-            <h3 className="text-xl font-bold text-blue-700 mb-2">
-              Ground Rent
-            </h3>
-            <p className="text-gray-600 text-center">
-              Pay your annual Grand Rent to maintain legal occupation of
-              state-owned property in Bauchi State
-            </p>
-            <button
-              onClick={handleGrandRent}
-              className="mt-6 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-6 rounded-md transition-colors cursor-pointer"
-            >
-              Ground Rent Application
-            </button>
-          </div>
+      </header>
+      <main className="max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+        {/* Welcome Section */}
+        <div className="mb-8">
+          {/* <h2 className="text-3xl font-bold text-gray-900 mb-2">
+            Welcome to the Ministry of Commerce Dashboard
+          </h2> */}
+          <p className="text-gray-600">
+            Manage your business registrations and renewals efficiently
+          </p>
         </div>
-        <div
-          className={`flex-1 cursor-pointer rounded-lg shadow-md transition-all duration-300 
-            ${hoveredCard === "occupancy" ? "transform -translate-y-2" : ""}
-           `}
-          onMouseLeave={() => setHoveredCard(null)}
-          onClick={handleCof0}
-        >
-          <div className="flex flex-col items-center p-8 rounded-lg border-2 border-teal-500 bg-white h-full">
-            <div className="bg-teal-100 p-4 rounded-full mb-4">
-              <UserPlus size={32} className="text-teal-600" />
-            </div>
-            <h3 className="text-xl font-bold text-teal-700 mb-2">
-              Certificate of Occupancy (C of O)
-            </h3>
-            <p className="text-gray-600 text-center">
-              Obtain your Certificate of Occupancy to establish legal right to
-              occupy and develop land in Bauchi State
-            </p>
-            <button
-              onClick={handleCof0}
-              className="mt-6 bg-teal-600 hover:bg-teal-700 text-white font-medium py-2 px-6 rounded-md transition-colors cursor-pointer"
-            >
-              (C of 0) Application
-            </button>
-          </div>
+        <StatsAllocationCards />
+        <div className="md:mt-4">
+          <LandAllocationTable />
         </div>
-      </div>
+      </main>
     </div>
   );
 };

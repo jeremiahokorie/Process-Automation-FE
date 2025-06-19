@@ -79,9 +79,9 @@ export default function RegistrationPage() {
         </div>
 
         {/* Content */}
-        <div className="p-8">
-          <div className="space-y-4">
-            <div className="mb-6 text-center">
+        <div className="p-5">
+          <div className="space-y-2">
+            <div className="mb-2 text-center">
               <p className="text-gray-600">Register an account</p>
             </div>
             <div className="grid grid-cols-2 gap-2">
@@ -112,19 +112,19 @@ export default function RegistrationPage() {
                 </div>
               </div>
             </div>
-            <div>
-              <TextField
-                label="Email"
-                name="email"
-                control={control}
-                icon={<Mail size={18} />}
-                iconPosition="left"
-                placeholder="Enter your email"
-                className="text-black"
-              />
-            </div>
 
             <div className="grid grid-cols-2 gap-3">
+              <div>
+                <TextField
+                  label="Email"
+                  name="email"
+                  control={control}
+                  icon={<Mail size={18} />}
+                  iconPosition="left"
+                  placeholder="Enter your email"
+                  className="text-black"
+                />
+              </div>
               <div>
                 <TextField
                   label="Phone Number"
@@ -136,7 +136,7 @@ export default function RegistrationPage() {
                   className="text-black"
                 />
               </div>
-              <div className="mt-1">
+              <div className="">
                 <PasswordField
                   label="Password"
                   name="password"
@@ -145,6 +145,61 @@ export default function RegistrationPage() {
                   placeholder="Enter your password"
                   onIconClick={() => handleShowPassword()}
                   type={showPassword ? "text" : "password"}
+                  className="text-black"
+                />
+              </div>
+              <div>
+                <TextField
+                  label="Street"
+                  name="street"
+                  control={control}
+                  icon={<PhoneCall size={18} />}
+                  iconPosition="left"
+                  placeholder="Enter your Street"
+                  className="text-black"
+                />
+              </div>
+              <div>
+                <TextField
+                  label="City"
+                  name="city"
+                  control={control}
+                  icon={<PhoneCall size={18} />}
+                  iconPosition="left"
+                  placeholder="Enter your city"
+                  className="text-black"
+                />
+              </div>
+              <div>
+                <TextField
+                  label="State"
+                  name="state"
+                  control={control}
+                  icon={<PhoneCall size={18} />}
+                  iconPosition="left"
+                  placeholder="Enter your state"
+                  className="text-black"
+                />
+              </div>
+              <div>
+                <TextField
+                  label="Zip"
+                  name="zip"
+                  control={control}
+                  icon={<PhoneCall size={18} />}
+                  iconPosition="left"
+                  placeholder="Enter your zip"
+                  className="text-black"
+                />
+              </div>
+              <div>
+                <TextField
+                  label="NIN"
+                  name="nin"
+                  control={control}
+                  icon={<PhoneCall size={18} />}
+                  iconPosition="left"
+                  placeholder="Enter your nin"
                   className="text-black"
                 />
               </div>
@@ -167,7 +222,7 @@ export default function RegistrationPage() {
             <Button
               className="w-full text-white bg-green-600 hover:bg-green-700"
               type="submit"
-              label="Sign In"
+              label="Sign Up"
               onClick={handleSubmit(processForm)}
               isLoading={isPending}
             />

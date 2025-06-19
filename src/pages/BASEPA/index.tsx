@@ -1,75 +1,72 @@
-import { RefreshCw, UserPlus } from "lucide-react";
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Building2, FileText, Menu, RotateCcw } from "lucide-react";
+import { Link } from "react-router-dom";
+import BasepaCards from "./basepa-cards/BasepaCards";
+import UserBasepaTable from "./basepa-cards/user-basepa-table";
 
 const BASEPA = () => {
-  const [hoveredCard, setHoveredCard] = useState(null);
-
-  const navigate = useNavigate();
-
-  const handleRegistration = () => {
-    navigate("/BASEPA/apply-permit");
-  };
-
-  const handleRenewal = () => {
-    navigate("/BASEPA/renew-permit");
-  };
   return (
     <>
-      <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50">
-        <h2 className="text-2xl font-bold mb-8 text-gray-800">
-          Select an Option
-        </h2>
-        <div className="flex flex-col md:flex-row gap-6 px-4">
-          {/* Registration Card */}
-          <div
-            className={`flex-1 cursor-pointer rounded-lg shadow-md transition-all duration-300 ${
-              hoveredCard === "registration" ? "transform -translate-y-2" : ""
-            }`}
-            onMouseLeave={() => setHoveredCard(null)}
-            onClick={handleRegistration}
-          >
-            <div className="flex flex-col items-center p-8 rounded-lg border-2 border-teal-500 bg-white h-full">
-              <div className="bg-teal-100 p-4 rounded-full mb-4">
-                <UserPlus size={32} className="text-teal-600" />
+      <header className="bg-white border-b border-gray-200 shadow-sm">
+        <div className="max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            {/* Logo and Title */}
+            <div className="flex items-center space-x-4">
+              <div className="flex items-center space-x-2">
+                <Building2 className="h-8 w-8 text-green-600" />
+                <div>
+                  <h1 className="text-xl font-bold text-gray-900">BASEPA</h1>
+                  <p className="text-sm text-gray-500">
+                    Statutory Allocation Portal
+                  </p>
+                </div>
               </div>
-              <h3 className="text-xl font-bold text-teal-700 mb-2">
-                Apply Permit
-              </h3>
-              <p className="text-gray-600 text-center">Apply for new permit</p>
-              <button
-                onClick={handleRegistration}
-                className="mt-6 bg-teal-600 hover:bg-teal-700 text-white font-medium py-2 px-6 rounded-md transition-colors cursor-pointer"
-              >
-                Apply Permit
-              </button>
             </div>
-          </div>
-          <div
-            className={`flex-1 cursor-pointer rounded-lg shadow-md transition-all duration-300 ${
-              hoveredCard === "renewal" ? "transform -translate-y-2" : ""
-            }`}
-            onMouseLeave={() => setHoveredCard(null)}
-            onClick={handleRenewal}
-          >
-            <div className="flex flex-col items-center p-8 rounded-lg border-2 border-blue-500 bg-white h-full">
-              <div className="bg-blue-100 p-4 rounded-full mb-4">
-                <RefreshCw size={32} className="text-blue-600" />
-              </div>
-              <h3 className="text-xl font-bold text-blue-700 mb-2">
-                Renew Permit
-              </h3>
-              <p className="text-gray-600 text-center">Renew existing permit</p>
-              <button
-                onClick={handleRenewal}
-                className="mt-6 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-6 rounded-md transition-colors cursor-pointer"
-              >
-                Start Renewal
-              </button>
-            </div>
+
+            {/* Navigation Links */}
+            <nav className="hidden md:flex items-center space-x-4">
+              <Link to="/BASEPA/apply-permit">
+                <Button
+                  variant="outline"
+                  className="flex items-center space-x-2 border-green-600 text-green-600 hover:bg-green-50"
+                >
+                  <FileText className="h-4 w-4" />
+                  <span>Apply Permit</span>
+                </Button>
+              </Link>
+              <Link to="/BASEPA/renew-permit">
+                <Button
+                  variant="outline"
+                  className="flex items-center space-x-2 border-blue-600 text-blue-600 hover:bg-blue-50"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                  <span>Renew Permit</span>
+                </Button>
+              </Link>
+            </nav>
+
+            {/* Mobile Menu Button */}
+            <Button variant="ghost" size="icon" className="md:hidden">
+              <Menu className="h-6 w-6" />
+            </Button>
           </div>
         </div>
-      </div>
+      </header>
+      <main className="max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+        {/* Welcome Section */}
+        <div className="mb-8">
+          {/* <h2 className="text-3xl font-bold text-gray-900 mb-2">
+            Welcome to the Ministry of Commerce Dashboard
+          </h2> */}
+          <p className="text-gray-600">
+            Manage your permit registrations and renewals efficiently
+          </p>
+        </div>
+        <BasepaCards />
+        <div className="md:mt-4">
+          <UserBasepaTable />
+        </div>
+      </main>
     </>
   );
 };

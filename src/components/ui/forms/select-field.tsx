@@ -54,7 +54,7 @@ export default function SelectField(props: InputProps) {
         fieldState: { isTouched },
       }) => {
         const baseClass = cn(
-          "w-full py-6 border border-gray-300 text-base ring-0 focus:ring-0 focus:ring-offset-0",
+          "w-full py-3 border border-gray-300 text-base ring-0 focus:ring-0 focus:ring-offset-0",
           icon && "pl-10",
           className,
           {

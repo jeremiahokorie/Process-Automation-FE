@@ -9,6 +9,11 @@ export const RegisterSchema = z.object({
   firstName: z.string().min(3, { message: "First Name is required" }),
   address: z.string().min(5, { message: "Address is required" }),
   lastName: z.string().min(3, { message: "Last Name is required" }),
+  street: z.string().min(3, { message: "Street is required" }),
+  city: z.string().min(3, { message: "City is required" }),
+  state: z.string().min(3, { message: "State is required" }),
+  zip: z.string().min(3, { message: "Zip is required" }),
+  nin: z.string().min(10, { message: "nin is required" }),
   email: z
     .string()
     .min(1, { message: "Email address is required" })

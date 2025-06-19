@@ -1,4 +1,4 @@
-import { Mail } from "lucide-react";
+import { ArrowLeft, Mail } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   RenewPermitInputs,
@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import useMutateRenewPermit from "@/api/basepa/use-mutate-renew-permit";
 import { RequestMethod } from "@/types/enum";
 import { toast } from "sonner";
+import { Link } from "react-router-dom";
 // import { useNavigate } from "react-router-dom";
 
 export default function RenewPermit() {
@@ -51,24 +52,29 @@ export default function RenewPermit() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-green-50">
+    <div className="min-h-screen bg-gray-50 py-8">
       {/* Header */}
 
       {/* Main Content */}
-      <div className="container mx-auto px-4 py-8">
-        <div className="max-w-2xl mx-auto">
+      <div className="max-w-4xl mx-auto">
+        <div className="rounded-lg overflow-hidden">
+          <div className="mb-6">
+            <Link
+              to="/BASEPA"
+              className="flex items-center text-blue-600 hover:text-blue-800 mb-4"
+            >
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Back
+            </Link>
+            <h1 className="text-3xl font-bold text-gray-900">
+              Permit Renewal Application
+            </h1>
+            <p className="text-gray-600">
+              Please complete all required fields to renew your operational
+              permit
+            </p>
+          </div>
           <div className="bg-white rounded-lg shadow-xl overflow-hidden">
-            {/* Form Header */}
-            <div className="bg-gradient-to-r from-blue-600 to-green-600 px-6 py-8">
-              <h2 className="text-2xl font-bold text-white mb-2">
-                Permit Renewal Application
-              </h2>
-              <p className="text-blue-100">
-                Please complete all required fields to renew your operational
-                permit
-              </p>
-            </div>
-
             {/* Form Body */}
             <div className="p-6 space-y-6">
               {/* License Number */}
@@ -119,27 +125,10 @@ export default function RenewPermit() {
                 />
               </div>
 
-              {/* <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                <h4 className="font-semibold text-green-800 mb-2">
-                  Important Notice
-                </h4>
-                <ul className="text-sm text-green-700 space-y-1">
-                  <li>• Processing time: 5-10 business days</li>
-                  <li>
-                    • You will receive email updates on your application status
-                  </li>
-                  <li>• Ensure all information is accurate to avoid delays</li>
-                  <li>
-                    • Contact support if you need assistance:
-                    support@gov.example.com
-                  </li>
-                </ul>
-              </div> */}
-
               {/* Submit Button */}
               <div className="pt-4">
                 <Button
-                  className="w-full text-white bg-gradient-to-r from-blue-600 to-green-600"
+                  className="w-full text-white bg-green-600 hover:bg-green-700"
                   type="submit"
                   label="Submit Renewal Application"
                   onClick={handleSubmit(processForm)}

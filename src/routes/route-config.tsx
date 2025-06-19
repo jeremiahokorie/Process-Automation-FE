@@ -15,8 +15,8 @@ import LandingPage from "@/pages/landingPage";
 import RegistrationPage from "@/pages/register";
 import Land from "@/pages/land";
 import GrandRent from "@/pages/land/GrandRent";
-import COF0 from "@/pages/land/cof0";
-import StatutoryAllocation from "@/pages/land/statutory-allocation";
+// import COF0 from "@/pages/land/cof0";
+// import StatutoryAllocation from "@/pages/land/statutory-allocation";
 import LoginWithBIRS from "@/pages/login/login-with-birs";
 import Dashboard from "@/pages/Home";
 import StatutoryTable from "@/pages/land/allocation";
@@ -30,6 +30,8 @@ import ReportGeneratorPage from "@/pages/reporting";
 import BIRS from "@/pages/BIRS";
 import OAGBauchi from "@/pages/OAGBauchi";
 import Inspection from "@/pages/inspection";
+import LandStatutory from "@/pages/land/statutory/statutory";
+import Customary from "@/pages/land/statutory/customary";
 
 const routeConfig = [
   {
@@ -111,13 +113,21 @@ const routeConfig = [
         path: "/apply-land/grand-rent",
         element: <GrandRent />,
       },
+      // {
+      //   path: "/apply-land/c-of-0",
+      //   element: <COF0 />,
+      // },
       {
-        path: "/apply-land/c-of-0",
-        element: <COF0 />,
+        path: "/apply-land/customary",
+        element: <Customary />,
       },
+      // {
+      //   path: "/apply-land/statutory-allocation",
+      //   element: <StatutoryAllocation />,
+      // },
       {
         path: "/apply-land/statutory-allocation",
-        element: <StatutoryAllocation />,
+        element: <LandStatutory />,
       },
       {
         path: "/ministries/statutory",

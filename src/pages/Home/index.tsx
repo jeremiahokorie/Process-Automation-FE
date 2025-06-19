@@ -176,7 +176,7 @@ export default function GovernmentDashboard() {
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-lg font-semibold text-gray-900 flex items-center">
                   <Home className="w-5 h-5 mr-2 text-blue-600" />
-                  Certificate of Occupancy (CofO)
+                  Ministery of Commerce
                 </h2>
                 <span className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">
                   {data?.pendingCofO +
@@ -212,7 +212,7 @@ export default function GovernmentDashboard() {
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-lg font-semibold text-gray-900 flex items-center">
                   <Briefcase className="w-5 h-5 mr-2 text-green-600" />
-                  Business Registration
+                  Ministry of Lands
                 </h2>
                 <span className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium">
                   {data?.pendingBusinessRegistration +
@@ -296,9 +296,9 @@ export default function GovernmentDashboard() {
               </h3>
               <div className="space-y-3">
                 <QuickAction
-                  title="New CofO Application"
+                  title="Statutory Allocation"
                   icon={Home}
-                  route="/apply-land/c-of-0"
+                  route="/apply-land/statutory-allocation"
                   color="bg-gradient-to-r from-blue-500 to-blue-600"
                 />
                 <QuickAction
