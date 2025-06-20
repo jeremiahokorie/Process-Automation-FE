@@ -11,7 +11,7 @@ export default function useRejectBusiness() {
     mutationFn: async ({ requestPayload, businessNumber }: IProps) => {
       try {
         const res = await AuthHTTP.put(
-          `/commerce/${businessNumber}/reject`,
+          `/business/${businessNumber}/reject`,
           requestPayload
         );
         return res;

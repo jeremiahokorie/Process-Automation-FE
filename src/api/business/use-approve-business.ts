@@ -11,7 +11,7 @@ export default function useApproveBusiness() {
     mutationFn: async ({ requestPayload, businessNumber }: IProps) => {
       try {
         const res = await AuthHTTP.put(
-          `/commerce/${businessNumber}/approve`,
+          `/business/${businessNumber}/approve`,
           requestPayload
         );
         return res;
