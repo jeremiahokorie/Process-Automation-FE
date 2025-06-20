@@ -3,6 +3,7 @@ import { Building2, FileText, Menu, RotateCcw } from "lucide-react";
 import { Link } from "react-router-dom";
 import StatsAllocationCards from "./land-cards/StatsAllocationCards";
 import LandAllocationTable from "./land-cards/land-allocations-table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const Land = () => {
   return (
@@ -55,7 +56,6 @@ const Land = () => {
         </div>
       </header>
       <main className="max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
-        {/* Welcome Section */}
         <div className="mb-8">
           {/* <h2 className="text-3xl font-bold text-gray-900 mb-2">
             Welcome to the Ministry of Commerce Dashboard
@@ -65,8 +65,19 @@ const Land = () => {
           </p>
         </div>
         <StatsAllocationCards />
-        <div className="md:mt-4">
-          <LandAllocationTable />
+        <div>
+          <Tabs defaultValue="account" className="w-full mt-4">
+            <TabsList>
+              <TabsTrigger value="account">Statutory Table</TabsTrigger>
+              <TabsTrigger value="password">Customary Table</TabsTrigger>
+            </TabsList>
+            <TabsContent value="account">
+              <div className="md:mt-4">
+                <LandAllocationTable />
+              </div>
+            </TabsContent>
+            <TabsContent value="password">customary table here</TabsContent>
+          </Tabs>
         </div>
       </main>
     </div>

@@ -1,11 +1,17 @@
 import { Building, CheckCircle, Clock, AlertCircle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import useGetBasepaSummary from "@/api/basepa/use-get-basepa-summary";
+import { BsPass } from "react-icons/bs";
 
 const BasepaCards = () => {
+  const { data } = useGetBasepaSummary();
+
+  console.log({ data });
+
   const stats = [
     {
       title: "Registered Permits",
-      value: "12",
+      value: data?.totalRegisteredEnvironment,
       icon: Building,
       color: "text-blue-600",
       bgColor: "bg-blue-50",
@@ -13,17 +19,17 @@ const BasepaCards = () => {
       changeType: "positive",
     },
     {
-      title: "Pending Permits",
-      value: "8",
+      title: "Total Approved",
+      value: data?.totalApproved,
       icon: CheckCircle,
-      color: "text-green-600",
+      color: "text-green-900",
       bgColor: "bg-green-50",
       change: "+8%",
       changeType: "positive",
     },
     {
-      title: "Renewals",
-      value: "15",
+      title: "Total Pending",
+      value: data?.totalPending,
       icon: Clock,
       color: "text-yellow-600",
       bgColor: "bg-yellow-50",
@@ -31,18 +37,27 @@ const BasepaCards = () => {
       changeType: "negative",
     },
     {
-      title: "Pending Renewals",
-      value: "4",
+      title: "Total Rejected",
+      value: data?.totalRejected,
       icon: AlertCircle,
       color: "text-orange-600",
       bgColor: "bg-orange-50",
       change: "+15%",
       changeType: "positive",
     },
+    {
+      title: "Total Reviewed",
+      value: data?.totalReviewed,
+      icon: BsPass,
+      color: "text-green-400",
+      bgColor: "bg-green-50",
+      change: "+15%",
+      changeType: "positive",
+    },
   ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-2">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-2">
       {stats.map((stat, index) => (
         <Card key={index} className="hover:shadow-lg transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
