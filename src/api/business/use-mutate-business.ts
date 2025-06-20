@@ -8,7 +8,7 @@ interface IProps {
   requestMethod: RequestMethod;
 }
 
-const url = `/commerce/registration`;
+const url = `/business/register`;
 
 export default function useMutateBusiness() {
   return useMutation({

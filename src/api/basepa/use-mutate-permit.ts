@@ -8,7 +8,7 @@ interface IProps {
   requestMethod: RequestMethod;
 }
 
-const url = `/environment/apply-permit`;
+const url = `/environment/apply`;
 
 export default function useMutateApplyPermit() {
   return useMutation({

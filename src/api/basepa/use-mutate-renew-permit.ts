@@ -8,7 +8,7 @@ interface IProps {
   requestMethod: RequestMethod;
 }
 
-const url = `/environment/renew-permit`;
+const url = `/environment/renew`;
 
 export default function useMutateRenewPermit() {
   return useMutation({
