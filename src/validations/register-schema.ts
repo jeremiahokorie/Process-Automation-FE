@@ -14,6 +14,7 @@ export const RegisterSchema = z.object({
   state: z.string().min(3, { message: "State is required" }),
   zip: z.string().min(3, { message: "Zip is required" }),
   nin: z.string().min(10, { message: "nin is required" }),
+  roleId: z.string().min(3, { message: "User Role is required" }),
   email: z
     .string()
     .min(1, { message: "Email address is required" })

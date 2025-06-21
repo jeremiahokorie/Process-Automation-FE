@@ -27,7 +27,11 @@ const useLoginUser = () => {
     onSuccess: (res) => {
       const { token, ...rest } = res.data.data;
       setAuthTokenHTTP(token);
-      const decodedToken = jwtDecode(token);
+      const decodedToken = jwtDecode(token) as any;
+      localStorage.setItem("firstName", decodedToken.firstName);
+      localStorage.setItem("lastName", decodedToken.lastName);
+      localStorage.setItem("email", decodedToken.email);
+      localStorage.setItem("authorities", decodedToken.roles);
       addUserToStore({
         token,
         ...rest,

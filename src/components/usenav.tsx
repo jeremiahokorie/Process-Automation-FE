@@ -1,21 +1,26 @@
 import {
   DropdownMenu,
   DropdownMenuContent,
+  // DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
-  // DropdownMenuShortcut,
+  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
 import { Button } from "./ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import useAuthStore from "@/stores/user-store";
-// import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import ProfileAvatar from "./profile-avatar";
 // import Link from "next/link";
 
 export default function UserNav() {
   const logout = useAuthStore((state) => state.reset);
-  // const navigate = useNavigate();
+  const navigate = useNavigate();
+  const firstName = localStorage.getItem("firstName")!;
+  const lastName = localStorage.getItem("lastName")!;
+  const email = localStorage.getItem("email")!;
 
   return (
     <DropdownMenu>
@@ -30,17 +35,28 @@ export default function UserNav() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="z-[99998] w-56">
-        {/* <DropdownMenuSeparator />
-        <DropdownMenuGroup>
+        <DropdownMenuLabel>
+          <div className="flex flex-col space-y-1">
+            <p className="text-sm font-medium leading-none">
+              {" "}
+              {firstName?.toUpperCase()} {lastName.toUpperCase()}{" "}
+            </p>
+            <p className="text-xs leading-none text-muted-foreground">
+              {email}
+            </p>
+          </div>
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        {/* <DropdownMenuGroup>
           <DropdownMenuItem>
             Profile
             <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
           </DropdownMenuItem>
         </DropdownMenuGroup> */}
-        {/* <DropdownMenuItem onClick={() => navigate("/change-password")}>
+        <DropdownMenuItem onClick={() => navigate("/change-password")}>
           Change Password
           <DropdownMenuShortcut>⌘C</DropdownMenuShortcut>
-        </DropdownMenuItem> */}
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
           // onClick={() => navigate("/")}

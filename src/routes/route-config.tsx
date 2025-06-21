@@ -32,6 +32,7 @@ import OAGBauchi from "@/pages/OAGBauchi";
 import Inspection from "@/pages/inspection";
 import LandStatutory from "@/pages/land/statutory/statutory";
 import Customary from "@/pages/land/statutory/customary";
+import ChangePassword from "@/pages/Change-Password";
 
 const routeConfig = [
   {
@@ -172,6 +173,10 @@ const routeConfig = [
       {
         path: "/inspection",
         element: <Inspection />,
+      },
+      {
+        path: "/change-password",
+        element: <ChangePassword />,
       },
     ],
   },

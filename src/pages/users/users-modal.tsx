@@ -7,7 +7,7 @@ import { EntityType } from "@/types/enum";
 import { RegisterInputs, RegisterSchema } from "@/validations/register-schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Mail, PhoneCall, User2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
 
 const initialValues = {
@@ -35,6 +35,13 @@ const UserModal = () => {
 
   console.log({ data });
   console.log({ formData });
+
+  const formatRoles = useMemo(() => {
+    return data?.map((item: any) => ({
+      value: item.value,
+      label: item.name,
+    }));
+  }, [data]);
 
   useEffect(() => {
     if (isEdit) {
@@ -144,7 +151,7 @@ const UserModal = () => {
                   <SelectField
                     label="Roles"
                     name="role"
-                    options={[]}
+                    options={formatRoles}
                     control={control}
                   />
                 </div>
