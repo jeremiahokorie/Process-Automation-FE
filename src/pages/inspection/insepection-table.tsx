@@ -18,7 +18,9 @@ const InspectionTable = () => {
 
   console.log({ data });
 
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>();
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
+    notes: false,
+  });
   const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
     pageIndex: 0,
     pageSize: 10,
@@ -51,6 +53,10 @@ const InspectionTable = () => {
         enableHiding: false,
       },
       {
+        accessorKey: "applicationType",
+        header: "Business Name",
+      },
+      {
         accessorKey: "applicantName",
         header: "Applicant Name",
       },
@@ -72,6 +78,22 @@ const InspectionTable = () => {
         cell: ({ row }) => {
           const { updatedAt } = row?.original as any;
           return format(updatedAt, "do MMMM, yyyy");
+        },
+      },
+      {
+        accessorKey: "assignedTo",
+        header: "Approved By",
+        cell: ({ row }) => {
+          const { assignedTo } = row?.original as any;
+          return <span> {assignedTo || "N/A"} </span>;
+        },
+      },
+      {
+        accessorKey: "notes",
+        header: "Approval comment",
+        cell: ({ row }) => {
+          const { notes } = row?.original as any;
+          return <span> {notes || "N/A"} </span>;
         },
       },
       {

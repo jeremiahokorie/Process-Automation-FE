@@ -7,6 +7,7 @@ import {
 import { useMemo, useState } from "react";
 import useGetBusiness from "@/api/business/use-get-business";
 import { ApprovalStatus } from "@/lib/constants";
+import { toast } from "sonner";
 
 const UserRegisteredTable = () => {
   const [searchText, setSearchText] = useState("");
@@ -28,6 +29,36 @@ const UserRegisteredTable = () => {
     pageIndex: 0,
     pageSize: 10,
   });
+
+  const handlePrint = (data: any) => {
+    if (data?.authorizationUrl === null) {
+      toast.warning("Failed", {
+        description:
+          "No Authorization Url generated, please contact admin for support",
+      });
+      return;
+    }
+
+    // Define popup window size and position
+    const width = 800;
+    const height = 900;
+    const left = window.screen.width / 2 - width / 2;
+    const top = window.screen.height / 2 - height / 2;
+    const isMobile =
+      /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
+      window.innerWidth < 768;
+    if (isMobile) {
+      // Open in a new tab on mobile
+      window.open(data?.authorizationUrl, "_blank");
+    } else {
+      // Open a popup window on desktop
+      window.open(
+        data?.authorizationUrl,
+        "PrintWaybillWindow",
+        `width=${width},height=${height},top=${top},left=${left},resizable=yes,scrollbars=yes`,
+      );
+    }
+  };
 
   const pagination = useMemo(() => {
     return {
@@ -96,6 +127,30 @@ const UserRegisteredTable = () => {
       {
         accessorKey: "businessNumber",
         header: "Business Number",
+      },
+      {
+        header: "...",
+        id: "action",
+        cell: ({ row }) => {
+          return (
+            <div className="">
+              <p>
+                {row.original.status === "REVIEWED" ? (
+                  <span
+                    onClick={() => handlePrint(row.original)}
+                    className="text-blue-500 underline"
+                  >
+                    Proceed to Payment{" "}
+                  </span>
+                ) : row.original.status === "APPROVED" ? (
+                  <span style={{ color: "#10B981" }}>Approved</span>
+                ) : (
+                  <span>Awaiting Review</span>
+                )}
+              </p>
+            </div>
+          );
+        },
       },
     ],
     [],

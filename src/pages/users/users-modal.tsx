@@ -1,14 +1,19 @@
+import useRegisterUser from "@/api/authentication/use-register-user";
 import useGetRoles from "@/api/roles/use-get-roles";
 import { Button } from "@/components/ui/button";
 import { PasswordField, SelectField, TextField } from "@/components/ui/forms";
 import Modal from "@/components/ui/modal";
 import useGlobalProvider from "@/hooks/use-global-provider";
 import { EntityType } from "@/types/enum";
-import { RegisterInputs, RegisterSchema } from "@/validations/register-schema";
+import {
+  UserRegisterInputs,
+  UserRegisterSchema,
+} from "@/validations/register-schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Mail, PhoneCall, User2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
+import { toast } from "sonner";
 
 const initialValues = {
   phoneNumber: "",
@@ -21,6 +26,8 @@ const initialValues = {
   zip: "",
   nin: "",
   email: "",
+  roleId: "",
+  password: "",
 };
 
 const UserModal = () => {
@@ -28,10 +35,12 @@ const UserModal = () => {
   const { data } = useGetRoles();
   const { isModalOpen, onModalClose, entity, isEdit, formData } =
     useGlobalProvider();
-  const { control, handleSubmit, reset } = useForm<RegisterInputs>({
-    resolver: zodResolver(RegisterSchema),
+  const { control, handleSubmit, reset } = useForm<UserRegisterInputs>({
+    resolver: zodResolver(UserRegisterSchema),
     defaultValues: initialValues,
   });
+
+  const { mutateAsync: registerUser, isPending } = useRegisterUser();
 
   console.log({ data });
   console.log({ formData });
@@ -64,8 +73,22 @@ const UserModal = () => {
     setShowPassword(!showPassword);
   };
 
-  const processForm: SubmitHandler<RegisterInputs> = async (payload) => {
+  const processForm: SubmitHandler<UserRegisterInputs> = async (payload) => {
     console.log({ payload });
+    registerUser(payload, {
+      onSuccess: (res) => {
+        console.log({ res });
+        toast.success("Register User", { description: res?.data?.message });
+        reset();
+        // navigate("/");
+      },
+      onError: (err: any) => {
+        console.log({ err });
+
+        const { message } = err.response.data;
+        toast.error(message);
+      },
+    });
   };
 
   return (
@@ -150,7 +173,7 @@ const UserModal = () => {
                 <div>
                   <SelectField
                     label="Roles"
-                    name="role"
+                    name="roleId"
                     options={formatRoles}
                     control={control}
                   />
@@ -232,7 +255,7 @@ const UserModal = () => {
               label="Close"
               variant="outline"
               size="lg"
-              //   disabled={isPending}
+              disabled={isPending}
               className="px-8"
               onClick={() => {
                 reset();
@@ -245,7 +268,7 @@ const UserModal = () => {
               className="px-8 bg-green-700 text-white hover:bg-green-700"
               type="submit"
               onClick={handleSubmit(processForm)}
-              //   isLoading={isPending}
+              isLoading={isPending}
             />
           </div>
         </form>

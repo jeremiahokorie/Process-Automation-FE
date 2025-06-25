@@ -15,7 +15,7 @@ interface IProps {
   title: string;
   isPending?: boolean;
   handleClose: () => void;
-  handlePrint: (waybillNumber: any) => void;
+  handlePrint?: (waybillNumber: any) => void;
   reload: () => void;
   // successDetails: any;
   //   handleSubmit: () => void;
@@ -26,7 +26,7 @@ export default function PaymentRedirect({
   title,
   handleClose,
   reload,
-  handlePrint,
+  // handlePrint,
 }: IProps) {
   return (
     <div>
@@ -51,7 +51,7 @@ export default function PaymentRedirect({
           <AlertDialogFooter className="md:pt-3">
             <AlertDialogAction
               onClick={handleClose}
-              className="bg-teal-600 hover:bg-teal-700 text-white"
+              className="bg-gray-600 hover:bg-teal-700 text-white w-full"
             >
               Home
             </AlertDialogAction>
@@ -61,14 +61,14 @@ export default function PaymentRedirect({
             >
               {title}
             </Button>
-            <div className="mb-3">
+            {/* <div className="mb-3">
               <Button
                 onClick={handlePrint}
                 className="bg-teal-600 hover:bg-teal-700 text-white w-full"
               >
                 Go To Checkout
               </Button>
-            </div>
+            </div> */}
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

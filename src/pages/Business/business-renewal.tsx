@@ -26,7 +26,7 @@ const initialState = {
 const BusinessRenewal = () => {
   const navigate = useNavigate();
   const [success, setSuccess] = useState(false);
-  const [successData, setSuccessData] = useState<any>({});
+  // const [successData, setSuccessData] = useState<any>({});
   const { mutateAsync: mutateRenewalBusiness, isPending } = useMutateRenewals();
   const { control, handleSubmit, reset } = useForm<BusinessRenewalInputs>({
     resolver: zodResolver(BusinessRenewalSchema),
@@ -62,17 +62,17 @@ const BusinessRenewal = () => {
           });
           reset();
           setSuccess(true);
-          setSuccessData(res?.data?.data);
-          const width = 600;
-          const height = 700;
-          const left = window.screen.width / 2 - width / 2;
-          const top = window.screen.height / 2 - height / 2;
+          // setSuccessData(res?.data?.data);
+          // const width = 600;
+          // const height = 700;
+          // const left = window.screen.width / 2 - width / 2;
+          // const top = window.screen.height / 2 - height / 2;
 
-          window.open(
-            res?.data?.data?.authorizationUrl,
-            "PaymentWindow",
-            `width=${width},height=${height},top=${top},left=${left},resizable=yes,scrollbars=yes`,
-          );
+          // window.open(
+          //   res?.data?.data?.authorizationUrl,
+          //   "PaymentWindow",
+          //   `width=${width},height=${height},top=${top},left=${left},resizable=yes,scrollbars=yes`,
+          // );
           // navigate("/registered-business");
         },
         onError: (err: any) => {
@@ -85,29 +85,29 @@ const BusinessRenewal = () => {
     );
   };
 
-  const handlePrint = () => {
-    // Define popup window size and position
-    const width = 800;
-    const height = 900;
-    const left = window.screen.width / 2 - width / 2;
-    const top = window.screen.height / 2 - height / 2;
+  // const handlePrint = () => {
+  //   // Define popup window size and position
+  //   const width = 800;
+  //   const height = 900;
+  //   const left = window.screen.width / 2 - width / 2;
+  //   const top = window.screen.height / 2 - height / 2;
 
-    const isMobile =
-      /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
-      window.innerWidth < 768;
+  //   const isMobile =
+  //     /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
+  //     window.innerWidth < 768;
 
-    if (isMobile) {
-      // Open in a new tab on mobile
-      window.open(successData?.authorizationUrl, "_blank");
-    } else {
-      // Open a popup window on desktop
-      window.open(
-        successData?.authorizationUrl,
-        "PrintWaybillWindow",
-        `width=${width},height=${height},top=${top},left=${left},resizable=yes,scrollbars=yes`,
-      );
-    }
-  };
+  //   if (isMobile) {
+  //     // Open in a new tab on mobile
+  //     window.open(successData?.authorizationUrl, "_blank");
+  //   } else {
+  //     // Open a popup window on desktop
+  //     window.open(
+  //       successData?.authorizationUrl,
+  //       "PrintWaybillWindow",
+  //       `width=${width},height=${height},top=${top},left=${left},resizable=yes,scrollbars=yes`,
+  //     );
+  //   }
+  // };
 
   return (
     <div>
@@ -184,7 +184,7 @@ const BusinessRenewal = () => {
       <PaymentRedirect
         title="New Business Renewal"
         open={success}
-        handlePrint={handlePrint}
+        // handlePrint={handlePrint}
         handleClose={() => navigate("/registered-business")}
         reload={() => window.location.reload()}
         // successDetails={successDetails}

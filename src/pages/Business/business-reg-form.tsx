@@ -26,7 +26,6 @@ const BusinessRegistrationForm = () => {
   // const isEdit = false;
   const navigate = useNavigate();
   const [success, setSuccess] = useState(false);
-  const [successData, setSuccessData] = useState<any>({});
   const { mutateAsync: mutateRegBusiness, isPending } = useMutateBusiness();
   const { control, handleSubmit, reset } = useForm<BusinessRegisterInputs>({
     resolver: zodResolver(BusinessRegisterSchema),
@@ -67,17 +66,17 @@ const BusinessRegistrationForm = () => {
           });
           reset();
           setSuccess(true);
-          setSuccessData(res?.data?.data);
-          const width = 600;
-          const height = 700;
-          const left = window.screen.width / 2 - width / 2;
-          const top = window.screen.height / 2 - height / 2;
+          // setSuccessData(res?.data?.data);
+          // const width = 600;
+          // const height = 700;
+          // const left = window.screen.width / 2 - width / 2;
+          // const top = window.screen.height / 2 - height / 2;
 
-          window.open(
-            res?.data?.data?.authorizationUrl,
-            "PaymentWindow",
-            `width=${width},height=${height},top=${top},left=${left},resizable=yes,scrollbars=yes`,
-          );
+          // window.open(
+          //   res?.data?.data?.authorizationUrl,
+          //   "PaymentWindow",
+          //   `width=${width},height=${height},top=${top},left=${left},resizable=yes,scrollbars=yes`,
+          // );
           // navigate("/registered-business");
         },
         onError: (err: any) => {
@@ -90,29 +89,29 @@ const BusinessRegistrationForm = () => {
     );
   };
 
-  const handlePrint = () => {
-    // Define popup window size and position
-    const width = 800;
-    const height = 900;
-    const left = window.screen.width / 2 - width / 2;
-    const top = window.screen.height / 2 - height / 2;
+  // const handlePrint = () => {
+  //   // Define popup window size and position
+  //   const width = 800;
+  //   const height = 900;
+  //   const left = window.screen.width / 2 - width / 2;
+  //   const top = window.screen.height / 2 - height / 2;
 
-    const isMobile =
-      /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
-      window.innerWidth < 768;
+  //   const isMobile =
+  //     /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
+  //     window.innerWidth < 768;
 
-    if (isMobile) {
-      // Open in a new tab on mobile
-      window.open(successData?.authorizationUrl, "_blank");
-    } else {
-      // Open a popup window on desktop
-      window.open(
-        successData?.authorizationUrl,
-        "PrintWaybillWindow",
-        `width=${width},height=${height},top=${top},left=${left},resizable=yes,scrollbars=yes`,
-      );
-    }
-  };
+  //   if (isMobile) {
+  //     // Open in a new tab on mobile
+  //     window.open(successData?.authorizationUrl, "_blank");
+  //   } else {
+  //     // Open a popup window on desktop
+  //     window.open(
+  //       successData?.authorizationUrl,
+  //       "PrintWaybillWindow",
+  //       `width=${width},height=${height},top=${top},left=${left},resizable=yes,scrollbars=yes`,
+  //     );
+  //   }
+  // };
 
   return (
     <div>
@@ -282,7 +281,7 @@ const BusinessRegistrationForm = () => {
       <PaymentRedirect
         title="New Business Registration"
         open={success}
-        handlePrint={handlePrint}
+        // handlePrint={handlePrint}
         handleClose={() => navigate("/registered-business")}
         reload={() => window.location.reload()}
         // successDetails={successDetails}

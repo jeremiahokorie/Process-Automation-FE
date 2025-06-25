@@ -35,7 +35,7 @@ const ApplyPermit = () => {
     });
 
   const [file, setFile] = useState<any>(initialState);
-  const [successData, setSuccessData] = useState<any>({});
+  // const [successData, setSuccessData] = useState<any>({});
   const [success, setSuccess] = useState(false);
   const resetFile = () => setFile(initialState);
 
@@ -63,17 +63,17 @@ const ApplyPermit = () => {
           });
           reset();
           setSuccess(true);
-          setSuccessData(res?.data?.data);
-          const width = 600;
-          const height = 700;
-          const left = window.screen.width / 2 - width / 2;
-          const top = window.screen.height / 2 - height / 2;
+          // setSuccessData(res?.data?.data);
+          // const width = 600;
+          // const height = 700;
+          // const left = window.screen.width / 2 - width / 2;
+          // const top = window.screen.height / 2 - height / 2;
 
-          window.open(
-            res?.data?.data?.authorizationUrl,
-            "PaymentWindow",
-            `width=${width},height=${height},top=${top},left=${left},resizable=yes,scrollbars=yes`,
-          );
+          // window.open(
+          //   res?.data?.data?.authorizationUrl,
+          //   "PaymentWindow",
+          //   `width=${width},height=${height},top=${top},left=${left},resizable=yes,scrollbars=yes`,
+          // );
           // navigate("/BASEPA");
         },
         onError: (err: any) => {
@@ -86,29 +86,29 @@ const ApplyPermit = () => {
     );
   };
 
-  const handlePrint = () => {
-    // Define popup window size and position
-    const width = 800;
-    const height = 900;
-    const left = window.screen.width / 2 - width / 2;
-    const top = window.screen.height / 2 - height / 2;
+  // const handlePrint = () => {
+  //   // Define popup window size and position
+  //   const width = 800;
+  //   const height = 900;
+  //   const left = window.screen.width / 2 - width / 2;
+  //   const top = window.screen.height / 2 - height / 2;
 
-    const isMobile =
-      /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
-      window.innerWidth < 768;
+  //   const isMobile =
+  //     /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
+  //     window.innerWidth < 768;
 
-    if (isMobile) {
-      // Open in a new tab on mobile
-      window.open(successData?.authorizationUrl, "_blank");
-    } else {
-      // Open a popup window on desktop
-      window.open(
-        successData?.authorizationUrl,
-        "PrintWaybillWindow",
-        `width=${width},height=${height},top=${top},left=${left},resizable=yes,scrollbars=yes`,
-      );
-    }
-  };
+  //   if (isMobile) {
+  //     // Open in a new tab on mobile
+  //     window.open(successData?.authorizationUrl, "_blank");
+  //   } else {
+  //     // Open a popup window on desktop
+  //     window.open(
+  //       successData?.authorizationUrl,
+  //       "PrintWaybillWindow",
+  //       `width=${width},height=${height},top=${top},left=${left},resizable=yes,scrollbars=yes`,
+  //     );
+  //   }
+  // };
 
   return (
     <div>
@@ -429,7 +429,7 @@ const ApplyPermit = () => {
       <PaymentRedirect
         title="Apply New Permit"
         open={success}
-        handlePrint={handlePrint}
+        // handlePrint={handlePrint}
         handleClose={() => navigate("/BASEPA")}
         reload={() => window.location.reload()}
       />

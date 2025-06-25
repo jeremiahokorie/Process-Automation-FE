@@ -62,7 +62,7 @@ const SIDENAV_ITEMS: SideNavItemGroup[] = [
         icon: <BookOpenCheck size={20} />,
       },
       {
-        title: "Manage Business",
+        title: "Manage Commerce",
         path: "/all-business",
         icon: <BriefcaseBusiness size={20} />,
       },

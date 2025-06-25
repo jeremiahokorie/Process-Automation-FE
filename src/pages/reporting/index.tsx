@@ -147,7 +147,7 @@ export default function ReportGeneratorPage(): JSX.Element {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-green-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="text-center mb-12">
@@ -167,14 +167,12 @@ export default function ReportGeneratorPage(): JSX.Element {
 
         {/* Main Form Card */}
         <div className="bg-white shadow-xl rounded-2xl overflow-hidden">
-          <div className="bg-gradient-to-r from-blue-600 to-green-600 px-8 py-6">
-            <h2 className="text-2xl font-semibold text-white flex items-center">
+          <div className=" px-8 py-6">
+            <h2 className="text-2xl font-semibold  flex items-center">
               <Filter className="h-6 w-6 mr-2" />
               Report Configuration
             </h2>
-            <p className="text-blue-100 mt-1">
-              Configure your report parameters below
-            </p>
+            <p className=" mt-1">Configure your report parameters below</p>
           </div>
 
           <form onSubmit={handleSubmit(processForm)} className="p-8">
