@@ -6,7 +6,7 @@ interface IParameters {
   [key: string]: any;
 }
 
-const url = `/lands/statutory-allocation/all`;
+const url = `/land/all-statutory-allocations`;
 
 export default function useGetAllocations(requestParams: IParameters = {}) {
   return useQuery({

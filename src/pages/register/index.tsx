@@ -42,11 +42,6 @@ export default function RegistrationPage() {
         toast.error(message);
       },
     });
-
-    // loginUser(data);
-    // if (data) {
-    //   navigate("/dashboard");
-    // }
   };
 
   return (

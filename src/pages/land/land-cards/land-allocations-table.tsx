@@ -5,15 +5,15 @@ import {
   VisibilityState,
 } from "@tanstack/react-table";
 import { useMemo, useState } from "react";
-import { format } from "date-fns";
+// import { format } from "date-fns";
 import useGetAllocations from "@/api/land/use-get-allocations";
 import { ApprovalStatus } from "@/lib/constants";
 
 const LandAllocationTable = () => {
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
-    administrativeCharges: false,
-    passportPhotos: false,
-    processingFees: false,
+    homeAddress: false,
+    maritalStatus: false,
+    communityConsentDate: false,
   });
   const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
     pageIndex: 0,
@@ -21,6 +21,8 @@ const LandAllocationTable = () => {
   });
 
   const { data, isLoading } = useGetAllocations();
+
+  console.log({ data });
 
   const pagination = useMemo(() => {
     return {
@@ -45,24 +47,36 @@ const LandAllocationTable = () => {
         header: "Applicant Name ",
       },
       {
-        accessorKey: "passportPhotos",
-        header: "Passport Photos",
+        accessorKey: "applicationDate",
+        header: "Applicant Date",
       },
       {
-        accessorKey: "taxClearances",
-        header: "Tax Clearances",
+        accessorKey: "occupation",
+        header: "Occupation",
       },
       {
-        accessorKey: "declarationOfAge",
-        header: "Declaration Of Age",
+        accessorKey: "applicationFeeAmount",
+        header: "Applicant Fee Amount",
       },
       {
-        accessorKey: "administrativeCharges",
-        header: "Administrative Charges",
+        accessorKey: "landPurpose",
+        header: "Land Purpose",
       },
       {
-        accessorKey: "processingFees",
-        header: "Processing Fees",
+        accessorKey: "townOrArea",
+        header: "Town Or Area",
+      },
+      {
+        accessorKey: "homeAddress",
+        header: "Home Address",
+      },
+      {
+        accessorKey: "maritalStatus",
+        header: "Marital Status",
+      },
+      {
+        accessorKey: "communityConsentDate",
+        header: "Community Consent Date",
       },
       {
         accessorKey: "status",
@@ -86,14 +100,14 @@ const LandAllocationTable = () => {
             ""
           ),
       },
-      {
-        accessorKey: "createdAt",
-        header: "Created Date",
-        cell: ({ row }) => {
-          const { createdAt } = row?.original as any;
-          return format(createdAt, "do MMMM, yyyy");
-        },
-      },
+      // {
+      //   accessorKey: "createdAt",
+      //   header: "Created Date",
+      //   cell: ({ row }) => {
+      //     const { createdAt } = row?.original as any;
+      //     return format(createdAt, "do MMMM, yyyy");
+      //   },
+      // },
     ],
     [],
   );

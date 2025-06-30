@@ -48,7 +48,7 @@ const UserBasepaTable = () => {
     wasteSource: false,
     email: false,
     permitType: false,
-    // phone: false,
+    phone: false,
   });
   const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
     pageIndex: 0,
@@ -116,8 +116,8 @@ const UserBasepaTable = () => {
         header: "Operational License Number",
       },
       {
-        accessorKey: "applicationDate",
-        header: "Application Date",
+        accessorKey: "isPayed",
+        header: "Payment Made",
       },
       {
         accessorKey: "status",
@@ -140,6 +140,10 @@ const UserBasepaTable = () => {
           ) : (
             ""
           ),
+      },
+      {
+        accessorKey: "applicationDate",
+        header: "Application Date",
       },
       {
         header: "...",

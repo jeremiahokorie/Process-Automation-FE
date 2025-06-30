@@ -32,14 +32,49 @@ import {
   LandApplicationFormData,
   LandApplicationFormSchema,
 } from "@/validations/statutory-application-schema";
+import useMutateStatutory from "@/api/land/use-mutate-statutory";
+import { format } from "date-fns";
+import { toast } from "sonner";
+import { RequestMethod } from "@/types/enum";
 
 const LandStatutory = () => {
-  const { control, handleSubmit } = useForm<LandApplicationFormData>({
+  const { control, handleSubmit, reset } = useForm<LandApplicationFormData>({
     resolver: zodResolver(LandApplicationFormSchema),
   });
 
+  const { mutateAsync: mutateRegStatutory, isPending } = useMutateStatutory();
+
   const processForm = (data: any) => {
-    console.log({ data });
+    console.log("Stattory", data);
+
+    const formattedData = {
+      ...data,
+      dateOfAcquisition: format(data.dateOfAcquisition, "yyyy-MM-dd"),
+      dateOfApplication: format(data.dateOfApplication, "yyyy-MM-dd"),
+      dateOfBirth: format(data.dateOfBirth, "yyyy-MM-dd"),
+    };
+
+    mutateRegStatutory(
+      {
+        requestMethod: RequestMethod.POST,
+        formData: formattedData,
+      },
+      {
+        onSuccess: (res) => {
+          console.log({ res });
+          toast.success("Business Registration", {
+            description: res?.data?.message,
+          });
+          reset();
+        },
+        onError: (err: any) => {
+          console.log({ err });
+
+          const { message } = err.response.data;
+          toast.error(message);
+        },
+      },
+    );
   };
 
   return (
@@ -699,12 +734,12 @@ const LandStatutory = () => {
                 </Button>
               </Link>
               <Button
+                className="w-full text-white bg-green-600 hover:bg-green-700"
                 type="submit"
-                className="bg-green-600 hover:bg-green-700"
-                size="lg"
-              >
-                Submit Application
-              </Button>
+                label="Submit Application"
+                // onClick={handleSubmit(processForm)}
+                isLoading={isPending}
+              />
             </div>
           </div>
         </form>

@@ -1,30 +1,23 @@
-import useRegisterUser from "@/api/authentication/use-register-user";
+import useMutateRegisterByAmdin from "@/api/authentication/use-mutate-register-admin";
+import useGetPermissions from "@/api/roles/use-get-permissions";
 import useGetRoles from "@/api/roles/use-get-roles";
 import { Button } from "@/components/ui/button";
 import { PasswordField, SelectField, TextField } from "@/components/ui/forms";
 import Modal from "@/components/ui/modal";
 import useGlobalProvider from "@/hooks/use-global-provider";
-import { EntityType } from "@/types/enum";
+import { EntityType, RequestMethod } from "@/types/enum";
 import {
   UserRegisterInputs,
   UserRegisterSchema,
 } from "@/validations/register-schema";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Mail, PhoneCall, User2 } from "lucide-react";
+import { Mail, User2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 const initialValues = {
-  phoneNumber: "",
-  firstName: "",
-  lastName: "",
-  address: "",
-  street: "",
-  city: "",
-  state: "",
-  zip: "",
-  nin: "",
+  name: "",
   email: "",
   roleId: "",
   password: "",
@@ -33,6 +26,7 @@ const initialValues = {
 const UserModal = () => {
   const [showPassword, setShowPassword] = useState(false);
   const { data } = useGetRoles();
+  const { data: permission } = useGetPermissions();
   const { isModalOpen, onModalClose, entity, isEdit, formData } =
     useGlobalProvider();
   const { control, handleSubmit, reset } = useForm<UserRegisterInputs>({
@@ -40,14 +34,16 @@ const UserModal = () => {
     defaultValues: initialValues,
   });
 
-  const { mutateAsync: registerUser, isPending } = useRegisterUser();
+  const { mutateAsync: registerUserAdmin, isPending } =
+    useMutateRegisterByAmdin();
 
   console.log({ data });
+  console.log({ permission });
   console.log({ formData });
 
   const formatRoles = useMemo(() => {
     return data?.map((item: any) => ({
-      value: item.value,
+      value: String(item.id),
       label: item.name,
     }));
   }, [data]);
@@ -55,15 +51,7 @@ const UserModal = () => {
   useEffect(() => {
     if (isEdit) {
       reset({
-        phoneNumber: formData?.phoneNumber,
-        firstName: formData?.firstName,
-        lastName: formData?.lastName,
-        address: formData?.address,
-        street: formData?.street,
-        city: formData?.city,
-        state: formData?.state,
-        zip: formData?.zip,
-        nin: formData?.nin,
+        name: formData?.firstName,
         email: formData?.email,
       });
     }
@@ -74,21 +62,26 @@ const UserModal = () => {
   };
 
   const processForm: SubmitHandler<UserRegisterInputs> = async (payload) => {
-    console.log({ payload });
-    registerUser(payload, {
-      onSuccess: (res) => {
-        console.log({ res });
-        toast.success("Register User", { description: res?.data?.message });
-        reset();
-        // navigate("/");
-      },
-      onError: (err: any) => {
-        console.log({ err });
+    const requestPayload = {
+      ...payload,
+      roleId: Number(payload.roleId),
+    };
 
-        const { message } = err.response.data;
-        toast.error(message);
+    registerUserAdmin(
+      { requestMethod: RequestMethod.POST, requestPayload },
+      {
+        onSuccess: (res) => {
+          console.log({ res });
+          toast.success("Register User", { description: res?.data?.message });
+          reset();
+        },
+        onError: (err: any) => {
+          console.log({ err });
+          const { message } = err.response.data;
+          toast.error(message);
+        },
       },
-    });
+    );
   };
 
   return (
@@ -102,36 +95,22 @@ const UserModal = () => {
         <form onSubmit={handleSubmit(processForm)}>
           <div className="p-5">
             <div className="space-y-2">
-              <div className="grid grid-cols-2 gap-2">
+              <div className="col-span-2">
                 <div>
                   <div>
                     <TextField
-                      label="First Name"
-                      name="firstName"
+                      label="Full Name"
+                      name="name"
                       control={control}
                       icon={<User2 size={18} />}
                       iconPosition="left"
-                      placeholder="Enter your first name"
-                      className="text-black"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <div>
-                    <TextField
-                      label="Last Name"
-                      name="lastName"
-                      control={control}
-                      icon={<User2 size={18} />}
-                      iconPosition="left"
-                      placeholder="Enter your last name"
+                      placeholder="Enter your full name"
                       className="text-black"
                     />
                   </div>
                 </div>
               </div>
-
-              <div className="grid grid-cols-2 gap-3">
+              <div className="col-span-2">
                 <div>
                   <TextField
                     label="Email"
@@ -143,108 +122,26 @@ const UserModal = () => {
                     className="text-black"
                   />
                 </div>
-                <div>
-                  <TextField
-                    label="Phone Number"
-                    name="phoneNumber"
-                    control={control}
-                    icon={<PhoneCall size={18} />}
-                    iconPosition="left"
-                    placeholder="Enter your Phone number"
-                    className="text-black"
-                  />
-                </div>
-                {!isEdit && (
-                  <div className="">
-                    <PasswordField
-                      label="Password"
-                      name="password"
-                      control={control}
-                      showPassword={showPassword}
-                      placeholder="Enter your password"
-                      onIconClick={() => handleShowPassword()}
-                      type={showPassword ? "text" : "password"}
-                      className="text-black"
-                    />
-                  </div>
-                )}
-
-                {/* {isEdit && ( */}
+              </div>
+              <div className="">
+                <PasswordField
+                  label="Password"
+                  name="password"
+                  control={control}
+                  showPassword={showPassword}
+                  placeholder="Enter your password"
+                  onIconClick={() => handleShowPassword()}
+                  type={showPassword ? "text" : "password"}
+                  className="text-black"
+                />
+              </div>
+              <div className="col-span-2">
                 <div>
                   <SelectField
                     label="Roles"
                     name="roleId"
                     options={formatRoles}
                     control={control}
-                  />
-                </div>
-
-                <div>
-                  <TextField
-                    label="Street"
-                    name="street"
-                    control={control}
-                    icon={<PhoneCall size={18} />}
-                    iconPosition="left"
-                    placeholder="Enter your Street"
-                    className="text-black"
-                  />
-                </div>
-                <div>
-                  <TextField
-                    label="City"
-                    name="city"
-                    control={control}
-                    icon={<PhoneCall size={18} />}
-                    iconPosition="left"
-                    placeholder="Enter your city"
-                    className="text-black"
-                  />
-                </div>
-                <div>
-                  <TextField
-                    label="State"
-                    name="state"
-                    control={control}
-                    icon={<PhoneCall size={18} />}
-                    iconPosition="left"
-                    placeholder="Enter your state"
-                    className="text-black"
-                  />
-                </div>
-                <div>
-                  <TextField
-                    label="Zip"
-                    name="zip"
-                    control={control}
-                    icon={<PhoneCall size={18} />}
-                    iconPosition="left"
-                    placeholder="Enter your zip"
-                    className="text-black"
-                  />
-                </div>
-                <div>
-                  <TextField
-                    label="NIN"
-                    name="nin"
-                    control={control}
-                    icon={<PhoneCall size={18} />}
-                    iconPosition="left"
-                    placeholder="Enter your nin"
-                    className="text-black"
-                  />
-                </div>
-              </div>
-              <div>
-                <div>
-                  <TextField
-                    label="Address"
-                    name="address"
-                    control={control}
-                    icon={<PhoneCall size={18} />}
-                    iconPosition="left"
-                    placeholder="Enter your address"
-                    className="text-black"
                   />
                 </div>
               </div>
