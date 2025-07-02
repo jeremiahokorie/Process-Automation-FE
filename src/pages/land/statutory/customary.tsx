@@ -5,31 +5,75 @@ import {
   MapPin,
   Building,
   Mail,
+  DollarSign,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Link } from "react-router-dom";
 import { DatePickerField, SelectField, TextField } from "@/components/ui/forms";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Gender,
+  IsPayedCustomary,
   LandAcquisitionMode,
   MaritalStatus,
   TITLE,
 } from "@/lib/constants";
+import { format } from "date-fns";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import {
-  LandApplicationFormData,
-  LandApplicationFormSchema,
-} from "@/validations/statutory-application-schema";
+  CustomaryAllocationFormData,
+  CustomaryAllocationFormSchema,
+} from "@/validations/customary-application-schem";
+import useMutateCustomary from "@/api/land/use-mutate-customary";
+import { RequestMethod } from "@/types/enum";
+import { toast } from "sonner";
 
 const Customary = () => {
-  const { control, handleSubmit } = useForm<LandApplicationFormData>({
-    resolver: zodResolver(LandApplicationFormSchema),
-  });
+  const { control, handleSubmit, reset } = useForm<CustomaryAllocationFormData>(
+    {
+      resolver: zodResolver(CustomaryAllocationFormSchema),
+    },
+  );
+
+  const { mutateAsync: mutateRegCustomary, isPending } = useMutateCustomary();
 
   const processForm = (data: any) => {
-    console.log({ data });
+    console.log("Customary", data);
+    const formattedData = {
+      ...data,
+      dateOfApplication: format(data.dateOfApplication, "yyyy-MM-dd"),
+      dateOfBirth: format(data.dateOfBirth, "yyyy-MM-dd"),
+      communityConsentDate: format(data.communityConsentDate, "yyyy-MM-dd"),
+      declarationDate: format(data.declarationDate, "yyyy-MM-dd"),
+      registrationDate: format(data.registrationDate, "yyyy-MM-dd"),
+    };
+
+    console.log({ formattedData });
+
+    mutateRegCustomary(
+      {
+        requestMethod: RequestMethod.POST,
+        formData: formattedData,
+      },
+      {
+        onSuccess: (res) => {
+          console.log({ res });
+          toast.success("Customary", {
+            description: res?.data?.message,
+          });
+          reset();
+        },
+        onError: (err: any) => {
+          console.log({ err });
+
+          const { message } = err.response.data;
+          toast.error(message);
+        },
+      },
+    );
   };
 
   return (
@@ -71,28 +115,6 @@ const Customary = () => {
                       dateFormat="do MMMM, yyyy"
                     />
                   </div>
-                  {/* <div>
-                    <TextField
-                      label="Application Number"
-                      name="firstName"
-                      control={control}
-                      // icon={<Mail size={18} />}
-                      iconPosition="left"
-                      placeholder="Enter your Application number"
-                      className="text-black"
-                    />
-                  </div>
-                  <div>
-                    <TextField
-                      label="LUAC Number"
-                      name="luacNo"
-                      control={control}
-                      // icon={<Mail size={18} />}
-                      iconPosition="left"
-                      placeholder="Enter LUAC number"
-                      className="text-black"
-                    />
-                  </div> */}
                 </div>
               </CardContent>
             </Card>
@@ -362,7 +384,7 @@ const Customary = () => {
                       className="text-black"
                     />
                   </div>
-                  <div>
+                  {/* <div>
                     <TextField
                       label="Mobile"
                       name="mobile"
@@ -371,8 +393,8 @@ const Customary = () => {
                       placeholder="Enter mobile number"
                       className="text-black"
                     />
-                  </div>
-                  <div>
+                  </div> */}
+                  {/* <div>
                     <TextField
                       label="Passport Number"
                       name="passportNo"
@@ -381,7 +403,7 @@ const Customary = () => {
                       placeholder="Enter passport Number"
                       className="text-black"
                     />
-                  </div>
+                  </div> */}
                 </div>
               </CardContent>
             </Card>
@@ -498,7 +520,7 @@ const Customary = () => {
                       className="text-black"
                     />
                   </div>
-                  <div>
+                  {/* <div>
                     <TextField
                       label="Representative Name"
                       name="representativeName"
@@ -517,8 +539,8 @@ const Customary = () => {
                       placeholder="Enter representative email"
                       className="text-black"
                     />
-                  </div>
-                  <div>
+                  </div> */}
+                  {/* <div>
                     <TextField
                       label="Representative Phone"
                       name="representativePhone"
@@ -537,7 +559,7 @@ const Customary = () => {
                       placeholder="Enter representative address"
                       className="text-black"
                     />
-                  </div>
+                  </div> */}
                 </div>
               </CardContent>
             </Card>
@@ -614,6 +636,290 @@ const Customary = () => {
               </CardContent>
             </Card>
 
+            {/* Financial Information */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center text-blue-600">
+                  <DollarSign className="h-6 w-6 mr-2" />
+                  Financial Information
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <TextField
+                      label="Application Fee Amount"
+                      name="applicationFeeAmount"
+                      control={control}
+                      iconPosition="left"
+                      placeholder="Enter Application Fee Amount"
+                      className="text-black"
+                    />
+                  </div>
+                  <div>
+                    <TextField
+                      label="Proposed Development Cost"
+                      name="proposedDevelopmentCost"
+                      control={control}
+                      iconPosition="left"
+                      placeholder="Enter proposed Development Cost"
+                      className="text-black"
+                    />
+                  </div>
+                  <div>
+                    <TextField
+                      label="Development Financing Plan"
+                      name="developmentFinancingPlan"
+                      control={control}
+                      iconPosition="left"
+                      placeholder="Describe Development Financing Plan"
+                      className="text-black"
+                    />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* OTHERS */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center text-green-600">
+                  <Building className="h-6 w-6 mr-2" />
+                  Others
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="">
+                    <TextField
+                      label="Existing Land Location"
+                      name="existingLandLocation"
+                      control={control}
+                      iconPosition="left"
+                      placeholder="Existing Land Location"
+                      className="text-black"
+                    />
+                  </div>
+                  <div className="">
+                    <TextField
+                      label="Land Purpose"
+                      name="landPurpose"
+                      control={control}
+                      iconPosition="left"
+                      placeholder="Land Purpose"
+                      className="text-black"
+                    />
+                  </div>
+                  <div className="">
+                    <TextField
+                      label="Purpose Detail"
+                      name="purposeDetail"
+                      control={control}
+                      iconPosition="left"
+                      placeholder="Purpose Detail"
+                      className="text-black"
+                    />
+                  </div>
+                  <div className="">
+                    <TextField
+                      label="Proposed Building Type"
+                      name="proposedBuildingType"
+                      control={control}
+                      iconPosition="left"
+                      placeholder="Proposed Building Type"
+                      className="text-black"
+                    />
+                  </div>
+                  <div className="">
+                    <TextField
+                      label="Plot Size"
+                      name="plotSize"
+                      control={control}
+                      iconPosition="left"
+                      placeholder="Plot Size"
+                      className="text-black"
+                    />
+                  </div>
+                  <div className="">
+                    <TextField
+                      label="Plot Size Other"
+                      name="plotSizeOther"
+                      control={control}
+                      iconPosition="left"
+                      placeholder="Plot Size Other"
+                      className="text-black"
+                    />
+                  </div>
+                  <div>
+                    <SelectField
+                      label="Payment Made"
+                      name="isPayed"
+                      options={IsPayedCustomary}
+                      control={control}
+                    />
+                  </div>
+                  <div>
+                    <SelectField
+                      label="Owns Customary Land"
+                      name="ownsCustomaryLand"
+                      options={IsPayedCustomary}
+                      control={control}
+                    />
+                  </div>
+                  <div>
+                    <SelectField
+                      label="Community Consent"
+                      name="communityConsent"
+                      options={IsPayedCustomary}
+                      control={control}
+                    />
+                  </div>
+                  <div>
+                    <SelectField
+                      label="Community Leader Title"
+                      name="communityLeaderTitle"
+                      options={TITLE}
+                      control={control}
+                    />
+                  </div>
+                  <div>
+                    <TextField
+                      label="Community LeaderName"
+                      name="communityLeaderName"
+                      control={control}
+                      // icon={<Mail size={18} />}
+                      iconPosition="left"
+                      placeholder="Enter first name"
+                      className="text-black"
+                    />
+                  </div>
+                  <div>
+                    <DatePickerField
+                      name="communityConsentDate"
+                      label="Community ConsentDate"
+                      allowSameDay
+                      control={control}
+                      dateFormat="do MMMM, yyyy"
+                    />
+                  </div>
+
+                  <div>
+                    <SelectField
+                      label="Signature Or Mark"
+                      name="signatureOrMark"
+                      options={IsPayedCustomary}
+                      control={control}
+                    />
+                  </div>
+                  <div>
+                    <DatePickerField
+                      name="declarationDate"
+                      label="declaration Date"
+                      allowSameDay
+                      control={control}
+                      dateFormat="do MMMM, yyyy"
+                    />
+                  </div>
+                  <div className="mt-1">
+                    <Label htmlFor="passportPhoto">Passport Photograph</Label>
+                    <Controller
+                      name="passportPhoto"
+                      control={control}
+                      render={({ field: { onChange, name } }) => (
+                        <Input
+                          id={name}
+                          type="file"
+                          accept=".pdf,.jpg,.png,.jpeg"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            onChange(file || undefined);
+                          }}
+                        />
+                      )}
+                    />
+                  </div>
+                  <div className="mt-1">
+                    <Label htmlFor="taxClearance">
+                      Tax Clearance Certificate
+                    </Label>
+                    <Controller
+                      name="taxClearance"
+                      control={control}
+                      render={({ field: { onChange, name } }) => (
+                        <Input
+                          id={name}
+                          type="file"
+                          accept=".pdf,.jpg,.png,.jpeg"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            onChange(file || undefined);
+                          }}
+                        />
+                      )}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="communityConsentLetter">
+                      Community Consent Letter
+                    </Label>
+                    <Controller
+                      name="communityConsentLetter"
+                      control={control}
+                      render={({ field: { onChange, name } }) => (
+                        <Input
+                          id={name}
+                          type="file"
+                          accept=".pdf,.jpg,.png,.jpeg"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            onChange(file || undefined);
+                          }}
+                        />
+                      )}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="developmentSketch">
+                      Development Sketch
+                    </Label>
+                    <Controller
+                      name="developmentSketch"
+                      control={control}
+                      render={({ field: { onChange, name } }) => (
+                        <Input
+                          id={name}
+                          type="file"
+                          accept=".pdf,.jpg,.png,.jpeg"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            onChange(file || undefined);
+                          }}
+                        />
+                      )}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="affidavit">Affidavit</Label>
+                    <Controller
+                      name="affidavit"
+                      control={control}
+                      render={({ field: { onChange, name } }) => (
+                        <Input
+                          id={name}
+                          type="file"
+                          accept=".pdf,.jpg,.png,.jpeg"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            onChange(file || undefined);
+                          }}
+                        />
+                      )}
+                    />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
             {/* Submit Section */}
             <div className="flex justify-end space-x-4 pt-6">
               <Link to="/">
@@ -622,12 +928,12 @@ const Customary = () => {
                 </Button>
               </Link>
               <Button
+                className="w-full text-white bg-green-600 hover:bg-green-700"
                 type="submit"
-                className="bg-green-600 hover:bg-green-700"
-                size="lg"
-              >
-                Submit Application
-              </Button>
+                label="Submit Application"
+                // onClick={handleSubmit(processForm)}
+                isLoading={isPending}
+              />
             </div>
           </div>
         </form>

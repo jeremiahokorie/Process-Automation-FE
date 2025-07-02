@@ -368,3 +368,14 @@ export const LandAcquisitionMode = [
     value: "others",
   },
 ];
+
+export const IsPayedCustomary = [
+  {
+    label: "True",
+    value: "True",
+  },
+  {
+    label: "False",
+    value: "False",
+  },
+];

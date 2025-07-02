@@ -62,7 +62,7 @@ const LandStatutory = () => {
       {
         onSuccess: (res) => {
           console.log({ res });
-          toast.success("Business Registration", {
+          toast.success("Statutory", {
             description: res?.data?.message,
           });
           reset();

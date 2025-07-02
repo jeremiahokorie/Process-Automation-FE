@@ -1,0 +1,141 @@
+import DataTableSSR from "@/components/ui/table/datatable-ssr";
+import {
+  ColumnDef,
+  PaginationState,
+  VisibilityState,
+} from "@tanstack/react-table";
+import { useMemo, useState } from "react";
+import { ApprovalStatus } from "@/lib/constants";
+import useGetCustomary from "@/api/land/use-get-customary";
+
+const LandCustomaryTable = () => {
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
+    homeAddress: false,
+    maritalStatus: false,
+    communityConsentDate: false,
+  });
+  const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
+    pageIndex: 0,
+    pageSize: 10,
+  });
+
+  const { data, isLoading } = useGetCustomary();
+
+  console.log({ data });
+
+  const pagination = useMemo(() => {
+    return {
+      pageIndex,
+      pageSize,
+    };
+  }, [pageIndex, pageSize]);
+
+  const columns = useMemo<ColumnDef<any>[]>(
+    () => [
+      {
+        accessorKey: "serialNumber",
+        header: "#",
+        cell: ({ row }: any) => {
+          const serialNumber = row.index + 1;
+          return <span className="font-bold uppercase">{serialNumber}</span>;
+        },
+        enableHiding: false,
+      },
+      {
+        accessorKey: "applicantName",
+        header: "Applicant Name ",
+      },
+      {
+        accessorKey: "applicationDate",
+        header: "Applicant Date",
+      },
+      {
+        accessorKey: "occupation",
+        header: "Occupation",
+      },
+      {
+        accessorKey: "applicationFeeAmount",
+        header: "Applicant Fee Amount",
+      },
+      {
+        accessorKey: "landPurpose",
+        header: "Land Purpose",
+      },
+      {
+        accessorKey: "townOrArea",
+        header: "Town Or Area",
+      },
+      {
+        accessorKey: "homeAddress",
+        header: "Home Address",
+      },
+      {
+        accessorKey: "maritalStatus",
+        header: "Marital Status",
+      },
+      {
+        accessorKey: "communityConsentDate",
+        header: "Community Consent Date",
+      },
+      {
+        accessorKey: "status",
+        header: "Status",
+        cell: ({ row }) =>
+          row.original.status === ApprovalStatus.approved ? (
+            <span style={{ color: "#10B981" }}>APPROVED</span>
+          ) : row.original.status === ApprovalStatus.pending ? (
+            <span style={{ color: "#FFA500" }}>PENDING</span>
+          ) : row.original.status === ApprovalStatus.rejected ? (
+            <span style={{ color: "#EF4444" }}>REJECTED</span>
+          ) : row.original.status === ApprovalStatus.under_review ? (
+            <span style={{ color: "#3B82F6" }}>UNDER REVIEW</span>
+          ) : row.original.status === ApprovalStatus.cancelled ? (
+            <span style={{ color: "#6B7280" }}>CANCELLED</span>
+          ) : row.original.status === ApprovalStatus.reviewed ? (
+            <span style={{ color: "#7C3AED" }}>REVIEWED</span>
+          ) : row.original.status === ApprovalStatus.verified ? (
+            <span style={{ color: "#047857" }}>VERIFIED</span>
+          ) : (
+            ""
+          ),
+      },
+      // {
+      //   accessorKey: "createdAt",
+      //   header: "Created Date",
+      //   cell: ({ row }) => {
+      //     const { createdAt } = row?.original as any;
+      //     return format(createdAt, "do MMMM, yyyy");
+      //   },
+      // },
+    ],
+    [],
+  );
+
+  return (
+    <div>
+      <section>
+        <section className="my-5 flex justify-between">
+          <div>
+            <h2 className="text-2xl font-semibold">
+              Manage all Customary Allocation
+            </h2>
+          </div>
+        </section>
+        <DataTableSSR
+          data={data || []}
+          columns={columns}
+          pageCount={20}
+          totalRecords={12}
+          pagination={pagination}
+          isLoading={isLoading}
+          setPagination={setPagination}
+          pageSizeOptions={[5, 10, 20, 30, 50]}
+          columnVisibility={columnVisibility}
+          setColumnVisibility={setColumnVisibility}
+        />
+      </section>
+    </div>
+  );
+};
+
+export default LandCustomaryTable;

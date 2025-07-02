@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import StatsAllocationCards from "./land-cards/StatsAllocationCards";
 import LandAllocationTable from "./land-cards/land-allocations-table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import LandCustomaryTable from "./land-cards/land-customary-table";
 
 const Land = () => {
   return (
@@ -76,7 +77,11 @@ const Land = () => {
                 <LandAllocationTable />
               </div>
             </TabsContent>
-            <TabsContent value="password">customary table here</TabsContent>
+            <TabsContent value="password">
+              <div className="md:mt-4">
+                <LandCustomaryTable />
+              </div>
+            </TabsContent>
           </Tabs>
         </div>
       </main>
