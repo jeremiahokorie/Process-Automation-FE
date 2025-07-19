@@ -5,17 +5,21 @@ import AuthHTTP from "@/lib/http-client";
 interface IProps {
   requestPayload: any;
   requestMethod: RequestMethod;
+  id: string;
 }
 
 const url = `/auth/register/admin`;
 
 export default function useMutateRegisterByAmdin() {
   return useMutation({
-    mutationFn: async ({ requestPayload, requestMethod }: IProps) => {
+    mutationFn: async ({ requestPayload, id, requestMethod }: IProps) => {
       try {
         let res: any;
         if (requestMethod === RequestMethod.POST) {
           res = await AuthHTTP.post(url, requestPayload);
+        }
+        if (requestMethod === RequestMethod.PUT) {
+          res = await AuthHTTP.put(`${url}/${id}`, requestPayload);
         }
         return res;
       } catch (error) {

@@ -40,11 +40,19 @@ const UsersTable = () => {
       },
       {
         accessorKey: "firstName",
-        header: "First Name ",
+        header: "First Name",
+        cell: ({ row }: any) => {
+          const { firstName } = row.original;
+          return <span>{firstName || "N/A"}</span>;
+        },
       },
       {
         accessorKey: "lastName",
         header: "Last Name",
+        cell: ({ row }: any) => {
+          const { lastName } = row.original;
+          return <span>{lastName || "N/A"}</span>;
+        },
       },
       {
         accessorKey: "email",
@@ -53,10 +61,18 @@ const UsersTable = () => {
       {
         accessorKey: "phoneNumber",
         header: "Phone Number",
+        cell: ({ row }: any) => {
+          const { phoneNumber } = row.original;
+          return <span>{phoneNumber || "N/A"}</span>;
+        },
       },
       {
         accessorKey: "address",
         header: "Address",
+        cell: ({ row }: any) => {
+          const { address } = row.original;
+          return <span>{address || "N/A"}</span>;
+        },
       },
       {
         header: "",

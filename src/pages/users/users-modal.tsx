@@ -1,4 +1,5 @@
 import useMutateRegisterByAmdin from "@/api/authentication/use-mutate-register-admin";
+import QueryKeys from "@/api/query-keys";
 import useGetPermissions from "@/api/roles/use-get-permissions";
 import useGetRoles from "@/api/roles/use-get-roles";
 import { Button } from "@/components/ui/button";
@@ -11,7 +12,8 @@ import {
   UserRegisterSchema,
 } from "@/validations/register-schema";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Mail, User2 } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Mail, PhoneCall, User2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -24,6 +26,7 @@ const initialValues = {
 };
 
 const UserModal = () => {
+  const queryClient = useQueryClient();
   const [showPassword, setShowPassword] = useState(false);
   const { data } = useGetRoles();
   const { data: permission } = useGetPermissions();
@@ -51,8 +54,17 @@ const UserModal = () => {
   useEffect(() => {
     if (isEdit) {
       reset({
-        name: formData?.firstName,
+        firstName: formData?.firstName,
+        lastName: formData?.lastName,
+        phoneNumber: formData?.phoneNumber,
+        address: formData?.address,
         email: formData?.email,
+        street: formData?.street,
+        city: formData?.city,
+        state: formData?.state,
+        zip: formData?.zip,
+        nin: formData?.nin,
+        roleId: formData?.roleId,
       });
     }
   }, [isEdit, formData, reset]);
@@ -68,11 +80,17 @@ const UserModal = () => {
     };
 
     registerUserAdmin(
-      { requestMethod: RequestMethod.POST, requestPayload },
+      {
+        requestMethod: isEdit ? RequestMethod.PUT : RequestMethod.POST,
+        requestPayload,
+        id: formData?.id,
+      },
       {
         onSuccess: (res) => {
           console.log({ res });
           toast.success("Register User", { description: res?.data?.message });
+          queryClient.invalidateQueries({ queryKey: [QueryKeys.GET_USERS] });
+          onModalClose();
           reset();
         },
         onError: (err: any) => {
@@ -95,22 +113,35 @@ const UserModal = () => {
         <form onSubmit={handleSubmit(processForm)}>
           <div className="p-5">
             <div className="space-y-2">
-              <div className="col-span-2">
+              <div className="grid grid-cols-2 gap-2">
                 <div>
                   <div>
                     <TextField
-                      label="Full Name"
-                      name="name"
+                      label="First Name"
+                      name="firstName"
                       control={control}
                       icon={<User2 size={18} />}
                       iconPosition="left"
-                      placeholder="Enter your full name"
+                      placeholder="Enter your first name"
+                      className="text-black"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <div>
+                    <TextField
+                      label="Last Name"
+                      name="lastName"
+                      control={control}
+                      icon={<User2 size={18} />}
+                      iconPosition="left"
+                      placeholder="Enter your last name"
                       className="text-black"
                     />
                   </div>
                 </div>
               </div>
-              <div className="col-span-2">
+              <div className="grid grid-cols-2 gap-3">
                 <div>
                   <TextField
                     label="Email"
@@ -122,19 +153,102 @@ const UserModal = () => {
                     className="text-black"
                   />
                 </div>
+                <div>
+                  <TextField
+                    label="Phone Number"
+                    name="phoneNumber"
+                    control={control}
+                    icon={<PhoneCall size={18} />}
+                    iconPosition="left"
+                    placeholder="Enter your Phone number"
+                    className="text-black"
+                  />
+                </div>
+                {!isEdit && (
+                  <div className="">
+                    <PasswordField
+                      label="Password"
+                      name="password"
+                      control={control}
+                      showPassword={showPassword}
+                      placeholder="Enter your password"
+                      onIconClick={() => handleShowPassword()}
+                      type={showPassword ? "text" : "password"}
+                      className="text-black"
+                    />
+                  </div>
+                )}
+
+                <div>
+                  <TextField
+                    label="Street"
+                    name="street"
+                    control={control}
+                    icon={<PhoneCall size={18} />}
+                    iconPosition="left"
+                    placeholder="Enter your Street"
+                    className="text-black"
+                  />
+                </div>
+                <div>
+                  <TextField
+                    label="City"
+                    name="city"
+                    control={control}
+                    icon={<PhoneCall size={18} />}
+                    iconPosition="left"
+                    placeholder="Enter your city"
+                    className="text-black"
+                  />
+                </div>
+                <div>
+                  <TextField
+                    label="State"
+                    name="state"
+                    control={control}
+                    icon={<PhoneCall size={18} />}
+                    iconPosition="left"
+                    placeholder="Enter your state"
+                    className="text-black"
+                  />
+                </div>
+                <div>
+                  <TextField
+                    label="Zip"
+                    name="zip"
+                    control={control}
+                    icon={<PhoneCall size={18} />}
+                    iconPosition="left"
+                    placeholder="Enter your zip"
+                    className="text-black"
+                  />
+                </div>
+                <div>
+                  <TextField
+                    label="NIN"
+                    name="nin"
+                    control={control}
+                    icon={<PhoneCall size={18} />}
+                    iconPosition="left"
+                    placeholder="Enter your nin"
+                    className="text-black"
+                  />
+                </div>
               </div>
-              <div className="">
-                <PasswordField
-                  label="Password"
-                  name="password"
-                  control={control}
-                  showPassword={showPassword}
-                  placeholder="Enter your password"
-                  onIconClick={() => handleShowPassword()}
-                  type={showPassword ? "text" : "password"}
-                  className="text-black"
-                />
+              <div>
+                <div>
+                  <TextField
+                    label="Address"
+                    name="address"
+                    control={control}
+                    icon={<PhoneCall size={18} />}
+                    iconPosition="left"
+                    placeholder="Enter your address"
+                    className="text-black"
+                  />
+                </div>
               </div>
+
               <div className="col-span-2">
                 <div>
                   <SelectField
