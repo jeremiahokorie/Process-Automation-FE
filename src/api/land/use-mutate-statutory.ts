@@ -7,7 +7,8 @@ interface IProps {
   requestMethod: RequestMethod;
 }
 
-const url = `/land/statutory`;
+
+const url = `/land/submit-statutory-data`;
 
 export default function useMutateStatutory() {
   return useMutation({

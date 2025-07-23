@@ -12,28 +12,15 @@ const TitleEnum = z.enum([
   "Others",
 ]);
 const GenderEnum = z.enum(["Male", "Female"]);
+const CountryEnum = z.enum(["Nigeria", "Ghana", "South Africa"]);
+const OccupationEnum = z.enum(["Farmer", "Teacher", "Engineer"]);
 const MaritalStatusEnum = z.enum(["Single", "Married", "Divorced", "Widowed"]);
 
 const YesNoEnum = z.enum(["True", "False"]);
 
-// File validation schema
-const FileSchema = z
-  .instanceof(File, { message: "Must be a valid file" })
-  .refine(
-    (file) => file.size <= 5 * 1024 * 1024,
-    "File size must be less than 5MB",
-  )
-  .refine(
-    (file) =>
-      ["image/jpeg", "image/png", "image/jpg", "application/pdf"].includes(
-        file.type,
-      ),
-    "File must be JPEG, PNG, or PDF format",
-  );
-
 export const CustomaryAllocationFormSchema = z.object({
   // Basic application details
-  dateOfApplication: z
+  applicationDate: z
     .union([z.string(), z.date()])
     .refine((date) => new Date(date).toString() !== "Invalid Date", {
       message: "A valid application date is required",
@@ -80,13 +67,10 @@ export const CustomaryAllocationFormSchema = z.object({
     .max(50, "State of origin must be less than 50 characters"),
 
   gender: GenderEnum,
+  nationality: CountryEnum,
+  occupation: OccupationEnum,
 
   maritalStatus: MaritalStatusEnum,
-
-  occupation: z
-    .string()
-    .min(2, "Occupation is required")
-    .max(100, "Occupation must be less than 100 characters"),
 
   communityLeaderTitle: TitleEnum,
 
@@ -112,7 +96,16 @@ export const CustomaryAllocationFormSchema = z.object({
     .email("Invalid email address")
     .max(100, "Email must be less than 100 characters"),
 
-  telephoneNumber: z
+  phoneNumber: z
+    .string()
+    .min(10, "Phone number must be at least 10 digits")
+    .max(15, "Phone number must be less than 15 digits")
+    .regex(
+      /^[\d\s+()-]+$/,
+      "Phone number can only contain digits, spaces, +, (), and -",
+    ),
+
+  companyPhoneNumber: z
     .string()
     .min(10, "Phone number must be at least 10 digits")
     .max(15, "Phone number must be less than 15 digits")
@@ -144,12 +137,12 @@ export const CustomaryAllocationFormSchema = z.object({
       "Name can only contain letters, spaces, hyphens, and apostrophes",
     ),
 
-  address: z
+  representativeAddress: z
     .string()
     .min(10, "address must be at least 10 characters")
     .max(200, "address must be less than 200 characters"),
 
-  phone: z
+  representativePhone: z
     .string()
     .min(10, "Phone must be at least 10 digits")
     .max(15, "Phone must be less than 15 digits")
@@ -182,15 +175,6 @@ export const CustomaryAllocationFormSchema = z.object({
     .string()
     .min(10, "contactAddress must be at least 10 characters")
     .max(200, "contactAddress must be less than 200 characters"),
-
-  companyPhone: z
-    .string()
-    .min(10, "Company Phone must be at least 10 digits")
-    .max(15, "Company Phone must be less than 15 digits")
-    .regex(
-      /^[\d\s+()-]+$/,
-      "Phone number can only contain digits, spaces, +, (), and -",
-    ),
 
   cacRegistrationNo: z
     .string()
@@ -310,13 +294,23 @@ export const CustomaryAllocationFormSchema = z.object({
 
   applicationFeeAmount: z
     .string()
-    .min(2, "Plot Size must be at least 2 characters")
-    .max(20, "Plot Size must be less than 20 characters"),
+    .regex(/^\d+(\.\d{2})?$/, "Invalid amount format")
+    .refine(
+      (val) => parseFloat(val) >= 0,
+      "Applicant fee amount must be positive",
+    )
+    .optional()
+    .or(z.literal("")),
 
   proposedDevelopmentCost: z
     .string()
-    .min(2, "proposed Development Cost must be at least 2 characters")
-    .max(20, "proposed Development Cost must be less than 20 characters"),
+    .regex(/^\d+(\.\d{2})?$/, "Invalid amount format")
+    .refine(
+      (val) => parseFloat(val) >= 0,
+      "Propsosed development cost must be positive",
+    )
+    .optional()
+    .or(z.literal("")),
 
   developmentFinancingPlan: z
     .string()
@@ -338,13 +332,6 @@ export const CustomaryAllocationFormSchema = z.object({
       message: "A valid application date is required",
     })
     .transform((date) => new Date(date)),
-
-  // Document uploads
-  developmentSketch: FileSchema.optional(),
-  passportPhoto: FileSchema.optional(),
-  taxClearance: FileSchema.optional(),
-  communityConsentLetter: FileSchema.optional(),
-  affidavit: FileSchema.optional(),
 });
 
 // Type inference

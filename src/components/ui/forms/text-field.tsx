@@ -11,6 +11,7 @@ interface InputProps
   icon?: JSX.Element;
   className?: string;
   placeholder?: string;
+  asterik?: boolean;
   control: Control<any>;
   iconPosition?: "left" | "right";
 }
@@ -28,6 +29,7 @@ export default function TextField(props: InputProps) {
     label = "",
     icon = "",
     className = "",
+    asterik = false,
     iconPosition = "left",
     ...others
   } = props;
@@ -51,6 +53,7 @@ export default function TextField(props: InputProps) {
       {label && (
         <label htmlFor="username" className="input-label">
           {label}
+          {asterik && <span className="mr-[6px] text-[#DB1813]">*</span>}
         </label>
       )}
       <div className="relative">

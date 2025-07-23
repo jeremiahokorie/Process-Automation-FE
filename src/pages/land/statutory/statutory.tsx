@@ -5,24 +5,26 @@ import {
   MapPin,
   Building,
   DollarSign,
-  Upload,
   Calendar,
   Mail,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Link } from "react-router-dom";
 import { DatePickerField, SelectField, TextField } from "@/components/ui/forms";
-import { Controller, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  ApplicationFeeCategory,
   AssignedStatus,
   CompensationStatus,
+  Countries,
+  FeeType,
   Gender,
   IsLandDeveloped,
   MaritalStatus,
+  Occupations,
   ResidentialType,
   TITLE,
   TypesOfPlots,
@@ -34,8 +36,10 @@ import {
 } from "@/validations/statutory-application-schema";
 import useMutateStatutory from "@/api/land/use-mutate-statutory";
 import { format } from "date-fns";
-import { toast } from "sonner";
+import StatutoryFile from "./statutory-file";
+import { useState } from "react";
 import { RequestMethod } from "@/types/enum";
+import { toast } from "sonner";
 
 const LandStatutory = () => {
   const { control, handleSubmit, reset } = useForm<LandApplicationFormData>({
@@ -43,16 +47,27 @@ const LandStatutory = () => {
   });
 
   const { mutateAsync: mutateRegStatutory, isPending } = useMutateStatutory();
+  const [dataRes, setDataRes] = useState({});
 
   const processForm = (data: any) => {
-    console.log("Stattory", data);
-
     const formattedData = {
       ...data,
-      dateOfAcquisition: format(data.dateOfAcquisition, "yyyy-MM-dd"),
-      dateOfApplication: format(data.dateOfApplication, "yyyy-MM-dd"),
+      applicationDate: format(data.applicationDate, "yyyy-MM-dd"),
+      assignedDate: format(data.assignedDate, "yyyy-MM-dd"),
       dateOfBirth: format(data.dateOfBirth, "yyyy-MM-dd"),
+      dateOfAcquisition: format(data.dateOfAcquisition, "yyyy-MM-dd"),
+      declarationDate: format(data.declarationDate, "yyyy-MM-dd"),
+      isPayed: data.isPayed === "Yes" ? true : false,
+      isLandDeveloped: data.isLandDeveloped === "Yes" ? true : false,
+      assignedLandDeveloped:
+        data.assignedLandDeveloped === "Yes" ? true : false,
+      isAssignorOrAssignee: data.isAssignorOrAssignee === "Yes" ? true : false,
+      ownsStateLand: data.ownsStateLand === "Yes" ? true : false,
+      propertyPreviouslyAcquiredByGovernment:
+        data.propertyPreviouslyAcquiredByGovernment === "Yes" ? true : false,
     };
+
+    console.log({ formattedData });
 
     mutateRegStatutory(
       {
@@ -61,15 +76,13 @@ const LandStatutory = () => {
       },
       {
         onSuccess: (res) => {
-          console.log({ res });
+          setDataRes(res.data);
           toast.success("Statutory", {
             description: res?.data?.message,
           });
           reset();
         },
         onError: (err: any) => {
-          console.log({ err });
-
           const { message } = err.response.data;
           toast.error(message);
         },
@@ -112,7 +125,7 @@ const LandStatutory = () => {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
                     <DatePickerField
-                      name="dateOfApplication"
+                      name="applicationDate"
                       label="Date of Application"
                       allowSameDay
                       control={control}
@@ -158,15 +171,26 @@ const LandStatutory = () => {
                   <div>
                     <SelectField
                       label="Title"
-                      name="applicantTitle"
+                      name="title"
                       options={TITLE}
                       control={control}
                     />
                   </div>
                   <div>
                     <TextField
+                      label="Title(others) - optional"
+                      name="titleOther"
+                      control={control}
+                      // icon={<Mail size={18} />}
+                      iconPosition="left"
+                      placeholder="Enter title"
+                      className="text-black"
+                    />
+                  </div>
+                  <div>
+                    <TextField
                       label="Name of Applicant"
-                      name="nameOfApplicant"
+                      name="applicantName"
                       control={control}
                       // icon={<Mail size={18} />}
                       iconPosition="left"
@@ -175,6 +199,15 @@ const LandStatutory = () => {
                     />
                   </div>
                   <div>
+                    <SelectField
+                      label="Nationality"
+                      name="nationality"
+                      options={Countries}
+                      control={control}
+                      placeholder="Enter Nationality"
+                    />
+                  </div>
+                  {/* <div>
                     <TextField
                       label="Nationality"
                       name="nationality"
@@ -182,6 +215,17 @@ const LandStatutory = () => {
                       // icon={<Mail size={18} />}
                       iconPosition="left"
                       placeholder="Enter Nationality"
+                      className="text-black"
+                    />
+                  </div> */}
+                  <div>
+                    <TextField
+                      label="Nationality Other"
+                      name="nationalityOther"
+                      control={control}
+                      // icon={<Mail size={18} />}
+                      iconPosition="left"
+                      placeholder="Enter Nationality Other"
                       className="text-black"
                     />
                   </div>
@@ -240,9 +284,18 @@ const LandStatutory = () => {
                     />
                   </div>
                   <div>
-                    <TextField
+                    <SelectField
                       label="Occupation"
                       name="occupation"
+                      options={Occupations}
+                      placeholder="Enter occupation"
+                      control={control}
+                    />
+                  </div>
+                  <div>
+                    <TextField
+                      label="Other occupation"
+                      name="occupationOther"
                       control={control}
                       iconPosition="left"
                       placeholder="Enter occupation"
@@ -299,7 +352,7 @@ const LandStatutory = () => {
                   <div>
                     <TextField
                       label="Phone Number"
-                      name="telephoneNumber"
+                      name="phoneNumber"
                       control={control}
                       //   icon={<Mail size={18} />}
                       iconPosition="left"
@@ -332,7 +385,7 @@ const LandStatutory = () => {
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="space-y-4">
-                  <div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <Label>Do you own state land?</Label>
                       <RadioField
@@ -342,8 +395,43 @@ const LandStatutory = () => {
                         data={AssignedStatus}
                       />
                     </div>
+                    <div>
+                      <div>
+                        <Label>Is the land developed?</Label>
+                        <RadioField
+                          className="mt-2"
+                          name="isLandDeveloped"
+                          control={control}
+                          data={IsLandDeveloped}
+                        />
+                      </div>
+                    </div>
                   </div>
-                  <div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="w-full">
+                      <TextField
+                        label="Existing Title No"
+                        name="existingTitleNo"
+                        control={control}
+                        icon={<Mail size={18} />}
+                        iconPosition="left"
+                        placeholder="Enter existing title No"
+                        className="text-black w-full"
+                      />
+                    </div>
+                    <div className="w-full">
+                      <TextField
+                        label="Existing Land Location"
+                        name="existingLandLocation"
+                        control={control}
+                        icon={<Mail size={18} />}
+                        iconPosition="left"
+                        placeholder="Enter Existing Land Location"
+                        className="text-black w-full"
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
                       <Label>Are you an Assignor or Assignee?</Label>
                       <RadioField
@@ -351,6 +439,28 @@ const LandStatutory = () => {
                         name="isAssignorOrAssignee"
                         control={control}
                         data={IsLandDeveloped}
+                      />
+                    </div>
+                    <div className="w-full">
+                      <TextField
+                        label="Assigned Title No"
+                        name="assignedTitleNo"
+                        control={control}
+                        icon={<Mail size={18} />}
+                        iconPosition="left"
+                        placeholder="Enter Assigned Title No"
+                        className="text-black w-full"
+                      />
+                    </div>
+                    <div className="w-full">
+                      <TextField
+                        label="Assigned Land Location"
+                        name="assignedLandLocation"
+                        control={control}
+                        icon={<Mail size={18} />}
+                        iconPosition="left"
+                        placeholder="Enter Assigned Land Location"
+                        className="text-black w-full"
                       />
                     </div>
                   </div>
@@ -364,12 +474,31 @@ const LandStatutory = () => {
                       className="text-black"
                     />
                   </div>
-                  <div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
-                      <Label>Is the land developed?</Label>
+                      <DatePickerField
+                        name="assignedDate"
+                        label="Date Assigned"
+                        allowSameDay
+                        control={control}
+                        dateFormat="do MMMM, yyyy"
+                      />
+                    </div>
+                    <div className="">
+                      <TextField
+                        label="Assignee Name And Address"
+                        name="assigneeNameAndAddress"
+                        control={control}
+                        iconPosition="left"
+                        placeholder="Enter name and address"
+                        className="text-black"
+                      />
+                    </div>
+                    <div>
+                      <Label>Assignee land developed?</Label>
                       <RadioField
                         className="mt-2"
-                        name="isLandDeveloped"
+                        name="assignedLandDeveloped"
                         control={control}
                         data={IsLandDeveloped}
                       />
@@ -416,6 +545,38 @@ const LandStatutory = () => {
                     className="text-black"
                   />
                 </div>
+                <div className="">
+                  <TextField
+                    label="Plot Type Details"
+                    name="plotTypeDetail"
+                    control={control}
+                    iconPosition="left"
+                    placeholder="Describe the plot type details"
+                    className="text-black"
+                  />
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="">
+                    <TextField
+                      label="Plot Size"
+                      name="plotSize"
+                      control={control}
+                      iconPosition="left"
+                      placeholder="Describe the plot size"
+                      className="text-black"
+                    />
+                  </div>
+                  <div className="">
+                    <TextField
+                      label="Plot Size (other)"
+                      name="plotSizeOther"
+                      control={control}
+                      iconPosition="left"
+                      placeholder="Describe the plot size details"
+                      className="text-black"
+                    />
+                  </div>
+                </div>
               </CardContent>
             </Card>
 
@@ -428,19 +589,48 @@ const LandStatutory = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
-                    <TextField
+                    <SelectField
                       label="Application Fee Category"
                       name="applicationFeeCategory"
+                      options={ApplicationFeeCategory}
+                      control={control}
+                    />
+                  </div>
+
+                  <div>
+                    <SelectField
+                      label="Application Fee Type"
+                      name="applicationFeeType"
+                      options={FeeType}
+                      control={control}
+                    />
+                  </div>
+                  <div>
+                    <TextField
+                      type="number"
+                      label="Application Fee Amount"
+                      name="applicationFeeAmount"
                       control={control}
                       iconPosition="left"
-                      placeholder="Enter application fee category"
+                      placeholder="Enter application Fee Amount"
                       className="text-black"
                     />
                   </div>
                   <div>
                     <TextField
+                      label="OtherFees Breakdown"
+                      name="otherFeesBreakdown"
+                      control={control}
+                      iconPosition="left"
+                      placeholder="Enter other Fees Breakdown"
+                      className="text-black"
+                    />
+                  </div>
+                  <div>
+                    <TextField
+                      type="number"
                       label="Proposed Investment Amount"
                       name="proposedInvestment"
                       control={control}
@@ -449,16 +639,37 @@ const LandStatutory = () => {
                       className="text-black"
                     />
                   </div>
+                  <div>
+                    <TextField
+                      label="Investment Financing"
+                      name="investmentFinancing"
+                      control={control}
+                      iconPosition="left"
+                      placeholder="Describe investment Financing"
+                      className="text-black"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <TextField
-                    label="Development Finance Source"
-                    name="developmentFinanceSource"
-                    control={control}
-                    iconPosition="left"
-                    placeholder="Describe the source of development financing"
-                    className="text-black"
-                  />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <TextField
+                      label="Development Finance Source"
+                      name="developmentFinanceSource"
+                      control={control}
+                      iconPosition="left"
+                      placeholder="Describe the source of development financing"
+                      className="text-black"
+                    />
+                  </div>
+                  <div>
+                    <Label>Is Payed?</Label>
+                    <RadioField
+                      className="mt-2"
+                      name="isPayed"
+                      control={control}
+                      data={AssignedStatus}
+                    />
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -527,220 +738,168 @@ const LandStatutory = () => {
                     />
                   </div>
                 </div>
-                <div>
-                  <SelectField
-                    label="Compensation Status"
-                    name="compensationStatus"
-                    options={CompensationStatus}
-                    control={control}
-                  />
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div>
+                    <SelectField
+                      label="Compensation Status"
+                      name="compensationStatus"
+                      options={CompensationStatus}
+                      control={control}
+                    />
+                  </div>
+                  <div>
+                    <TextField
+                      label="Compensation Part Payment"
+                      name="compensationPartPayment"
+                      control={control}
+                      iconPosition="left"
+                      placeholder="Enter compensation Part Payment"
+                      className="text-black"
+                    />
+                  </div>
+                </div>
+                <p>
+                  SWORN DECLARATION BY APPLICANT: do here by solemnly sincerely
+                  declare and say that the information given on this application
+                  is correct to the best of my knowledge, information and belief
+                  and I hereby solemnly undertake to surrender to the Bauchi
+                  State Government any plot of Land that may be allocated to me
+                  in response to this application if is discovered that the
+                  information given is not correct of if fall or neglect to
+                  develop the said and within the time prescribe by the
+                  Government. I
+                </p>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div>
+                    <p>
+                      I{" "}
+                      <span className="text-xs text-gray-400">
+                        indicate your name below
+                      </span>
+                    </p>
+                    <div>
+                      <TextField
+                        // label="Compensation Part Payment"
+                        name="swornDeclaration"
+                        control={control}
+                        iconPosition="left"
+                        placeholder="Enter your name here"
+                        className="text-black"
+                      />
+                    </div>
+                  </div>
+                  {/* <div>
+                    <Label htmlFor="applicantSignature">
+                      Signature/Mark of Applicant
+                    </Label>
+                    <Controller
+                      name="applicantSignature"
+                      control={control}
+                      render={({ field: { onChange, name } }) => (
+                        <Input
+                          id={name}
+                          type="file"
+                          accept=".pdf,.jpg,.png,.jpeg"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            onChange(file || undefined);
+                          }}
+                        />
+                      )}
+                    />
+                  </div> */}
+                  <div className="-mt-1">
+                    <DatePickerField
+                      name="declarationDate"
+                      label="Date"
+                      allowSameDay
+                      control={control}
+                      dateFormat="do MMMM, yyyy"
+                    />
+                  </div>
                 </div>
               </CardContent>
             </Card>
 
-            {/* Document Upload */}
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center text-blue-600">
-                  <Upload className="h-6 w-6 mr-2" />
-                  Required Documents
+                <CardTitle className="flex items-center text-green-600">
+                  <MapPin className="h-6 w-6 mr-2" />
+                  GPS
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-4">
-                    <div>
-                      <Label htmlFor="passportPhoto">Passport Photograph</Label>
-                      <Controller
-                        name="passportPhoto"
-                        control={control}
-                        render={({ field: { onChange, name } }) => (
-                          <Input
-                            id={name}
-                            type="file"
-                            accept=".pdf,.jpg,.png,.jpeg"
-                            onChange={(e) => {
-                              const file = e.target.files?.[0];
-                              onChange(file || undefined);
-                            }}
-                          />
-                        )}
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="passportOfOwner">Passport of Owner</Label>
-                      <Controller
-                        name="passportOfOwner"
-                        control={control}
-                        render={({ field: { onChange, name } }) => (
-                          <Input
-                            id={name}
-                            type="file"
-                            accept=".pdf,.jpg,.png,.jpeg"
-                            onChange={(e) => {
-                              const file = e.target.files?.[0];
-                              onChange(file || undefined);
-                            }}
-                          />
-                        )}
-                      />
-                      {/* <Input
-                        {...register("passportOfOwner", {
-                          setValueAs: (value: FileList) =>
-                            value?.[0] || undefined,
-                        })}
-                        {...register("passportOfOwner")}
-                        id="passportOfOwner"
-                        type="file"
-                        accept=".pdf,.jpg,.png"
-                      /> */}
-                    </div>
-                    <div>
-                      <Label htmlFor="taxClearance">
-                        Tax Clearance Certificate
-                      </Label>
-                      <Controller
-                        name="taxClearance"
-                        control={control}
-                        render={({ field: { onChange, name } }) => (
-                          <Input
-                            id={name}
-                            type="file"
-                            accept=".pdf,.jpg,.png,.jpeg"
-                            onChange={(e) => {
-                              const file = e.target.files?.[0];
-                              onChange(file || undefined);
-                            }}
-                          />
-                        )}
-                      />
-                      {/* <Input
-                        {...register("taxClearance")}
-                        id="taxClearance"
-                        type="file"
-                        accept=".pdf,.jpg,.png" */}
-                      {/* /> */}
-                    </div>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div>
+                    <TextField
+                      label="Latitude"
+                      name="latitude"
+                      control={control}
+                      //   icon={<Mail size={18} />}
+                      iconPosition="left"
+                      placeholder="Enter latitude"
+                      className="text-black"
+                    />
                   </div>
-                  <div className="space-y-4">
-                    <div>
-                      <Label htmlFor="feeReceipt">Fee Receipt</Label>
-                      <Controller
-                        name="feeReceipt"
-                        control={control}
-                        render={({ field: { onChange, name } }) => (
-                          <Input
-                            id={name}
-                            type="file"
-                            accept=".pdf,.jpg,.png,.jpeg"
-                            onChange={(e) => {
-                              const file = e.target.files?.[0];
-                              onChange(file || undefined);
-                            }}
-                          />
-                        )}
-                      />
-                      {/* <Input
-                        {...register("feeReceipt")}
-                        id="feeReceipt"
-                        type="file"
-                        accept=".pdf,.jpg,.png"
-                      /> */}
-                    </div>
-                    <div>
-                      <Label htmlFor="ageDeclaration">Age Declaration</Label>
-                      <Controller
-                        name="ageDeclaration"
-                        control={control}
-                        render={({ field: { onChange, name } }) => (
-                          <Input
-                            id={name}
-                            type="file"
-                            accept=".pdf,.jpg,.png,.jpeg"
-                            onChange={(e) => {
-                              const file = e.target.files?.[0];
-                              onChange(file || undefined);
-                            }}
-                          />
-                        )}
-                      />
-                      {/* <Input
-                        {...register("ageDeclaration")}
-                        id="ageDeclaration"
-                        type="file"
-                        accept=".pdf,.jpg,.png"
-                      /> */}
-                    </div>
-                    <div>
-                      <Label htmlFor="naturalizationDoc">
-                        Naturalization Document
-                      </Label>
-                      <Controller
-                        name="naturalizationDoc"
-                        control={control}
-                        render={({ field: { onChange, name } }) => (
-                          <Input
-                            id={name}
-                            type="file"
-                            accept=".pdf,.jpg,.png,.jpeg"
-                            onChange={(e) => {
-                              const file = e.target.files?.[0];
-                              onChange(file || undefined);
-                            }}
-                          />
-                        )}
-                      />
-                      {/* <Input
-                        {...register("naturalizationDoc")}
-                        id="naturalizationDoc"
-                        type="file"
-                        accept=".pdf,.jpg,.png"
-                      /> */}
-                    </div>
+                  <div>
+                    <TextField
+                      label="Longitude"
+                      name="longitude"
+                      control={control}
+                      //   icon={<Mail size={18} />}
+                      iconPosition="left"
+                      placeholder="Enter longitude"
+                      className="text-black"
+                    />
+                  </div>
+                  <div>
+                    <TextField
+                      label="Altitude"
+                      name="altitude"
+                      control={control}
+                      //   icon={<Mail size={18} />}
+                      iconPosition="left"
+                      placeholder="Enter altitude"
+                      className="text-black"
+                    />
+                  </div>
+                  <div>
+                    <TextField
+                      label="GPS Accuracy"
+                      name="gpsAccuracy"
+                      control={control}
+                      //   icon={<Mail size={18} />}
+                      iconPosition="left"
+                      placeholder="Enter gpsAccuracy"
+                      className="text-black"
+                    />
                   </div>
                 </div>
                 <div>
-                  <Label htmlFor="oathDeclaration">Oath of Declaration</Label>
-                  <Controller
-                    name="oathDeclaration"
+                  <TextField
+                    label="Email Address"
+                    name="email"
                     control={control}
-                    render={({ field: { onChange, name } }) => (
-                      <Input
-                        id={name}
-                        type="file"
-                        accept=".pdf,.jpg,.png,.jpeg"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          onChange(file || undefined);
-                        }}
-                      />
-                    )}
+                    icon={<Mail size={18} />}
+                    iconPosition="left"
+                    placeholder="Enter your email"
+                    className="text-black"
                   />
-                  {/* <Input
-                    {...register("oathDeclaration")}
-                    id="oathDeclaration"
-                    type="file"
-                    accept=".pdf,.jpg,.png"
-                  /> */}
                 </div>
               </CardContent>
             </Card>
 
             {/* Submit Section */}
-            <div className="flex justify-end space-x-4 pt-6">
-              <Link to="/">
-                <Button variant="outline" size="lg">
-                  Cancel
-                </Button>
-              </Link>
+            <div className="flex justify-end space-x-4">
               <Button
-                className="w-full text-white bg-green-600 hover:bg-green-700"
+                className=" text-white bg-green-600 hover:bg-green-700"
                 type="submit"
-                label="Submit Application"
+                label="Process Data"
                 // onClick={handleSubmit(processForm)}
                 isLoading={isPending}
               />
             </div>
+            <StatutoryFile dataRes={dataRes} />
           </div>
         </form>
       </main>

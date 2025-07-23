@@ -11,7 +11,17 @@ const TitleEnum = z.enum([
   "Alhaji",
   "Others",
 ]);
+
+const CountryEnum = z.enum(["Nigeria", "Ghana", "South Africa"]);
+const OccupationEnum = z.enum(["Farmer", "Teacher", "Engineer"]);
+
 const GenderEnum = z.enum(["Male", "Female"]);
+const FeeTypeEnum = z.enum(["percentage", "fixed", "scale"]);
+const ApplicationFeeCategoryEnum = z.enum([
+  "processing",
+  "late-penalty",
+  "renewal",
+]);
 const MaritalStatusEnum = z.enum(["Single", "Married", "Divorced", "Widowed"]);
 const YesNoEnum = z.enum(["Yes", "No"]);
 const PlotTypeEnum = z.enum([
@@ -43,35 +53,28 @@ const CompensationStatusEnum = z.enum([
   "Part-payment",
 ]);
 
-// File validation schema
-const FileSchema = z
-  .instanceof(File, { message: "Must be a valid file" })
-  .refine(
-    (file) => file.size <= 5 * 1024 * 1024,
-    "File size must be less than 5MB",
-  )
-  .refine(
-    (file) =>
-      ["image/jpeg", "image/png", "image/jpg", "application/pdf"].includes(
-        file.type,
-      ),
-    "File must be JPEG, PNG, or PDF format",
-  );
-
 export const LandApplicationFormSchema = z
   .object({
     // Basic application details
-    dateOfApplication: z
+    applicationDate: z
       .union([z.string(), z.date()])
       .refine((date) => new Date(date).toString() !== "Invalid Date", {
         message: "A valid application date is required",
       })
       .transform((date) => new Date(date)),
 
+    assignedDate: z.union([z.string(), z.date()]).optional(),
+    // .refine((date) => new Date(date).toString() !== "Invalid Date", {
+    //   message: "A valid application date is required",
+    // })
+    // .transform((date) => new Date(date)),
+
     applicationNo: z
       .string()
       .min(1, "Application number is required")
       .max(50, "Application number must be less than 50 characters"),
+
+    assigneeNameAndAddress: z.string().optional(),
 
     luacNo: z
       .string()
@@ -79,9 +82,13 @@ export const LandApplicationFormSchema = z
       .max(50, "LUAC number must be less than 50 characters"),
 
     // Personal information
-    applicantTitle: TitleEnum,
+    title: TitleEnum,
+    nationality: CountryEnum,
+    occupation: OccupationEnum,
 
-    nameOfApplicant: z
+    titleOther: z.string().optional(),
+
+    applicantName: z
       .string()
       .min(2, "Name must be at least 2 characters")
       .max(100, "Name must be less than 100 characters")
@@ -90,10 +97,7 @@ export const LandApplicationFormSchema = z
         "Name can only contain letters, spaces, hyphens, and apostrophes",
       ),
 
-    nationality: z
-      .string()
-      .min(2, "Nationality is required")
-      .max(50, "Nationality must be less than 50 characters"),
+    nationalityOther: z.string().optional(),
 
     dateOfBirth: z
       .union([z.string(), z.date()])
@@ -115,11 +119,13 @@ export const LandApplicationFormSchema = z
     maritalStatus: MaritalStatusEnum,
 
     gender: GenderEnum,
+    applicationFeeType: FeeTypeEnum,
+    applicationFeeCategory: ApplicationFeeCategoryEnum,
 
-    occupation: z
-      .string()
-      .min(2, "Occupation is required")
-      .max(100, "Occupation must be less than 100 characters"),
+    applicationFeeAmount: z.string().optional(),
+    otherFeesBreakdown: z.string().optional(),
+
+    occupationOther: z.string().optional(),
 
     // Address information
     homeAddress: z
@@ -137,13 +143,19 @@ export const LandApplicationFormSchema = z
       .min(2, "Local Government Area is required")
       .max(100, "LGA must be less than 100 characters"),
 
+    existingTitleNo: z.string().optional(),
+
+    existingLandLocation: z.string().optional(),
+    assignedTitleNo: z.string().optional(),
+    assignedLandLocation: z.string().optional(),
+
     // Contact information
     email: z
       .string()
       .email("Invalid email address")
       .max(100, "Email must be less than 100 characters"),
 
-    telephoneNumber: z
+    phoneNumber: z
       .string()
       .min(10, "Phone number must be at least 10 digits")
       .max(15, "Phone number must be less than 15 digits")
@@ -154,6 +166,7 @@ export const LandApplicationFormSchema = z
 
     // Land ownership details
     ownsStateLand: YesNoEnum,
+    isPayed: YesNoEnum,
 
     isAssignorOrAssignee: YesNoEnum,
 
@@ -171,6 +184,7 @@ export const LandApplicationFormSchema = z
     ),
 
     isLandDeveloped: YesNoEnum,
+    assignedLandDeveloped: YesNoEnum,
 
     plotActivityDetail: z
       .string()
@@ -178,11 +192,24 @@ export const LandApplicationFormSchema = z
       .optional()
       .or(z.literal("")),
 
-    // Financial information
-    applicationFeeCategory: z
+    plotTypeDetail: z
       .string()
-      .min(1, "Application fee category is required")
-      .max(100, "Application fee category must be less than 100 characters"),
+      .max(500, "Plot Type detail must be less than 500 characters")
+      .optional()
+      .or(z.literal("")),
+
+    // Financial information
+    plotSize: z
+      .string()
+      .min(1, "Plot Size is required")
+      .max(100, "Plot Size must be less than 100 characters"),
+
+    investmentFinancing: z
+      .string()
+      .min(1, "Investment Financing is required")
+      .max(100, "Investment Financing must be less than 100 characters"),
+
+    plotSizeOther: z.string().optional(),
 
     proposedInvestment: z
       .string()
@@ -190,6 +217,16 @@ export const LandApplicationFormSchema = z
       .refine(
         (val) => parseFloat(val) >= 0,
         "Investment amount must be positive",
+      )
+      .optional()
+      .or(z.literal("")),
+
+    compensationPartPayment: z
+      .string()
+      .regex(/^\d+(\.\d{2})?$/, "Invalid amount format")
+      .refine(
+        (val) => parseFloat(val) >= 0,
+        "Compensation Part Payment amount must be positive",
       )
       .optional()
       .or(z.literal("")),
@@ -214,10 +251,22 @@ export const LandApplicationFormSchema = z
       .min(2, "Location is required")
       .max(200, "Location must be less than 200 characters"),
 
+    swornDeclaration: z
+      .string()
+      .min(2, "Sworn Declaration is required")
+      .max(200, "Sworn Declaration must be less than 200 characters"),
+
     dateOfAcquisition: z
       .union([z.string(), z.date()])
       .refine((date) => new Date(date).toString() !== "Invalid Date", {
         message: "A valid application date is required",
+      })
+      .transform((date) => new Date(date)),
+
+    declarationDate: z
+      .union([z.string(), z.date()])
+      .refine((date) => new Date(date).toString() !== "Invalid Date", {
+        message: "A valid declaration date is required",
       })
       .transform((date) => new Date(date)),
 
@@ -227,16 +276,17 @@ export const LandApplicationFormSchema = z
       .optional()
       .or(z.literal("")),
 
-    compensationStatus: CompensationStatusEnum.optional().or(z.literal("")),
+    latitude: z.string().optional(),
 
-    // Document uploads
-    passportOfOwner: FileSchema.optional(),
-    passportPhoto: FileSchema.optional(),
-    taxClearance: FileSchema.optional(),
-    feeReceipt: FileSchema.optional(),
-    ageDeclaration: FileSchema.optional(),
-    naturalizationDoc: FileSchema.optional(),
-    oathDeclaration: FileSchema.optional(),
+    longitude: z.string().optional(),
+
+    altitude: z.string().optional(),
+    gpsAccuracy: z.string().optional(),
+
+    compensationStatus: CompensationStatusEnum.optional().or(z.literal("")),
+    // applicantSignature: FileSchema.optional(),
+    // illiterateJuratAttached: FileSchema.optional(),
+    // passportOfOwner: FileSchema.optional(),
   })
   .refine(
     (data) => {

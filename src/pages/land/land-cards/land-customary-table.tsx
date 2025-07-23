@@ -5,14 +5,17 @@ import {
   VisibilityState,
 } from "@tanstack/react-table";
 import { useMemo, useState } from "react";
-import { ApprovalStatus } from "@/lib/constants";
+// import { ApprovalStatus } from "@/lib/constants";
 import useGetCustomary from "@/api/land/use-get-customary";
+import { nairaFormat } from "@/lib/helpers";
 
 const LandCustomaryTable = () => {
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
     homeAddress: false,
     maritalStatus: false,
     communityConsentDate: false,
+    nationality: false,
+    townOrArea: false,
   });
   const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
     pageIndex: 0,
@@ -44,6 +47,10 @@ const LandCustomaryTable = () => {
       {
         accessorKey: "applicantName",
         header: "Applicant Name ",
+        cell: ({ row }) =>
+          row.original.firstName
+            ? `${row.original.applicantTitle} ${row.original.firstName} ${row.original.lastName}`
+            : "N/A",
       },
       {
         accessorKey: "applicationDate",
@@ -52,22 +59,41 @@ const LandCustomaryTable = () => {
       {
         accessorKey: "occupation",
         header: "Occupation",
+        cell: ({ row }) => row.original.occupation || "N/A",
+      },
+      {
+        accessorKey: "email",
+        header: "Email",
+        cell: ({ row }) => row.original.email || "N/A",
       },
       {
         accessorKey: "applicationFeeAmount",
         header: "Applicant Fee Amount",
+        cell: ({ row }) => row.original.applicationFeeAmount || "N/A",
       },
       {
         accessorKey: "landPurpose",
         header: "Land Purpose",
+        cell: ({ row }) => row.original.landPurpose || "N/A",
       },
       {
         accessorKey: "townOrArea",
         header: "Town Or Area",
+        cell: ({ row }) => row.original.townOrArea || "N/A",
+      },
+      {
+        accessorKey: "stateOfOrigin",
+        header: "State Of Origin",
+        cell: ({ row }) => row.original.townOrArea || "N/A",
       },
       {
         accessorKey: "homeAddress",
         header: "Home Address",
+        cell: ({ row }) => row.original.homeAddress || "N/A",
+      },
+      {
+        accessorKey: "nationality",
+        header: "Nationality",
       },
       {
         accessorKey: "maritalStatus",
@@ -76,29 +102,36 @@ const LandCustomaryTable = () => {
       {
         accessorKey: "communityConsentDate",
         header: "Community Consent Date",
+        cell: ({ row }) => row.original.communityConsentDate || "N/A",
       },
       {
-        accessorKey: "status",
-        header: "Status",
+        accessorKey: "proposedDevelopmentCost",
+        header: "Proposed Development Cost",
         cell: ({ row }) =>
-          row.original.status === ApprovalStatus.approved ? (
-            <span style={{ color: "#10B981" }}>APPROVED</span>
-          ) : row.original.status === ApprovalStatus.pending ? (
-            <span style={{ color: "#FFA500" }}>PENDING</span>
-          ) : row.original.status === ApprovalStatus.rejected ? (
-            <span style={{ color: "#EF4444" }}>REJECTED</span>
-          ) : row.original.status === ApprovalStatus.under_review ? (
-            <span style={{ color: "#3B82F6" }}>UNDER REVIEW</span>
-          ) : row.original.status === ApprovalStatus.cancelled ? (
-            <span style={{ color: "#6B7280" }}>CANCELLED</span>
-          ) : row.original.status === ApprovalStatus.reviewed ? (
-            <span style={{ color: "#7C3AED" }}>REVIEWED</span>
-          ) : row.original.status === ApprovalStatus.verified ? (
-            <span style={{ color: "#047857" }}>VERIFIED</span>
-          ) : (
-            ""
-          ),
+          nairaFormat.format(row.original.proposedDevelopmentCost) || "N/A",
       },
+      // {
+      //   accessorKey: "status",
+      //   header: "Status",
+      //   cell: ({ row }) =>
+      //     row.original.status === ApprovalStatus.approved ? (
+      //       <span style={{ color: "#10B981" }}>APPROVED</span>
+      //     ) : row.original.status === ApprovalStatus.pending ? (
+      //       <span style={{ color: "#FFA500" }}>PENDING</span>
+      //     ) : row.original.status === ApprovalStatus.rejected ? (
+      //       <span style={{ color: "#EF4444" }}>REJECTED</span>
+      //     ) : row.original.status === ApprovalStatus.under_review ? (
+      //       <span style={{ color: "#3B82F6" }}>UNDER REVIEW</span>
+      //     ) : row.original.status === ApprovalStatus.cancelled ? (
+      //       <span style={{ color: "#6B7280" }}>CANCELLED</span>
+      //     ) : row.original.status === ApprovalStatus.reviewed ? (
+      //       <span style={{ color: "#7C3AED" }}>REVIEWED</span>
+      //     ) : row.original.status === ApprovalStatus.verified ? (
+      //       <span style={{ color: "#047857" }}>VERIFIED</span>
+      //     ) : (
+      //       ""
+      //     ),
+      // },
       // {
       //   accessorKey: "createdAt",
       //   header: "Created Date",

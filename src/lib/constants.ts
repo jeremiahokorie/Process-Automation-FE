@@ -33,6 +33,36 @@ export const TITLE = [
   },
 ];
 
+export const Countries = [
+  {
+    label: "Nigeria",
+    value: "Nigeria",
+  },
+  {
+    label: "Ghana",
+    value: "Ghana",
+  },
+  {
+    label: "South Africa",
+    value: "South Africa",
+  },
+];
+
+export const Occupations = [
+  {
+    label: "Farmer",
+    value: "Farmer",
+  },
+  {
+    label: "Teacher",
+    value: "Teacher",
+  },
+  {
+    label: "Engineer",
+    value: "Engineer",
+  },
+];
+
 export const MaritalStatus = [
   {
     label: "Single",
@@ -75,6 +105,36 @@ export const Gender = [
   {
     label: "Female",
     value: "Female",
+  },
+];
+
+export const FeeType = [
+  {
+    label: "Percentage",
+    value: "percentage",
+  },
+  {
+    label: "Fixed",
+    value: "fixed",
+  },
+  {
+    label: "Scale",
+    value: "scale",
+  },
+];
+
+export const ApplicationFeeCategory = [
+  {
+    label: "Processing",
+    value: "processing",
+  },
+  {
+    label: "Late Penalty",
+    value: "late-penalty",
+  },
+  {
+    label: "Renewal",
+    value: "renewal",
   },
 ];
 export const MinistryClass = [

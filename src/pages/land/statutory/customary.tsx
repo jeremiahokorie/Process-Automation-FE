@@ -11,18 +11,18 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Link } from "react-router-dom";
 import { DatePickerField, SelectField, TextField } from "@/components/ui/forms";
-import { Controller, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  Countries,
   Gender,
   IsPayedCustomary,
   LandAcquisitionMode,
   MaritalStatus,
+  Occupations,
   TITLE,
 } from "@/lib/constants";
 import { format } from "date-fns";
-import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
 import {
   CustomaryAllocationFormData,
   CustomaryAllocationFormSchema,
@@ -30,8 +30,11 @@ import {
 import useMutateCustomary from "@/api/land/use-mutate-customary";
 import { RequestMethod } from "@/types/enum";
 import { toast } from "sonner";
+import CustomaryFile from "./customary-file";
+import { useState } from "react";
 
 const Customary = () => {
+  const [dataRes, setDataRes] = useState({});
   const { control, handleSubmit, reset } = useForm<CustomaryAllocationFormData>(
     {
       resolver: zodResolver(CustomaryAllocationFormSchema),
@@ -44,14 +47,12 @@ const Customary = () => {
     console.log("Customary", data);
     const formattedData = {
       ...data,
-      dateOfApplication: format(data.dateOfApplication, "yyyy-MM-dd"),
+      applicationDate: format(data.applicationDate, "yyyy-MM-dd"),
       dateOfBirth: format(data.dateOfBirth, "yyyy-MM-dd"),
       communityConsentDate: format(data.communityConsentDate, "yyyy-MM-dd"),
       declarationDate: format(data.declarationDate, "yyyy-MM-dd"),
       registrationDate: format(data.registrationDate, "yyyy-MM-dd"),
     };
-
-    console.log({ formattedData });
 
     mutateRegCustomary(
       {
@@ -60,15 +61,13 @@ const Customary = () => {
       },
       {
         onSuccess: (res) => {
-          console.log({ res });
+          setDataRes(res.data);
           toast.success("Customary", {
             description: res?.data?.message,
           });
           reset();
         },
         onError: (err: any) => {
-          console.log({ err });
-
           const { message } = err.response.data;
           toast.error(message);
         },
@@ -108,7 +107,7 @@ const Customary = () => {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
                     <DatePickerField
-                      name="dateOfApplication"
+                      name="applicationDate"
                       label="Date of Application"
                       allowSameDay
                       control={control}
@@ -199,6 +198,15 @@ const Customary = () => {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
                     <SelectField
+                      label="Nationality"
+                      name="nationality"
+                      options={Countries}
+                      control={control}
+                      placeholder="Enter Nationality"
+                    />
+                  </div>
+                  <div>
+                    <SelectField
                       label="Gender"
                       name="gender"
                       options={Gender}
@@ -214,13 +222,12 @@ const Customary = () => {
                     />
                   </div>
                   <div>
-                    <TextField
+                    <SelectField
                       label="Occupation"
                       name="occupation"
-                      control={control}
-                      iconPosition="left"
+                      options={Occupations}
                       placeholder="Enter occupation"
-                      className="text-black"
+                      control={control}
                     />
                   </div>
                 </div>
@@ -273,7 +280,7 @@ const Customary = () => {
                   <div>
                     <TextField
                       label="Phone Number"
-                      name="telephoneNumber"
+                      name="phoneNumber"
                       control={control}
                       //   icon={<Mail size={18} />}
                       iconPosition="left"
@@ -352,18 +359,20 @@ const Customary = () => {
                   </div>
                   <div>
                     <TextField
-                      label="address"
-                      name="address"
+                      label="Representative Email Address"
+                      name="representativeEmail"
                       control={control}
+                      icon={<Mail size={18} />}
                       iconPosition="left"
-                      placeholder="Enter address"
+                      placeholder="Enter representative email"
                       className="text-black"
                     />
                   </div>
+
                   <div>
                     <TextField
                       label="Phone Number"
-                      name="phone"
+                      name="representativePhone"
                       control={control}
                       //   icon={<Mail size={18} />}
                       iconPosition="left"
@@ -372,15 +381,14 @@ const Customary = () => {
                     />
                   </div>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <TextField
-                      label="Representative Email Address"
-                      name="representativeEmail"
+                      label="Representative Address"
+                      name="representativeAddress"
                       control={control}
-                      icon={<Mail size={18} />}
                       iconPosition="left"
-                      placeholder="Enter representative email"
+                      placeholder="Enter address"
                       className="text-black"
                     />
                   </div>
@@ -452,8 +460,8 @@ const Customary = () => {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
                     <TextField
-                      label="Phone Number"
-                      name="companyPhone"
+                      label="Company Phone Number"
+                      name="companyPhoneNumber"
                       control={control}
                       iconPosition="left"
                       placeholder="Enter phone Number"
@@ -520,46 +528,6 @@ const Customary = () => {
                       className="text-black"
                     />
                   </div>
-                  {/* <div>
-                    <TextField
-                      label="Representative Name"
-                      name="representativeName"
-                      control={control}
-                      iconPosition="left"
-                      placeholder="Enter representative name"
-                      className="text-black"
-                    />
-                  </div>
-                  <div>
-                    <TextField
-                      label="Representative Email"
-                      name="representativeEmail"
-                      control={control}
-                      iconPosition="left"
-                      placeholder="Enter representative email"
-                      className="text-black"
-                    />
-                  </div> */}
-                  {/* <div>
-                    <TextField
-                      label="Representative Phone"
-                      name="representativePhone"
-                      control={control}
-                      iconPosition="left"
-                      placeholder="Enter representative phone"
-                      className="text-black"
-                    />
-                  </div>
-                  <div className="col-span-2">
-                    <TextField
-                      label="Representative Address"
-                      name="representativeAddress"
-                      control={control}
-                      iconPosition="left"
-                      placeholder="Enter representative address"
-                      className="text-black"
-                    />
-                  </div> */}
                 </div>
               </CardContent>
             </Card>
@@ -814,106 +782,10 @@ const Customary = () => {
                   <div>
                     <DatePickerField
                       name="declarationDate"
-                      label="declaration Date"
+                      label="Declaration Date"
                       allowSameDay
                       control={control}
                       dateFormat="do MMMM, yyyy"
-                    />
-                  </div>
-                  <div className="mt-1">
-                    <Label htmlFor="passportPhoto">Passport Photograph</Label>
-                    <Controller
-                      name="passportPhoto"
-                      control={control}
-                      render={({ field: { onChange, name } }) => (
-                        <Input
-                          id={name}
-                          type="file"
-                          accept=".pdf,.jpg,.png,.jpeg"
-                          onChange={(e) => {
-                            const file = e.target.files?.[0];
-                            onChange(file || undefined);
-                          }}
-                        />
-                      )}
-                    />
-                  </div>
-                  <div className="mt-1">
-                    <Label htmlFor="taxClearance">
-                      Tax Clearance Certificate
-                    </Label>
-                    <Controller
-                      name="taxClearance"
-                      control={control}
-                      render={({ field: { onChange, name } }) => (
-                        <Input
-                          id={name}
-                          type="file"
-                          accept=".pdf,.jpg,.png,.jpeg"
-                          onChange={(e) => {
-                            const file = e.target.files?.[0];
-                            onChange(file || undefined);
-                          }}
-                        />
-                      )}
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="communityConsentLetter">
-                      Community Consent Letter
-                    </Label>
-                    <Controller
-                      name="communityConsentLetter"
-                      control={control}
-                      render={({ field: { onChange, name } }) => (
-                        <Input
-                          id={name}
-                          type="file"
-                          accept=".pdf,.jpg,.png,.jpeg"
-                          onChange={(e) => {
-                            const file = e.target.files?.[0];
-                            onChange(file || undefined);
-                          }}
-                        />
-                      )}
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="developmentSketch">
-                      Development Sketch
-                    </Label>
-                    <Controller
-                      name="developmentSketch"
-                      control={control}
-                      render={({ field: { onChange, name } }) => (
-                        <Input
-                          id={name}
-                          type="file"
-                          accept=".pdf,.jpg,.png,.jpeg"
-                          onChange={(e) => {
-                            const file = e.target.files?.[0];
-                            onChange(file || undefined);
-                          }}
-                        />
-                      )}
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="affidavit">Affidavit</Label>
-                    <Controller
-                      name="affidavit"
-                      control={control}
-                      render={({ field: { onChange, name } }) => (
-                        <Input
-                          id={name}
-                          type="file"
-                          accept=".pdf,.jpg,.png,.jpeg"
-                          onChange={(e) => {
-                            const file = e.target.files?.[0];
-                            onChange(file || undefined);
-                          }}
-                        />
-                      )}
                     />
                   </div>
                 </div>
@@ -922,19 +794,15 @@ const Customary = () => {
 
             {/* Submit Section */}
             <div className="flex justify-end space-x-4 pt-6">
-              <Link to="/">
-                <Button variant="outline" size="lg">
-                  Cancel
-                </Button>
-              </Link>
               <Button
-                className="w-full text-white bg-green-600 hover:bg-green-700"
+                className="text-white bg-green-600 hover:bg-green-700"
                 type="submit"
                 label="Submit Application"
                 // onClick={handleSubmit(processForm)}
                 isLoading={isPending}
               />
             </div>
+            <CustomaryFile dataRes={dataRes} />
           </div>
         </form>
       </main>
