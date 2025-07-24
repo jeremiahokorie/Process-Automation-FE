@@ -14,9 +14,6 @@ import InspectionModal from "./inspection-modal";
 const InspectionTable = () => {
   const [approvalModal, setApprovalModal] = useState(false);
   const [selectedInspection, setSelectedInspection] = useState({});
-  const { data, isLoading } = useGetInspection();
-
-  console.log({ data });
 
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
     notes: false,
@@ -40,6 +37,17 @@ const InspectionTable = () => {
       pageSize,
     };
   }, [pageIndex, pageSize]);
+
+  const fetchDataOptions = useMemo(() => {
+    const params: any = {
+      page: pageIndex + 1,
+      size: pageSize,
+    };
+
+    return params;
+  }, [pageIndex, pageSize]);
+
+  const { data, isLoading } = useGetInspection(fetchDataOptions);
 
   const columns = useMemo<ColumnDef<any>[]>(
     () => [
@@ -148,7 +156,7 @@ const InspectionTable = () => {
           </div>
         </section>
         <DataTableSSR
-          data={data || []}
+          data={data?.content || []}
           pageCount={data?.totalPages}
           totalRecords={data?.totalElements}
           columns={columns}

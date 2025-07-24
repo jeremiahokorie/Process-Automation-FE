@@ -15,7 +15,6 @@ const RegisteredBusinessTable = () => {
   const [reject, setReject] = useState(false);
   const [selectedBusiness, setSelectedBusiness] = useState({});
   const [approvalModal, setApprovalModal] = useState(false);
-  const { data, isLoading } = useGetBusiness();
 
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
     businessNumber: false,
@@ -31,6 +30,17 @@ const RegisteredBusinessTable = () => {
       pageSize,
     };
   }, [pageIndex, pageSize]);
+
+  const fetchDataOptions = useMemo(() => {
+    const params: any = {
+      page: pageIndex + 1,
+      size: pageSize,
+    };
+
+    return params;
+  }, [pageIndex, pageSize]);
+
+  const { data, isLoading } = useGetBusiness(fetchDataOptions);
 
   const handleApprovalModal = useCallback(
     (data: any) => {
@@ -158,7 +168,7 @@ const RegisteredBusinessTable = () => {
           </div> */}
         </section>
         <DataTableSSR
-          data={data || []}
+          data={data?.content || []}
           pageCount={data?.totalPages}
           totalRecords={data?.totalElements}
           columns={columns}

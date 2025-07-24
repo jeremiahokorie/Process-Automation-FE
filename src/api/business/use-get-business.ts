@@ -6,7 +6,7 @@ interface IParameters {
   [key: string]: any;
 }
 
-const url = `/business/businesses`;
+const url = `/business/paginated/businesses`;
 
 
 export default function useGetBusiness(requestParams: IParameters = {}) {

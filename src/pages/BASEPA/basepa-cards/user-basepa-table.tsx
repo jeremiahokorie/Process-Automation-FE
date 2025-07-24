@@ -10,7 +10,34 @@ import useGetBasepa from "@/api/basepa/use-get-basepa";
 import { toast } from "sonner";
 
 const UserBasepaTable = () => {
-  const { data, isLoading } = useGetBasepa();
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
+    wasteSource: false,
+    email: false,
+    permitType: false,
+    phone: false,
+  });
+  const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
+    pageIndex: 0,
+    pageSize: 10,
+  });
+
+  const fetchDataOptions = useMemo(() => {
+    const params: any = {
+      page: pageIndex + 1,
+      size: pageSize,
+    };
+
+    return params;
+  }, [pageIndex, pageSize]);
+
+  const pagination = useMemo(() => {
+    return {
+      pageIndex,
+      pageSize,
+    };
+  }, [pageIndex, pageSize]);
+
+  const { data, isLoading } = useGetBasepa(fetchDataOptions);
 
   const handlePrint = (data: any) => {
     if (data?.authorizationUrl === null) {
@@ -41,26 +68,6 @@ const UserBasepaTable = () => {
       );
     }
   };
-
-  console.log({ data });
-
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
-    wasteSource: false,
-    email: false,
-    permitType: false,
-    phone: false,
-  });
-  const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: 10,
-  });
-
-  const pagination = useMemo(() => {
-    return {
-      pageIndex,
-      pageSize,
-    };
-  }, [pageIndex, pageSize]);
 
   //   const processApproval = () => {};
 
@@ -194,7 +201,7 @@ const UserBasepaTable = () => {
           </div> */}
         </section>
         <DataTableSSR
-          data={data || []}
+          data={data?.content || []}
           pageCount={data?.totalPages}
           totalRecords={data?.totalElements}
           columns={columns}

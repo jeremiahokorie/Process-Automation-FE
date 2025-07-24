@@ -10,18 +10,6 @@ import { ApprovalStatus } from "@/lib/constants";
 import { toast } from "sonner";
 
 const UserRegisteredTable = () => {
-  const [searchText, setSearchText] = useState("");
-  const fetchDataOptions = useMemo(() => {
-    const params: any = {};
-
-    if (searchText) {
-      params.search = searchText;
-    }
-
-    return params;
-  }, [searchText]);
-  const { data, isLoading } = useGetBusiness(fetchDataOptions);
-
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
     businessNumber: false,
   });
@@ -29,6 +17,16 @@ const UserRegisteredTable = () => {
     pageIndex: 0,
     pageSize: 10,
   });
+  const fetchDataOptions = useMemo(() => {
+    const params: any = {
+      page: pageIndex + 1,
+      size: pageSize,
+    };
+
+    return params;
+  }, [pageIndex, pageSize]);
+
+  const { data, isLoading } = useGetBusiness(fetchDataOptions);
 
   const handlePrint = (data: any) => {
     if (data?.authorizationUrl === null) {
@@ -165,13 +163,12 @@ const UserRegisteredTable = () => {
           </div>
         </section>
         <DataTableSSR
-          data={data || []}
+          data={data?.content || []}
           pageCount={data?.totalPages}
           totalRecords={data?.totalElements}
           columns={columns}
           isLoading={isLoading}
           pagination={pagination}
-          setSearchText={setSearchText}
           setPagination={setPagination}
           pageSizeOptions={[5, 10, 20, 30, 50]}
           columnVisibility={columnVisibility}

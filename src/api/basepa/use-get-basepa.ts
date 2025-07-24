@@ -6,7 +6,7 @@ interface IParameters {
   [key: string]: any;
 }
 
-const url = `/environment/getPermits`;
+const url = `/environment/paginated/getPermits`;
 
 export default function useGetBasepa(requestParams: IParameters = {}) {
   return useQuery({

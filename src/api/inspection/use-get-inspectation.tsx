@@ -6,7 +6,7 @@ interface IParameters {
   [key: string]: any;
 }
 
-const url = `/inspection/pending-inspection`;
+const url = `/inspection/paginated/inspection`;
 
 export default function useGetInspection(requestParams: IParameters = {}) {
   return useQuery({

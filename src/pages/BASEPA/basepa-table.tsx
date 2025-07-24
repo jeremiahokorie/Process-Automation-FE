@@ -15,20 +15,25 @@ const BasepaTable = () => {
   const [reject, setReject] = useState(false);
   const [selectedBasepa, setSelectedBasepa] = useState({});
   const [approvalModal, setApprovalModal] = useState(false);
-  const { data, isLoading } = useGetBasepa();
-
-  console.log({ data });
 
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
     wasteSource: false,
     email: false,
     permitType: false,
-    // phone: false,
   });
   const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
     pageIndex: 0,
     pageSize: 10,
   });
+
+  const fetchDataOptions = useMemo(() => {
+    const params: any = {
+      page: pageIndex + 1,
+      size: pageSize,
+    };
+
+    return params;
+  }, [pageIndex, pageSize]);
 
   const pagination = useMemo(() => {
     return {
@@ -36,6 +41,8 @@ const BasepaTable = () => {
       pageSize,
     };
   }, [pageIndex, pageSize]);
+
+  const { data, isLoading } = useGetBasepa(fetchDataOptions);
 
   const handleApprovalModal = useCallback(
     (data: any) => {
@@ -179,7 +186,7 @@ const BasepaTable = () => {
           </div> */}
         </section>
         <DataTableSSR
-          data={data || []}
+          data={data?.content || []}
           pageCount={data?.totalPages}
           totalRecords={data?.totalElements}
           columns={columns}
