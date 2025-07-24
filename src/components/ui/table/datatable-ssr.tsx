@@ -37,6 +37,7 @@ import DatatableSearchInputSSR from "./datatable-search-input";
 // import DatatableStatusFilterSsr from "./datatable-status-filter-ssr";
 import DatatableViewOptions from "./datatable-view-options";
 import { cn } from "@/lib/utils";
+import DataTablePagination from "./datatable-pagination";
 // import DatatableViewOptions from "./datatable-view-options";
 
 interface DataTableProps<TData, TValue> {
@@ -70,8 +71,8 @@ export default function DataTableSSR<TData, TValue>({
   setPagination,
   setSearchText,
   pageCount,
-  // totalRecords,
-  // pageSizeOptions,
+  totalRecords,
+  pageSizeOptions,
   isLoading = false,
   isSearchable = true,
   showFooter = false,
@@ -233,13 +234,13 @@ export default function DataTableSSR<TData, TValue>({
             </TableFooter>
           )}
         </Table>
-        {/* <div className="py-5">
+        <div className="py-5">
           <DataTablePagination
-            totalRecords={totalRecords}
+            totalRecords={totalRecords ?? 0}
             table={table}
             pageSizeOptions={pageSizeOptions}
           />
-        </div> */}
+        </div>
       </div>
     </div>
   );

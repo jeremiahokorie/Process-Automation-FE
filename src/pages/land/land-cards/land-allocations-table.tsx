@@ -24,8 +24,6 @@ const LandAllocationTable = () => {
 
   const { data, isLoading } = useGetAllocations();
 
-  console.log({ data });
-
   const pagination = useMemo(() => {
     return {
       pageIndex,
@@ -47,6 +45,10 @@ const LandAllocationTable = () => {
       {
         accessorKey: "applicantName",
         header: "Applicant Name ",
+        cell: ({ row }) =>
+          row.original.firstName
+            ? `${row.original.title} ${row.original.firstName} ${row.original.lastName}`
+            : "N/A",
       },
       {
         accessorKey: "applicationDate",
@@ -142,11 +144,11 @@ const LandAllocationTable = () => {
         </section>
         <DataTableSSR
           data={data || []}
+          pageCount={data?.totalPages}
+          totalRecords={data?.totalElements}
           columns={columns}
-          pageCount={20}
-          totalRecords={12}
-          pagination={pagination}
           isLoading={isLoading}
+          pagination={pagination}
           setPagination={setPagination}
           pageSizeOptions={[5, 10, 20, 30, 50]}
           columnVisibility={columnVisibility}

@@ -156,11 +156,11 @@ const LandCustomaryTable = () => {
         </section>
         <DataTableSSR
           data={data || []}
+          pageCount={data?.totalPages}
+          totalRecords={data?.totalElements}
           columns={columns}
-          pageCount={20}
-          totalRecords={12}
-          pagination={pagination}
           isLoading={isLoading}
+          pagination={pagination}
           setPagination={setPagination}
           pageSizeOptions={[5, 10, 20, 30, 50]}
           columnVisibility={columnVisibility}

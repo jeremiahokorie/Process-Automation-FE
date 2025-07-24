@@ -189,12 +189,21 @@ const LandStatutory = () => {
                   </div>
                   <div>
                     <TextField
-                      label="Name of Applicant"
-                      name="applicantName"
+                      label="First Name"
+                      name="firstName"
                       control={control}
-                      // icon={<Mail size={18} />}
                       iconPosition="left"
-                      placeholder="Enter applicant name"
+                      placeholder="Enter first name"
+                      className="text-black"
+                    />
+                  </div>
+                  <div>
+                    <TextField
+                      label="Last Name"
+                      name="lastName"
+                      control={control}
+                      iconPosition="left"
+                      placeholder="Enter Last name"
                       className="text-black"
                     />
                   </div>

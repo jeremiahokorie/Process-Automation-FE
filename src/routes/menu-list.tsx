@@ -77,9 +77,8 @@ const SIDENAV_ITEMS: SideNavItemGroup[] = [
         icon: <BsKanban size={20} />,
         submenu: true,
         subMenuItems: [
-          { title: "Statutory Allocation", path: "/ministries/statutory" },
-          { title: "Grand Rent", path: "/ministries/rent" },
-          { title: "C of 0", path: "/ministries/cof0" },
+          { title: "Statutory", path: "/ministries/statutory" },
+          { title: "Customary", path: "/ministries/rent" },
         ],
       },
       {

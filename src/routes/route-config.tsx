@@ -20,7 +20,6 @@ import GrandRent from "@/pages/land/GrandRent";
 import LoginWithBIRS from "@/pages/login/login-with-birs";
 import Dashboard from "@/pages/Home";
 import StatutoryTable from "@/pages/land/allocation";
-import GrantTable from "@/pages/land/grant-table";
 import OccupancyTable from "@/pages/land/occupancy-table";
 import BASEPA from "@/pages/BASEPA";
 import RenewPermit from "@/pages/BASEPA/renew-permit";
@@ -33,6 +32,7 @@ import Inspection from "@/pages/inspection";
 import LandStatutory from "@/pages/land/statutory/statutory";
 import Customary from "@/pages/land/statutory/customary";
 import ChangePassword from "@/pages/Change-Password";
+import AdminCustomaryTable from "@/pages/land/admin-customary-table";
 
 const routeConfig = [
   {
@@ -136,7 +136,7 @@ const routeConfig = [
       },
       {
         path: "ministries/rent",
-        element: <GrantTable />,
+        element: <AdminCustomaryTable />,
       },
       {
         path: "ministries/cof0",

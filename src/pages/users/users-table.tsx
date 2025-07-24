@@ -13,12 +13,22 @@ import { useMemo, useState } from "react";
 
 const UsersTable = () => {
   const { onModalOpen, onEdit } = useGlobalProvider();
-  const { data, isLoading } = useGetUsers();
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>();
   const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
     pageIndex: 0,
     pageSize: 10,
   });
+
+  const fetchDataOptions = useMemo(() => {
+    const params: any = {
+      page: pageIndex + 1,
+      size: pageSize,
+    };
+
+    return params;
+  }, [pageIndex, pageSize]);
+
+  const { data, isLoading } = useGetUsers(fetchDataOptions);
 
   const pagination = useMemo(() => {
     return {
@@ -97,7 +107,7 @@ const UsersTable = () => {
         },
       },
     ],
-    [],
+    [onEdit],
   );
 
   return (
@@ -122,9 +132,9 @@ const UsersTable = () => {
       </section>
       <div>
         <DataTableSSR
-          data={data || []}
-          totalRecords={100}
-          pageCount={12}
+          data={data?.content || []}
+          pageCount={data?.totalPages}
+          totalRecords={data?.totalElements}
           columns={columns}
           isLoading={isLoading}
           pagination={pagination}

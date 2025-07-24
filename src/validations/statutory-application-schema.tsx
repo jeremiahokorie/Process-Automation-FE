@@ -88,10 +88,19 @@ export const LandApplicationFormSchema = z
 
     titleOther: z.string().optional(),
 
-    applicantName: z
+    firstName: z
       .string()
-      .min(2, "Name must be at least 2 characters")
-      .max(100, "Name must be less than 100 characters")
+      .min(2, "First Name must be at least 2 characters")
+      .max(100, "First must be less than 100 characters")
+      .regex(
+        /^[a-zA-Z\s'-]+$/,
+        "Name can only contain letters, spaces, hyphens, and apostrophes",
+      ),
+
+    lastName: z
+      .string()
+      .min(2, "Last Name must be at least 2 characters")
+      .max(100, "Last must be less than 100 characters")
       .regex(
         /^[a-zA-Z\s'-]+$/,
         "Name can only contain letters, spaces, hyphens, and apostrophes",

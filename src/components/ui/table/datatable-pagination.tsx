@@ -28,7 +28,7 @@ export default function DataTablePagination<TData>({
 }: DataTablePaginationProps<TData>) {
   const pageRange = paginationRange({
     totalPage: table.getPageCount(),
-    page: table.getState().pagination.pageIndex + 1,
+    page: table.getState().pagination.pageIndex,
     siblings: 1,
   });
   return (
