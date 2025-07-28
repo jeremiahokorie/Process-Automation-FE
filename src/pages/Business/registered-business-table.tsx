@@ -21,7 +21,7 @@ const RegisteredBusinessTable = () => {
   });
   const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
     pageIndex: 0,
-    pageSize: 10,
+    pageSize: 100,
   });
 
   const pagination = useMemo(() => {
@@ -168,7 +168,7 @@ const RegisteredBusinessTable = () => {
           </div> */}
         </section>
         <DataTableSSR
-          data={data?.content || []}
+          data={data || []}
           pageCount={data?.totalPages}
           totalRecords={data?.totalElements}
           columns={columns}

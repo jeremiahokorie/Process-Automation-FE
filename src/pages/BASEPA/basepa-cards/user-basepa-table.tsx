@@ -15,10 +15,11 @@ const UserBasepaTable = () => {
     email: false,
     permitType: false,
     phone: false,
+    isPayed: false,
   });
   const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
     pageIndex: 0,
-    pageSize: 10,
+    pageSize: 100,
   });
 
   const fetchDataOptions = useMemo(() => {
@@ -127,6 +128,10 @@ const UserBasepaTable = () => {
         header: "Payment Made",
       },
       {
+        accessorKey: "applicationDate",
+        header: "Application Date",
+      },
+      {
         accessorKey: "status",
         header: "Status",
         cell: ({ row }) =>
@@ -147,10 +152,6 @@ const UserBasepaTable = () => {
           ) : (
             ""
           ),
-      },
-      {
-        accessorKey: "applicationDate",
-        header: "Application Date",
       },
       {
         header: "...",
@@ -201,7 +202,7 @@ const UserBasepaTable = () => {
           </div> */}
         </section>
         <DataTableSSR
-          data={data?.content || []}
+          data={data || []}
           pageCount={data?.totalPages}
           totalRecords={data?.totalElements}
           columns={columns}

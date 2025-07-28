@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-table";
 import { useMemo, useState } from "react";
 import useGetAllocations from "@/api/land/use-get-allocations";
+import { ApprovalStatus } from "@/lib/constants";
 // import AllocationModal from "./allocation-modal";
 
 const StatutoryTable = () => {
@@ -19,6 +20,7 @@ const StatutoryTable = () => {
     nationality: false,
     plotType: false,
     isLandDeveloped: false,
+    townOrArea: false,
   });
   const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
     pageIndex: 0,
@@ -117,28 +119,28 @@ const StatutoryTable = () => {
         cell: ({ row }) =>
           row.original.isLandDeveloped === true ? "Yes" : "No",
       },
-      // {
-      //   accessorKey: "status",
-      //   header: "Status",
-      //   cell: ({ row }) =>
-      //     row.original.status === ApprovalStatus.approved ? (
-      //       <span style={{ color: "#10B981" }}>APPROVED</span>
-      //     ) : row.original.status === ApprovalStatus.pending ? (
-      //       <span style={{ color: "#FFA500" }}>PENDING</span>
-      //     ) : row.original.status === ApprovalStatus.rejected ? (
-      //       <span style={{ color: "#EF4444" }}>REJECTED</span>
-      //     ) : row.original.status === ApprovalStatus.under_review ? (
-      //       <span style={{ color: "#3B82F6" }}>UNDER REVIEW</span>
-      //     ) : row.original.status === ApprovalStatus.cancelled ? (
-      //       <span style={{ color: "#6B7280" }}>CANCELLED</span>
-      //     ) : row.original.status === ApprovalStatus.reviewed ? (
-      //       <span style={{ color: "#7C3AED" }}>REVIEWED</span>
-      //     ) : row.original.status === ApprovalStatus.verified ? (
-      //       <span style={{ color: "#047857" }}>VERIFIED</span>
-      //     ) : (
-      //       ""
-      //     ),
-      // },
+      {
+        accessorKey: "status",
+        header: "Status",
+        cell: ({ row }) =>
+          row.original.status === ApprovalStatus.approved ? (
+            <span style={{ color: "#10B981" }}>APPROVED</span>
+          ) : row.original.status === ApprovalStatus.pending ? (
+            <span style={{ color: "#FFA500" }}>PENDING</span>
+          ) : row.original.status === ApprovalStatus.rejected ? (
+            <span style={{ color: "#EF4444" }}>REJECTED</span>
+          ) : row.original.status === ApprovalStatus.under_review ? (
+            <span style={{ color: "#3B82F6" }}>UNDER REVIEW</span>
+          ) : row.original.status === ApprovalStatus.cancelled ? (
+            <span style={{ color: "#6B7280" }}>CANCELLED</span>
+          ) : row.original.status === ApprovalStatus.reviewed ? (
+            <span style={{ color: "#7C3AED" }}>REVIEWED</span>
+          ) : row.original.status === ApprovalStatus.verified ? (
+            <span style={{ color: "#047857" }}>VERIFIED</span>
+          ) : (
+            ""
+          ),
+      },
       // {
       //   accessorKey: "createdAt",
       //   header: "Created Date",

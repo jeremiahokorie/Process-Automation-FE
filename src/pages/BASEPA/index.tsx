@@ -17,7 +17,7 @@ const BASEPA = () => {
                 <div>
                   <h1 className="text-xl font-bold text-gray-900">BASEPA</h1>
                   <p className="text-sm text-gray-500">
-                    Statutory Allocation Portal
+                    Bauchi State Environment Protection Agency
                   </p>
                 </div>
               </div>
