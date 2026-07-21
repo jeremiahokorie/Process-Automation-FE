@@ -112,7 +112,7 @@ const UsersTable = () => {
 
   return (
     <div>
-      <section className="my-5 flex justify-between">
+      <section className="my-5 flex justify-between bg-gray-100">
         <div>
           <h2 className="text-2xl font-semibold">
             Manage All Registered Users
