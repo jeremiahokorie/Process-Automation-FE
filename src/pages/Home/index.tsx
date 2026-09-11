@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import useGetDashboardSummary from "@/api/dashboard/use-get-dashboard";
 import { useNavigate } from "react-router-dom";
+import useAuthStore from "@/stores/user-store";
 
 interface StatCardProps {
   title: string;
@@ -34,6 +35,9 @@ interface QuickActionProps {
 export default function GovernmentDashboard() {
   const { data, isLoading } = useGetDashboardSummary();
   const navigate = useNavigate();
+  const role =
+    useAuthStore((state) => state.role) || localStorage.getItem("role");
+  const isAdmin = role === "ADMIN" || role === "SUPERADMIN";
 
   const StatCard: React.FC<StatCardProps> = ({
     title,
@@ -113,7 +117,7 @@ export default function GovernmentDashboard() {
           <div className="flex justify-between items-center py-6">
             <div>
               <h1 className="text-2xl font-bold text-gray-900">
-                Bauchi State Government Dashboard
+                Abia State Government Dashboard
               </h1>
               <p className="text-gray-600 mt-1">
                 Administrative Overview & Analytics
@@ -135,38 +139,40 @@ export default function GovernmentDashboard() {
 
       <div className=" mx-auto px-4 sm:px-6 lg:px-1 py-8">
         {/* Summary Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <StatCard
-            title="Total Pending Applications"
-            value={totalPending || "N/A"}
-            icon={Clock}
-            color="bg-gradient-to-r from-orange-500 to-red-500"
-            subtitle="Across all departments"
-          />
-          <StatCard
-            title="Total Approved Items"
-            value={totalApproved || "N/A"}
-            icon={CheckCircle}
-            color="bg-gradient-to-r from-green-500 to-green-600"
-            trend={12}
-            subtitle="This month"
-          />
-          <StatCard
-            title="Registered Businesses"
-            value={data?.totalRegisteredBusiness || "N/A"}
-            icon={Building}
-            color="bg-gradient-to-r from-blue-500 to-blue-600"
-            trend={8}
-            subtitle="Active registrations"
-          />
-          <StatCard
-            title="Total Rejections"
-            value={data?.totalRejectedCofO || "N/A"}
-            icon={XCircle}
-            color="bg-gradient-to-r from-gray-500 to-gray-600"
-            subtitle="Requires review"
-          />
-        </div>
+        {isAdmin && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <StatCard
+              title="Total Pending Applications"
+              value={totalPending || "0"}
+              icon={Clock}
+              color="bg-gradient-to-r from-orange-500 to-red-500"
+              subtitle="Across all departments"
+            />
+            <StatCard
+              title="Total Approved Items"
+              value={totalApproved || "0"}
+              icon={CheckCircle}
+              color="bg-gradient-to-r from-green-500 to-green-600"
+              trend={12}
+              subtitle="This month"
+            />
+            <StatCard
+              title="Registered Businesses"
+              value={data?.totalRegisteredBusiness || "0"}
+              icon={Building}
+              color="bg-gradient-to-r from-blue-500 to-blue-600"
+              trend={8}
+              subtitle="Active registrations"
+            />
+            <StatCard
+              title="Total Rejections"
+              value={data?.totalRejectedCofO || "0"}
+              icon={XCircle}
+              color="bg-gradient-to-r from-gray-500 to-gray-600"
+              subtitle="Requires review"
+            />
+          </div>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Main Content */}

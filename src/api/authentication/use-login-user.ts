@@ -18,7 +18,6 @@ const useLoginUser = () => {
     mutationFn: async (requestPayload: RequestPayload) => {
       try {
         const res = await HTTP.post("/auth/login", requestPayload);
-
         return res;
       } catch (error) {
         return Promise.reject(error);
@@ -28,15 +27,31 @@ const useLoginUser = () => {
       const { token, ...rest } = res.data.data;
       setAuthTokenHTTP(token);
       const decodedToken = jwtDecode(token) as any;
-      localStorage.setItem("firstName", decodedToken.firstName);
-      localStorage.setItem("lastName", decodedToken.lastName);
-      localStorage.setItem("email", decodedToken.email);
-      localStorage.setItem("authorities", decodedToken.roles);
+
+      const rawRoles = decodedToken?.roles ?? decodedToken?.authorities ?? [];
+      const normalizedRoles = Array.isArray(rawRoles)
+        ? rawRoles.map((r: any) => (typeof r === "string" ? r : r?.authority)).filter(Boolean)
+        : typeof rawRoles === "string"
+          ? [rawRoles]
+          : [];
+
+      const primaryRole = normalizedRoles[0] ?? "";
+
+      localStorage.setItem("firstName", decodedToken.firstName ?? "");
+      localStorage.setItem("lastName", decodedToken.lastName ?? "");
+      localStorage.setItem("email", decodedToken.email ?? "");
+      localStorage.setItem("phone", decodedToken.phone ?? "");
+      localStorage.setItem("authorities", JSON.stringify(normalizedRoles));
+      localStorage.setItem("role", primaryRole);
+
       addUserToStore({
         token,
+        role: primaryRole,
+        roles: normalizedRoles,
         ...rest,
         ...decodedToken,
       } as any);
+
       queryClient.invalidateQueries();
     },
     onError: (err: any) => {

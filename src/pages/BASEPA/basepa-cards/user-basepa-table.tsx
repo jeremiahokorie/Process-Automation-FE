@@ -24,7 +24,7 @@ const UserBasepaTable = () => {
 
   const fetchDataOptions = useMemo(() => {
     const params: any = {
-      page: pageIndex + 1,
+      page: pageIndex,
       size: pageSize,
     };
 
@@ -186,7 +186,7 @@ const UserBasepaTable = () => {
       <section>
         <section className="my-5 flex justify-between">
           <div>
-            <h2 className="text-2xl font-semibold">BASEPA Table</h2>
+            <h2 className="text-2xl font-semibold">ASEPA Table</h2>
           </div>
           {/* 
           <div className="flex gap-3">
@@ -202,7 +202,7 @@ const UserBasepaTable = () => {
           </div> */}
         </section>
         <DataTableSSR
-          data={data || []}
+          data={data?.content || []}
           pageCount={data?.totalPages}
           totalRecords={data?.totalElements}
           columns={columns}

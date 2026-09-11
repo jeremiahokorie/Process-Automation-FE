@@ -1,5 +1,5 @@
 import { useState } from "react";
-import logo from "../../public/logo.jpeg";
+import logo from "../../public/abia_logo.png";
 import { HiOutlineMenuAlt3 } from "react-icons/hi";
 import { Link, useNavigate } from "react-router-dom";
 import { Mail } from "lucide-react";

@@ -84,7 +84,7 @@ const GrandRent = () => {
         </h1>
         <p className="text-gray-600">
           Pay your annual Grand Rent to maintain legal occupation of state-owned
-          property in Bauchi State
+          property in Abia State
         </p>
       </div>
       <form onSubmit={handleSubmit(processForm)} className="space-y-6">

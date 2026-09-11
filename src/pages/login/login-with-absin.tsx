@@ -14,7 +14,7 @@ import { Link, useNavigate } from "react-router-dom";
 
 export default function LoginWithBIRS() {
   // const year = new Date().getFullYear()
-  const stateName = "Bauchi State";
+  const stateName = "Abia State";
   const navigate = useNavigate();
   const { control, handleSubmit } = useForm<LoginWithBirsInputs>({
     resolver: zodResolver(LoginWithBIRSSchema),
@@ -43,7 +43,7 @@ export default function LoginWithBIRS() {
       <div className="absolute opacity-5 w-full h-full flex items-center justify-center pointer-events-none z-0">
         <div
           className="w-3/4 h-3/4 bg-contain bg-center bg-no-repeat"
-          style={{ backgroundImage: "url('/logo.jpeg')" }}
+          style={{ backgroundImage: "url('/abia_logo.png')" }}
         ></div>
       </div>
 
@@ -53,7 +53,7 @@ export default function LoginWithBIRS() {
           <div className="flex items-center space-x-3">
             <div
               className="h-12 w-12 bg-contain bg-center bg-no-repeat"
-              style={{ backgroundImage: "url('/logo.jpeg" }}
+              style={{ backgroundImage: "url('/abia_logo.png')" }}
             ></div>
             <div>
               <h1 className="text-xl font-bold text-white">{stateName}</h1>
@@ -80,12 +80,12 @@ export default function LoginWithBIRS() {
             <div className="mb-4">
               <div>
                 <TextField
-                  label="BIRS Number"
+                  label="ABSIN Number"
                   name="birsNumber"
                   control={control}
                   icon={<Mail size={18} />}
                   iconPosition="left"
-                  placeholder="Enter your BIRS Number"
+                  placeholder="Enter your ABSIN Number"
                   className="text-black"
                 />
               </div>

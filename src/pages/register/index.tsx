@@ -14,7 +14,7 @@ export default function RegistrationPage() {
   const [showPassword, setShowPassword] = useState(false);
 
   // State name - replace with actual state name
-  const stateName = "Bauchi State";
+  const stateName = "Abia State";
 
   const handleShowPassword = () => {
     setShowPassword(!showPassword);
@@ -52,7 +52,7 @@ export default function RegistrationPage() {
       <div className="absolute opacity-5 w-full h-full flex items-center justify-center pointer-events-none z-0">
         <div
           className="w-3/4 h-3/4 bg-contain bg-center bg-no-repeat"
-          style={{ backgroundImage: "url('/logo.jpeg')" }}
+          style={{ backgroundImage: "url('/abia_logo.png')" }}
         ></div>
       </div>
 
@@ -62,7 +62,7 @@ export default function RegistrationPage() {
           <div className="flex items-center space-x-3">
             <div
               className="h-12 w-12 bg-contain bg-center bg-no-repeat"
-              style={{ backgroundImage: "url('/logo.jpeg')" }}
+              style={{ backgroundImage: "url('/abia_logo.png')" }}
             ></div>
             <div>
               <h1 className="text-xl font-bold text-white">{stateName}</h1>

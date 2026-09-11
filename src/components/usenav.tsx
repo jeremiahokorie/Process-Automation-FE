@@ -20,7 +20,8 @@ export default function UserNav() {
   const navigate = useNavigate();
   const firstName = localStorage.getItem("firstName")!;
   const lastName = localStorage.getItem("lastName")!;
-  const email = localStorage.getItem("email")!;
+  const role =
+    useAuthStore((state) => state.role) || localStorage.getItem("role") || "";
 
   return (
     <DropdownMenu>
@@ -41,8 +42,12 @@ export default function UserNav() {
               {" "}
               {firstName?.toUpperCase()} {lastName.toUpperCase()}{" "}
             </p>
-            <p className="text-xs leading-none text-muted-foreground">
+            <br />
+            {/* <p className="text-xs leading-none text-muted-foreground">
               {email}
+            </p> */}
+            <p className="text-xs leading-none text-muted-foreground">
+              Role: {role}
             </p>
           </div>
         </DropdownMenuLabel>

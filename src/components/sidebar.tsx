@@ -5,15 +5,12 @@ import SideBarMenuGroup from "./sidebar-menu-group";
 import { cn } from "@/lib/utils";
 import SIDENAV_ITEMS from "@/routes/menu-list";
 import IdleTimerModal from "./idle-timer-modal";
-// import logoSvg from "../../public/etzLogo.webp";
-// import { DropdownMenu, DropdownMenuTrigger } from "./ui/dropdown-menu";
-// import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
-// import useAuthStore from "@/stores/user-store";
+import useAuthStore from "@/stores/user-store";
 
 function SideBar() {
   // const { modalIsOpen } = useGlobalProvider();
   const { toggleCollapse } = useSideBarToggle();
-  // const role = useAuthStore((state) => state.role);
+  const role = useAuthStore((state) => state.role);
   // const userEmail = localStorage.getItem("email");
   // const firstName = localStorage.getItem("firstName")!;
   // const lastName = localStorage.getItem("lastName")!;
@@ -38,14 +35,14 @@ function SideBar() {
       >
         {/* {mounted && <h2>LOGO</h2>} */}
         <div className="flex items-center gap-2">
-          <img src="/logo.jpeg" alt="logo" className="h-8 w-8" />
+          <img src="/abia_logo.png" alt="logo" className="h-8 w-8" />
           <div
             className={cn("min-w-max text-sidebar-foreground", {
               hidden: toggleCollapse,
             })}
           >
             <h3 className="text-2xl font-thin leading-5">
-              Bauchi<span className="font-extrabold">State MDA</span>
+              Abia<span className="font-extrabold">State </span>
             </h3>
           </div>
         </div>
@@ -59,9 +56,35 @@ function SideBar() {
         )}
       >
         <div className="flex flex-col gap-2 px-4">
-          {SIDENAV_ITEMS.map((item: any) => {
-            return <SideBarMenuGroup key={item.title} menuGroup={item} />;
-          })}
+          {SIDENAV_ITEMS.filter((item: any) =>
+            role === "USER" ? item.title !== "Admin" : true,
+          )
+            .map((item: any) => {
+              if (item.title === "Users") {
+                return {
+                  ...item,
+                  menuList: item.menuList.filter((menu: any) =>
+                    menu.path === "/wards/submit" ? role === "USER" : true,
+                  ),
+                };
+              }
+
+              if (item.title === "Admin") {
+                return {
+                  ...item,
+                  menuList: item.menuList.filter((menu: any) =>
+                    menu.path === "/wards/dashboard"
+                      ? role === "SUPERADMIN"
+                      : true,
+                  ),
+                };
+              }
+
+              return item;
+            })
+            .map((item: any) => {
+              return <SideBarMenuGroup key={item.title} menuGroup={item} />;
+            })}
         </div>
       </nav>
       <IdleTimerModal />

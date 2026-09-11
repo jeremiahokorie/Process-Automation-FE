@@ -6,7 +6,8 @@ interface IParameters {
   [key: string]: any;
 }
 
-const url = `/auth/paginated/users`;
+//const url = `/auth/users`;
+ const url = `/auth/paginated/users`;
 
 export default function useGetUsers(requestParams: IParameters = {}) {
   return useQuery({

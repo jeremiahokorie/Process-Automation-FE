@@ -15,9 +15,9 @@ const BASEPA = () => {
               <div className="flex items-center space-x-2">
                 <Building2 className="h-8 w-8 text-green-600" />
                 <div>
-                  <h1 className="text-xl font-bold text-gray-900">BASEPA</h1>
+                  <h1 className="text-xl font-bold text-gray-900">ASEPA</h1>
                   <p className="text-sm text-gray-500">
-                    Bauchi State Environment Protection Agency
+                    Abia State Environment Protection Agency
                   </p>
                 </div>
               </div>

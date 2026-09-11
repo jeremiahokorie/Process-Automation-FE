@@ -24,4 +24,5 @@ export enum MemberAction {
 export enum EntityType {
   MDA = "MDA",
   USERS = "USERS",
+  LGA_WARD = "LGA_WARD",
 }

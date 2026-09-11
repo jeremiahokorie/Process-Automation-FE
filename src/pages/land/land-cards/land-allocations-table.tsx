@@ -50,12 +50,12 @@ const LandAllocationTable = () => {
         cell: ({ row }) =>
           row.original.firstName
             ? `${row.original.title} ${row.original.firstName} ${row.original.lastName}`
-            : "N/A",
+            : "0",
       },
       {
         accessorKey: "applicationDate",
         header: "Applicant Date",
-        cell: ({ row }) => row.original.applicationDate || "N/A",
+        cell: ({ row }) => row.original.applicationDate || "0",
       },
       {
         accessorKey: "applicationFeeAmount",

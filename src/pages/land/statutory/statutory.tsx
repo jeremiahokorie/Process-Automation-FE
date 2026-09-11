@@ -771,9 +771,9 @@ const LandStatutory = () => {
                   SWORN DECLARATION BY APPLICANT: do here by solemnly sincerely
                   declare and say that the information given on this application
                   is correct to the best of my knowledge, information and belief
-                  and I hereby solemnly undertake to surrender to the Bauchi
-                  State Government any plot of Land that may be allocated to me
-                  in response to this application if is discovered that the
+                  and I hereby solemnly undertake to surrender to the Abia State
+                  Government any plot of Land that may be allocated to me in
+                  response to this application if is discovered that the
                   information given is not correct of if fall or neglect to
                   develop the said and within the time prescribe by the
                   Government. I

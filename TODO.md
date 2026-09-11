@@ -1,0 +1,8 @@
+- [ ] Add ward activity API module (`types`, get reports, mutate report, get dashboard summary, get wards)
+- [ ] Extend query keys with ward activity keys
+- [ ] Add `/wards/submit` page for `WARD_LEADER` (form + own reports + loading/empty states)
+- [ ] Add `/wards/dashboard` page for `REPRESENTATIVE` (summary cards + filters + ledger + inline status update)
+- [ ] Add new routes in `src/routes/route-config.tsx`
+- [ ] Enforce role gating for new routes in `src/routes/protected-route.tsx`
+- [ ] Add role-aware sidebar entries in `src/routes/menu-list.tsx`
+- [ ] Run build/type-check and fix any issues

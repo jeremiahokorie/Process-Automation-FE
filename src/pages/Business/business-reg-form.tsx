@@ -124,8 +124,8 @@ const BusinessRegistrationForm = () => {
             Business Registration
           </h1>
           <p className="text-gray-600">
-            Register your business with the Bauchi State Government. Fill out
-            the form below with your business details.
+            Register your business with the Abia State Government. Fill out the
+            form below with your business details.
           </p>
         </div>
 

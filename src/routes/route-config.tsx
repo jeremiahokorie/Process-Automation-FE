@@ -17,7 +17,7 @@ import Land from "@/pages/land";
 import GrandRent from "@/pages/land/GrandRent";
 // import COF0 from "@/pages/land/cof0";
 // import StatutoryAllocation from "@/pages/land/statutory-allocation";
-import LoginWithBIRS from "@/pages/login/login-with-birs";
+import LoginWithBIRS from "@/pages/login/login-with-absin";
 import Dashboard from "@/pages/Home";
 import StatutoryTable from "@/pages/land/allocation";
 import OccupancyTable from "@/pages/land/occupancy-table";
@@ -33,6 +33,11 @@ import LandStatutory from "@/pages/land/statutory/statutory";
 import Customary from "@/pages/land/statutory/customary";
 import ChangePassword from "@/pages/Change-Password";
 import AdminCustomaryTable from "@/pages/land/admin-customary-table";
+import LGA from "@/pages/lga";
+import ApplyAbiaIdPage from "@/pages/abia-id/apply";
+import MyAbiaIdApplicationsPage from "@/pages/abia-id/my-applications";
+import WardSubmitPage from "@/pages/wards/submit";
+import WardsDashboardPage from "@/pages/wards/dashboard";
 
 const routeConfig = [
   {
@@ -55,7 +60,7 @@ const routeConfig = [
       },
       {
         // index: true,
-        path: "/login-with-birs",
+        path: "/login-with-absin",
         element: <LoginWithBIRS />,
       },
       {
@@ -155,7 +160,7 @@ const routeConfig = [
         element: <ApplyPermit />,
       },
       {
-        path: "/basepa-table",
+        path: "/asepa-table",
         element: <BasepaTable />,
       },
       {
@@ -163,11 +168,11 @@ const routeConfig = [
         element: <ReportGeneratorPage />,
       },
       {
-        path: "/birs",
+        path: "/absin",
         element: <BIRS />,
       },
       {
-        path: "/oag-bauchi",
+        path: "/oag-abia",
         element: <OAGBauchi />,
       },
       {
@@ -175,8 +180,28 @@ const routeConfig = [
         element: <Inspection />,
       },
       {
+        path: "/lga-wards",
+        element: <LGA />,
+      },
+      {
         path: "/change-password",
         element: <ChangePassword />,
+      },
+      {
+        path: "/services/abia-id",
+        element: <ApplyAbiaIdPage />,
+      },
+      {
+        path: "/services/abia-id/my-applications",
+        element: <MyAbiaIdApplicationsPage />,
+      },
+      {
+        path: "/wards/submit",
+        element: <WardSubmitPage />,
+      },
+      {
+        path: "/wards/dashboard",
+        element: <WardsDashboardPage />,
       },
     ],
   },

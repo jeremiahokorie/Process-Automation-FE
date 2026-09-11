@@ -6,7 +6,7 @@ export default function LandingPage() {
   const navigate = useNavigate();
   const [hoveredButton, setHoveredButton] = useState(null);
 
-  const stateName = "Bauchi State";
+  const stateName = "Abia State";
 
   return (
     <div className="relative min-h-screen flex flex-col overflow-hidden bg-gradient-to-br">
@@ -17,7 +17,7 @@ export default function LandingPage() {
       <div className="absolute opacity-5 w-full h-full flex items-center justify-center pointer-events-none z-0">
         <div
           className="w-3/4 h-3/4 bg-contain bg-center bg-no-repeat"
-          style={{ backgroundImage: "url('/logo.jpeg')" }}
+          style={{ backgroundImage: "url('/abia_logo.png')" }}
         ></div>
       </div>
 
@@ -28,7 +28,7 @@ export default function LandingPage() {
           <div className="flex items-center space-x-4">
             <div
               className="h-16 w-16 bg-contain bg-center bg-no-repeat"
-              style={{ backgroundImage: "url('/logo.jpeg')" }}
+              style={{ backgroundImage: "url('/abia_logo.png')" }}
             ></div>
             <div>
               <h2 className="text-lg font-semibold text-green-800">
@@ -75,7 +75,8 @@ export default function LandingPage() {
             {/* Left side - welcome message */}
             <div className="w-full md:w-1/2 p-12 flex flex-col justify-center">
               <h1 className="text-4xl md:text-5xl font-bold text-green-900 mb-4">
-                Welcome to {stateName} MDA's Process Automation Portal
+                Welcome to the {stateName} Business Process Automation (BPA)
+                Portal
               </h1>
               <p className="text-xl text-green-700 mb-8 max-w-lg">
                 Streamlining government services for citizens and businesses
@@ -104,12 +105,12 @@ export default function LandingPage() {
                       ? "bg-green-700 shadow-lg"
                       : "hover:bg-green-700"
                   }`}
-                  onClick={() => navigate("login-with-birs")}
+                  onClick={() => navigate("login-with-absin")}
                   //   onMouseEnter={() => setHoveredButton("login")}
                   onMouseLeave={() => setHoveredButton(null)}
                 >
                   <LogIn className="mr-2 h-5 w-5" />
-                  Login with BIRS
+                  Login with ABSIN
                   <ChevronRight className="ml-2 h-4 w-4" />
                 </button>
 

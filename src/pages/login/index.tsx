@@ -12,7 +12,7 @@ import useLoginUser from "@/api/authentication/use-login-user";
 
 export default function Login() {
   // const year = new Date().getFullYear()
-  const stateName = "Bauchi State";
+  const stateName = "Abia State";
   // const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const { control, handleSubmit } = useForm<LoginInputs>({
@@ -42,7 +42,7 @@ export default function Login() {
       <div className="absolute opacity-5 w-full h-full flex items-center justify-center pointer-events-none z-0">
         <div
           className="w-3/4 h-3/4 bg-contain bg-center bg-no-repeat"
-          style={{ backgroundImage: "url('/logo.jpeg')" }}
+          style={{ backgroundImage: "url('/abia_logo.png')" }}
         ></div>
       </div>
 
@@ -52,7 +52,7 @@ export default function Login() {
           <div className="flex items-center space-x-3">
             <div
               className="h-12 w-12 bg-contain bg-center bg-no-repeat"
-              style={{ backgroundImage: "url('/logo.jpeg" }}
+              style={{ backgroundImage: "url('/abia_logo.png')" }}
             ></div>
             <div>
               <h1 className="text-xl font-bold text-white">{stateName}</h1>

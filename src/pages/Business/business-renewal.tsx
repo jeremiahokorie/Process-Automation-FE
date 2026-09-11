@@ -121,7 +121,7 @@ const BusinessRenewal = () => {
           </h1>
           <p className="text-gray-600">
             Renew your existing business registration to continue operating
-            legally in Bauchi State.
+            legally in Abia State.
           </p>
         </div>
 

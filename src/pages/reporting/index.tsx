@@ -59,6 +59,7 @@ export default function ReportGeneratorPage(): JSX.Element {
   //     }
   //   );
   // };
+
   const processForm: SubmitHandler<ReportSchemaInputs> = async (data) => {
     console.log({ data });
     const requestPayload = {

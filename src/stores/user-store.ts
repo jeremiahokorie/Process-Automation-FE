@@ -8,6 +8,7 @@ type TState = {
   token: string;
   refreshToken: string;
   isAuthenticated: boolean;
+  role: string;
 };
 
 type TAction = {
@@ -20,6 +21,7 @@ const initialState: TState = {
   token: "",
   refreshToken: "",
   isAuthenticated: false,
+  role: "",
 };
 
 const useAuthStore = create<TState & TAction>()(
@@ -32,6 +34,7 @@ const useAuthStore = create<TState & TAction>()(
             set((state) => {
               state.token = payload.token;
               state.refreshToken = payload.refreshToken;
+              state.role = payload.role || "";
               state.isAuthenticated = true;
             }),
           reset: () => {

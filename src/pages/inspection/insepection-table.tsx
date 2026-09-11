@@ -40,7 +40,7 @@ const InspectionTable = () => {
 
   const fetchDataOptions = useMemo(() => {
     const params: any = {
-      page: pageIndex + 1,
+      page: pageIndex,
       size: pageSize,
     };
 
@@ -156,7 +156,8 @@ const InspectionTable = () => {
           </div>
         </section>
         <DataTableSSR
-          data={data || []}
+          // data={data || []}
+          data={data?.content || []}
           pageCount={data?.totalPages}
           totalRecords={data?.totalElements}
           columns={columns}

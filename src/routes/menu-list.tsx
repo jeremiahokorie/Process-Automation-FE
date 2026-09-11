@@ -9,6 +9,7 @@ import {
   Factory,
   ReceiptPoundSterlingIcon,
   InspectionPanel,
+  ShieldCheck,
 } from "lucide-react";
 import { BsKanban } from "react-icons/bs";
 
@@ -32,18 +33,28 @@ const SIDENAV_ITEMS: SideNavItemGroup[] = [
         icon: <Building2 size={20} />,
       },
       {
-        title: "BASEPA",
+        title: "ASEPA",
         path: "/BASEPA",
         icon: <Building2 size={20} />,
       },
+      // {
+      //   title: "OAG Abia State",
+      //   path: "/oag-abia",
+      //   icon: <Building2 size={20} />,
+      // },
+      // {
+      //   title: "ABSIN",
+      //   path: "/absin",
+      //   icon: <Building2 size={20} />,
+      // },
       {
-        title: "OAG Bauchi",
-        path: "/oag-bauchi",
+        title: "ABSIN",
+        path: "/services/abia-id",
         icon: <Building2 size={20} />,
       },
       {
-        title: "BIRS",
-        path: "/birs",
+        title: "Ward Submit",
+        path: "/wards/submit",
         icon: <Building2 size={20} />,
       },
     ],
@@ -67,8 +78,8 @@ const SIDENAV_ITEMS: SideNavItemGroup[] = [
         icon: <BriefcaseBusiness size={20} />,
       },
       {
-        title: "Manage BASEPA",
-        path: "/basepa-table",
+        title: "Manage ASEPA",
+        path: "/asepa-table",
         icon: <Factory size={20} />,
       },
       {
@@ -90,6 +101,21 @@ const SIDENAV_ITEMS: SideNavItemGroup[] = [
         title: "Inspection",
         path: "/inspection",
         icon: <InspectionPanel size={20} />,
+      },
+      {
+        title: "Roles and Permission",
+        path: "/roles",
+        icon: <ShieldCheck size={20} />,
+      },
+      {
+        title: "LGA and Wards",
+        path: "/lga-wards",
+        icon: <Building2 size={20} />,
+      },
+      {
+        title: "Ward Dashboard",
+        path: "/wards/dashboard",
+        icon: <Building2 size={20} />,
       },
     ],
   },

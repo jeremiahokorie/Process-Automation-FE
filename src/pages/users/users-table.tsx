@@ -21,7 +21,7 @@ const UsersTable = () => {
 
   const fetchDataOptions = useMemo(() => {
     const params: any = {
-      page: pageIndex + 1,
+      page: pageIndex,
       size: pageSize,
     };
 

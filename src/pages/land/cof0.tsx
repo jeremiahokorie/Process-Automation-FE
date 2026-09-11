@@ -224,7 +224,7 @@ const COF0 = () => {
           </h1>
           <p className="mt-2 text-lg text-gray-600">
             Obtain your Certificate of Occupancy to establish legal right to
-            occupy and develop land in Bauchi State
+            occupy and develop land in Abia State
           </p>
         </div>
 

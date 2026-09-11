@@ -21,7 +21,7 @@ const RegisteredBusinessTable = () => {
   });
   const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
     pageIndex: 0,
-    pageSize: 100,
+    pageSize: 10,
   });
 
   const pagination = useMemo(() => {
@@ -33,7 +33,7 @@ const RegisteredBusinessTable = () => {
 
   const fetchDataOptions = useMemo(() => {
     const params: any = {
-      page: pageIndex + 1,
+      page: pageIndex,
       size: pageSize,
     };
 
@@ -168,7 +168,8 @@ const RegisteredBusinessTable = () => {
           </div> */}
         </section>
         <DataTableSSR
-          data={data || []}
+          data={data?.content || []}
+          // data={data || []}
           pageCount={data?.totalPages}
           totalRecords={data?.totalElements}
           columns={columns}
