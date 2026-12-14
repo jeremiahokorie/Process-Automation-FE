@@ -4,19 +4,17 @@ import {
   PaginationState,
   VisibilityState,
 } from "@tanstack/react-table";
-import { useCallback, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import useGetBusiness from "@/api/business/use-get-business";
-import { ThumbsDown, ThumbsUp, FileText } from "lucide-react";
-import CommentAlert from "@/components/ui/alert-dialog/comment-alert";
+import { FileText } from "lucide-react";
 import { ApprovalStatus } from "@/lib/constants";
-import AuthHTTP from "@/lib/http-client";
-import { downloadFile } from "@/lib/download-utils";
+import ReviewLink from "@/components/payment/review-link";
+import PaymentStatusBadge from "@/components/payment/payment-status-badge";
+import useViewPermit from "@/hooks/use-view-permit";
 
 const RegisteredBusinessTable = () => {
   //   const { onModalOpen } = useGlobalProvider();
-  const [reject, setReject] = useState(false);
-  const [selectedBusiness, setSelectedBusiness] = useState({});
-  const [approvalModal, setApprovalModal] = useState(false);
+  const { viewPermit } = useViewPermit();
 
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
     businessNumber: false,
@@ -43,39 +41,6 @@ const RegisteredBusinessTable = () => {
   }, [pageIndex, pageSize]);
 
   const { data, isLoading } = useGetBusiness(fetchDataOptions);
-
-  const handleApprovalModal = useCallback(
-    (data: any) => {
-      setApprovalModal(!approvalModal);
-      setSelectedBusiness(data);
-      setReject(false);
-    },
-    [approvalModal],
-  );
-
-  const handleRejectModal = useCallback(
-    (data: any) => {
-      setReject(true);
-      setApprovalModal(!approvalModal);
-      setSelectedBusiness(data);
-    },
-    [approvalModal],
-  );
-
-  const handleDownloadPermit = async (businessNumber: string) => {
-    try {
-      await downloadFile(
-        AuthHTTP,
-        `/business/${businessNumber}/permit`,
-        `Business_Permit_${businessNumber}.pdf`
-      );
-    } catch (error) {
-      console.error('Download failed:', error);
-    }
-  };
-
-  //   const processApproval = () => {};
-
 
   const columns = useMemo<ColumnDef<any>[]>(
     () => [
@@ -139,36 +104,38 @@ const RegisteredBusinessTable = () => {
         header: "Business Number",
       },
       {
+        accessorKey: "payment",
+        header: "Payment",
+        cell: ({ row }) => (
+          <PaymentStatusBadge status={row.original.payment?.paymentStatus} />
+        ),
+      },
+      {
         header: "...",
         id: "action",
         cell: ({ row }) => {
           return (
             <div className="flex items-center justify-center gap-3">
-              {row.original.status === ApprovalStatus.approved && (
+              {row.original.status === ApprovalStatus.approved &&
+                row.original.payment?.trackingReference && (
                 <div title="View Permit" className="cursor-pointer">
                   <FileText
                     color="blue"
                     size={20}
-                    onClick={() => handleDownloadPermit(row.original.businessNumber)}
+                    onClick={() =>
+                      viewPermit(row.original.payment.trackingReference)
+                    }
                   />
                 </div>
               )}
-              <ThumbsUp
-                color="green"
-                size={20}
-                onClick={() => handleApprovalModal(row.original)}
-              />
-              <ThumbsDown
-                color="red"
-                size={20}
-                onClick={() => handleRejectModal(row.original)}
-              />
+              <ReviewLink payment={row.original.payment} />
             </div>
           );
         },
       },
     ],
-    [handleApprovalModal, handleRejectModal],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
   );
 
   return (
@@ -205,15 +172,6 @@ const RegisteredBusinessTable = () => {
           setColumnVisibility={setColumnVisibility}
         />
       </section>
-      <CommentAlert
-        reject={reject}
-        open={approvalModal}
-        message="Please add comment"
-        selectedBusiness={selectedBusiness}
-        // handleSubmit={processApproval}
-        handleClose={() => setApprovalModal(false)}
-        // isPending={isHOM ? isPending : isPendingAHOM}
-      />
     </div>
   );
 };

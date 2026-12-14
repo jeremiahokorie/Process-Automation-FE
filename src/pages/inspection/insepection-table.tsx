@@ -5,15 +5,31 @@ import {
   VisibilityState,
 } from "@tanstack/react-table";
 import { View } from "lucide-react";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import useGetInspection from "@/api/inspection/use-get-inspectation";
 import { format } from "date-fns";
 import { ApprovalStatus } from "@/lib/constants";
 import InspectionModal from "./inspection-modal";
+import { Inspection } from "@/api/inspection/types";
+import PaymentStatusBadge from "@/components/payment/payment-status-badge";
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 const InspectionTable = () => {
   const [approvalModal, setApprovalModal] = useState(false);
-  const [selectedInspection, setSelectedInspection] = useState({});
+  const [selectedInspection, setSelectedInspection] =
+    useState<Inspection | null>(null);
+  const [paymentFilter, setPaymentFilter] = useState("ALL");
+  const [searchParams, setSearchParams] = useSearchParams();
+  // Set when an officer comes from "Review" on another table.
+  const trackingReference = searchParams.get("trackingReference");
 
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
     notes: false,
@@ -47,7 +63,44 @@ const InspectionTable = () => {
     return params;
   }, [pageIndex, pageSize]);
 
-  const { data, isLoading } = useGetInspection(fetchDataOptions);
+  const { data, isLoading: isPageLoading } = useGetInspection(fetchDataOptions);
+
+  // The API cannot filter inspections, so a filter needs every record: otherwise
+  // it would miss matches on the pages that are not loaded.
+  const isFiltering = paymentFilter !== "ALL" || !!trackingReference;
+  const { data: allData, isLoading: isAllLoading } = useGetInspection(
+    { page: 0, size: data?.totalElements },
+    isFiltering && !!data?.totalElements,
+  );
+  const isLoading = isPageLoading || (isFiltering && isAllLoading);
+
+  const filtered = useMemo(
+    () =>
+      ((allData?.content ?? []) as Inspection[]).filter(
+        (inspection) =>
+          (paymentFilter === "ALL" ||
+            inspection.paymentStatus === paymentFilter) &&
+          (!trackingReference ||
+            inspection.trackingReference === trackingReference),
+      ),
+    [allData, paymentFilter, trackingReference],
+  );
+
+  const table = isFiltering
+    ? {
+        rows: filtered.slice(pageIndex * pageSize, (pageIndex + 1) * pageSize),
+        pageCount: Math.ceil(filtered.length / pageSize),
+        totalRecords: filtered.length,
+      }
+    : {
+        rows: (data?.content ?? []) as Inspection[],
+        pageCount: data?.totalPages,
+        totalRecords: data?.totalElements,
+      };
+
+  useEffect(() => {
+    setPagination((current) => ({ ...current, pageIndex: 0 }));
+  }, [paymentFilter, trackingReference]);
 
   const columns = useMemo<ColumnDef<any>[]>(
     () => [
@@ -127,19 +180,30 @@ const InspectionTable = () => {
           ),
       },
       {
+        accessorKey: "paymentStatus",
+        header: "Payment",
+        cell: ({ row }) => (
+          <>
+            <PaymentStatusBadge status={row.original.paymentStatus} />
+            {row.original.paymentStatus === "UNPAID" && (
+              <p className="mt-1 text-xs text-gray-500">Awaiting payment</p>
+            )}
+          </>
+        ),
+      },
+      {
         // accessorKey: "approved",
         header: "",
         id: "action",
         cell: ({ row }) => {
           return (
-            <span>
-              <View
-                color="green"
-                size={20}
-                className="text-royal"
-                onClick={() => handleApprovalModal(row.original)}
-              />
-            </span>
+            <button
+              type="button"
+              aria-label={`Open ${row.original.applicantName}`}
+              onClick={() => handleApprovalModal(row.original)}
+            >
+              <View color="green" size={20} className="text-royal" />
+            </button>
           );
         },
       },
@@ -153,13 +217,36 @@ const InspectionTable = () => {
         <section className="my-5 flex justify-between">
           <div>
             <h2 className="text-2xl font-semibold">Manage All Request</h2>
+            {trackingReference && (
+              <p className="flex items-center gap-2 text-sm text-gray-500">
+                Showing {trackingReference}
+                <Button
+                  variant="link"
+                  size="sm"
+                  onClick={() => setSearchParams({})}
+                >
+                  Show all
+                </Button>
+              </p>
+            )}
+          </div>
+          <div className="w-44">
+            <Select value={paymentFilter} onValueChange={setPaymentFilter}>
+              <SelectTrigger aria-label="Filter by payment">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">All payments</SelectItem>
+                <SelectItem value="PAID">Paid</SelectItem>
+                <SelectItem value="UNPAID">Unpaid</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         </section>
         <DataTableSSR
-          // data={data || []}
-          data={data?.content || []}
-          pageCount={data?.totalPages}
-          totalRecords={data?.totalElements}
+          data={table.rows}
+          pageCount={table.pageCount}
+          totalRecords={table.totalRecords}
           columns={columns}
           isLoading={isLoading}
           pagination={pagination}
@@ -171,9 +258,7 @@ const InspectionTable = () => {
       </section>
       <InspectionModal
         open={approvalModal}
-        // message="Please add comment"
         selectedInspection={selectedInspection}
-        // handleSubmit={processApproval}
         handleClose={() => setApprovalModal(false)}
       />
     </div>

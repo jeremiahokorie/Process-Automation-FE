@@ -7,9 +7,7 @@ import {
 import { useMemo, useState } from "react";
 import { ApprovalStatus } from "@/lib/constants";
 import { useGetHealthRecords } from "@/api/health/use-get-health-summary";
-import { toast } from "sonner";
-import AuthHTTP from "@/lib/http-client";
-import { downloadFile } from "@/lib/download-utils";
+import ApplicationActions from "@/components/payment/application-actions";
 
 const UserHealthTable = () => {
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
@@ -36,20 +34,6 @@ const UserHealthTable = () => {
   }, [pageIndex, pageSize]);
 
   const { data, isLoading } = useGetHealthRecords(fetchDataOptions);
-
-  const handleDownloadPermit = async (applicationId: string) => {
-    try {
-      await downloadFile(
-        AuthHTTP,
-        `/health/${applicationId}/permit`,
-        `Health_Permit_${applicationId}.pdf`
-      );
-    } catch (error) {
-      toast.error("Download failed", {
-        description: "Could not download permit. Please ensure the application is approved.",
-      });
-    }
-  };
 
   const columns = useMemo<ColumnDef<any>[]>(
     () => [
@@ -108,22 +92,12 @@ const UserHealthTable = () => {
       {
         header: "Action",
         id: "action",
-        cell: ({ row }) => {
-          return (
-            <div className="">
-              {row.original.status === ApprovalStatus.approved ? (
-                <span
-                  onClick={() => handleDownloadPermit(row.original.id)}
-                  className="text-green-600 underline cursor-pointer"
-                >
-                  Download Permit
-                </span>
-              ) : (
-                <span className="text-gray-500 italic">Awaiting Approval</span>
-              )}
-            </div>
-          );
-        },
+        cell: ({ row }) => (
+          <ApplicationActions
+            status={row.original.status}
+            payment={row.original.payment}
+          />
+        ),
       },
     ],
     []

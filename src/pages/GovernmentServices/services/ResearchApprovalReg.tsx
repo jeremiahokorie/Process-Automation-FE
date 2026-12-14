@@ -1,7 +1,8 @@
 import React from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useNavigate } from 'react-router-dom';
+import ApplicationFee from '@/components/payment/application-fee';
+import useGoToPayment from '@/hooks/use-go-to-payment';
 import { toast } from 'sonner';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -11,7 +12,7 @@ import { useRegisterResearch } from '@/api/health/hooks';
 import { Loader2, FileText, User, Building2 } from 'lucide-react';
 
 const ResearchApprovalReg = () => {
-  const navigate = useNavigate();
+  const goToPayment = useGoToPayment();
   const { mutateAsync: register, isPending } = useRegisterResearch();
 
   const methods = useForm<ResearchInputs>({
@@ -20,9 +21,9 @@ const ResearchApprovalReg = () => {
 
   const onSubmit = async (data: ResearchInputs) => {
     try {
-      await register(data);
+      const result = await register(data);
       toast.success('Research application submitted successfully!');
-      navigate("/tracking");
+      goToPayment(result);
     } catch (error: any) {
       const errorMessage = error.response?.data?.message || error.message || 'Submission failed. Please check your inputs.';
       toast.error(errorMessage);
@@ -69,6 +70,8 @@ const ResearchApprovalReg = () => {
                   />
                 </div>
               </div>
+
+              <ApplicationFee serviceType="RESEARCH_ETHICS" />
 
               <div className="flex justify-center pt-6">
                 <Button

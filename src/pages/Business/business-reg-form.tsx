@@ -9,11 +9,13 @@ import {
 import useMutateBusiness from "@/api/business/use-mutate-business";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { RequestMethod } from "@/types/enum";
 import { useState } from "react";
 import EventFileUpload from "@/components/upload/batch-file-upload";
-import PaymentRedirect from "@/components/ui/alert-dialog/payment-redirect";
+import ApplicationFee from "@/components/payment/application-fee";
+import useGoToPayment from "@/hooks/use-go-to-payment";
+import { getErrorMessage } from "@/lib/api-error";
 
 const initialState = {
   result: {},
@@ -24,8 +26,7 @@ const initialState = {
 
 const BusinessRegistrationForm = () => {
   // const isEdit = false;
-  const navigate = useNavigate();
-  const [success, setSuccess] = useState(false);
+  const goToPayment = useGoToPayment();
   const { mutateAsync: mutateRegBusiness, isPending } = useMutateBusiness();
   const { control, handleSubmit, reset } = useForm<BusinessRegisterInputs>({
     resolver: zodResolver(BusinessRegisterSchema),
@@ -65,53 +66,16 @@ const BusinessRegistrationForm = () => {
             description: res?.data?.message,
           });
           reset();
-          setSuccess(true);
-          // setSuccessData(res?.data?.data);
-          // const width = 600;
-          // const height = 700;
-          // const left = window.screen.width / 2 - width / 2;
-          // const top = window.screen.height / 2 - height / 2;
-
-          // window.open(
-          //   res?.data?.data?.authorizationUrl,
-          //   "PaymentWindow",
-          //   `width=${width},height=${height},top=${top},left=${left},resizable=yes,scrollbars=yes`,
-          // );
-          // navigate("/registered-business");
+          goToPayment(res?.data);
         },
         onError: (err: any) => {
           console.log({ err });
 
-          const { message } = err.response.data;
-          toast.error(message);
+          toast.error(getErrorMessage(err));
         },
       },
     );
   };
-
-  // const handlePrint = () => {
-  //   // Define popup window size and position
-  //   const width = 800;
-  //   const height = 900;
-  //   const left = window.screen.width / 2 - width / 2;
-  //   const top = window.screen.height / 2 - height / 2;
-
-  //   const isMobile =
-  //     /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
-  //     window.innerWidth < 768;
-
-  //   if (isMobile) {
-  //     // Open in a new tab on mobile
-  //     window.open(successData?.authorizationUrl, "_blank");
-  //   } else {
-  //     // Open a popup window on desktop
-  //     window.open(
-  //       successData?.authorizationUrl,
-  //       "PrintWaybillWindow",
-  //       `width=${width},height=${height},top=${top},left=${left},resizable=yes,scrollbars=yes`,
-  //     );
-  //   }
-  // };
 
   return (
     <div>
@@ -264,6 +228,8 @@ const BusinessRegistrationForm = () => {
             </div>
           </div>
 
+          <ApplicationFee serviceType="COMMERCE_BUSINESS" />
+
           {/* Submit Button */}
           <div className="flex justify-end">
             <Button
@@ -272,6 +238,7 @@ const BusinessRegistrationForm = () => {
               label="Submit Registration"
               onClick={handleSubmit(processForm)}
               isLoading={isPending}
+              disabled={isPending}
             />
             {/* <button
             type="submit"
@@ -286,14 +253,6 @@ const BusinessRegistrationForm = () => {
           </div>
         </form>
       </div>
-      <PaymentRedirect
-        title="New Business Registration"
-        open={success}
-        // handlePrint={handlePrint}
-        handleClose={() => navigate("/registered-business")}
-        reload={() => window.location.reload()}
-        // successDetails={successDetails}
-      />
     </div>
   );
 };

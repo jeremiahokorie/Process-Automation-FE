@@ -14,6 +14,7 @@ import {
   Cog,
   Briefcase,
   UserCog,
+  Receipt,
 } from "lucide-react";
 import { BsKanban } from "react-icons/bs";
 
@@ -30,6 +31,11 @@ const SIDENAV_ITEMS: SideNavItemGroup[] = [
         title: "Government Services",
         path: "/government-services",
         icon: <LayoutGrid size={20} />,
+      },
+      {
+        title: "My Payments",
+        path: "/payments",
+        icon: <Receipt size={20} />,
       },
     ],
   },

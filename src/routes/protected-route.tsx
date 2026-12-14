@@ -1,13 +1,16 @@
 // // import  { useEffect } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import useAuthStore from "@/stores/user-store";
+import useUserRoles from "@/hooks/use-user-roles";
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const role = useAuthStore((state) => state.role);
+  const { canManageFees } = useUserRoles();
 
   const isAdminPath =
+    location.pathname.startsWith("/admin") ||
     location.pathname.startsWith("/users") ||
     location.pathname.startsWith("/mda") ||
     location.pathname.startsWith("/all-business") ||
@@ -35,6 +38,10 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
     return <Navigate to="/dashboard" replace />;
   }
   
+  if (location.pathname.startsWith("/revenue") && !canManageFees) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
   if (isWardActivityPath && !canAccessWardActivity) {
     return <Navigate to="/dashboard" replace />;
   }

@@ -40,6 +40,9 @@ import WardsDashboardPage from "@/pages/wards/dashboard";
 import GovernmentServices from "@/pages/GovernmentServices";
 import TrackingPage from "@/pages/tracking/index";
 import TrackingDetailsPage from "@/pages/tracking/details";
+import PaymentSummaryPage from "@/pages/payment/summary";
+import PaymentCallbackPage from "@/pages/payment/callback";
+import PaymentHistoryPage from "@/pages/payment/history";
 
 // New Government Service Pages
 import HealthPage from "@/pages/Health";
@@ -99,6 +102,18 @@ const routeConfig = [
           {
             path: "/tracking/:trackingReference",
             element: <TrackingDetailsPage />,
+          },
+          {
+            path: "/payment/callback",
+            element: <PaymentCallbackPage />,
+          },
+          {
+            path: "/payment/:trackingReference",
+            element: <PaymentSummaryPage />,
+          },
+          {
+            path: "/payments",
+            element: <PaymentHistoryPage />,
           },
           {
             path: "/dashboard",

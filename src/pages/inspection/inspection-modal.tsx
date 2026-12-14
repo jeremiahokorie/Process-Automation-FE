@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { useEffect } from "react";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -6,7 +6,6 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  // AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,24 +14,28 @@ import { useQueryClient } from "@tanstack/react-query";
 import { TextArea, TextField } from "@/components/ui/forms";
 import { Button } from "@/components/ui/button";
 import FloatingSelectField from "@/components/ui/forms/floating-select-field";
-import { RequestStatus } from "@/lib/constants";
+import { ApprovalStatus, ReviewStatusOptions } from "@/lib/constants";
+import { getErrorMessage } from "@/lib/api-error";
 import useMutateInspection from "@/api/inspection/use-mutate-inspection";
+import { Inspection, InspectionStatusPayload } from "@/api/inspection/types";
 import QueryKeys from "@/api/query-keys";
+import PaymentStatusBadge from "@/components/payment/payment-status-badge";
+import useUserRoles from "@/hooks/use-user-roles";
+import {
+  InspectionInputs,
+  InspectionSchema,
+} from "@/validations/inspection-schema";
 
 interface IProps {
   open: boolean;
-  // isPending?: boolean;
   handleClose: () => void;
-  selectedInspection: any;
+  selectedInspection: Inspection | null;
 }
 
-export const ApprovalSchema = z.object({
-  notes: z.string().min(2, { message: "Comment is required" }),
-  updatedBy: z.string().min(2, { message: "Name is required" }),
-  newStatus: z.string().min(2, { message: "New Status is required" }),
-});
-
-export type ApprovalInputs = z.infer<typeof ApprovalSchema>;
+const getOfficerName = () =>
+  [localStorage.getItem("firstName"), localStorage.getItem("lastName")]
+    .filter(Boolean)
+    .join(" ");
 
 export default function InspectionModal({
   open,
@@ -40,90 +43,146 @@ export default function InspectionModal({
   selectedInspection,
 }: IProps) {
   const queryClient = useQueryClient();
-  const { control, handleSubmit, reset } = useForm<ApprovalInputs>({
-    resolver: zodResolver(ApprovalSchema),
-    defaultValues: {
-      notes: "",
-      updatedBy: "",
-      newStatus: "",
-    },
-  });
+  const { isSuperAdmin } = useUserRoles();
+  const { control, handleSubmit, reset, trigger, getValues } =
+    useForm<InspectionInputs>({
+      resolver: zodResolver(InspectionSchema),
+      mode: "onChange",
+    });
 
   const { mutateAsync: mutateInpectionStatus, isPending } =
     useMutateInspection();
 
-  const processForm = async (data: any) => {
-    console.log({ data });
-    const requestPayload = {
-      ...data,
-    };
+  useEffect(() => {
+    if (open) {
+      reset({ notes: "", updatedBy: getOfficerName(), newStatus: "" as any });
+    }
+  }, [open, selectedInspection?.id, reset]);
 
+  const isUnpaid = selectedInspection?.paymentStatus === "UNPAID";
+  const canApprove =
+    isSuperAdmin &&
+    (selectedInspection?.status === ApprovalStatus.reviewed ||
+      selectedInspection?.status === ApprovalStatus.verified);
+
+  const updateStatus = async (requestPayload: InspectionStatusPayload) => {
     try {
-      console.log({ requestPayload });
-
       const res = await mutateInpectionStatus({
         requestPayload,
         id: selectedInspection?.id,
       });
       toast.success("Successful", { description: res?.data?.message });
-      queryClient.invalidateQueries({ queryKey: [QueryKeys.GET_INSPECTION] });
       handleClose();
-      reset();
     } catch (error: any) {
-      const { message } = error.response.data;
-      toast.error(message);
+      toast.error(getErrorMessage(error));
+    } finally {
+      // Also after an error: the API may know the status or payment has changed.
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.GET_INSPECTION] });
     }
   };
+
+  const approve = async () => {
+    if (!(await trigger(["updatedBy", "notes"]))) return;
+    const { updatedBy, notes } = getValues();
+    updateStatus({ newStatus: "APPROVED", updatedBy, notes });
+  };
+
+  const details = [
+    { label: "Applicant", value: selectedInspection?.applicantName },
+    { label: "Application", value: selectedInspection?.applicationType },
+    { label: "Service", value: selectedInspection?.sourceService },
+    {
+      label: "Tracking reference",
+      value: selectedInspection?.trackingReference,
+    },
+    {
+      label: "Status",
+      value: selectedInspection?.status?.replace(/_/g, " "),
+    },
+  ];
 
   return (
     <div>
       <AlertDialog open={open} onOpenChange={handleClose}>
         <AlertDialogContent className="border-border text-foreground">
           <AlertDialogHeader className="flex">
-            <AlertDialogTitle>Toggle Request Status</AlertDialogTitle>
+            <AlertDialogTitle>Review Request</AlertDialogTitle>
           </AlertDialogHeader>
-          <form onSubmit={handleSubmit(processForm)}>
-            <div className="col-span-2 py-2">
-              <TextField
-                label="Name"
-                name="updatedBy"
-                control={control}
-                iconPosition="left"
-                placeholder="Enter your name"
-                className="text-black"
-              />
-            </div>
-            <div className="mt-1">
-              <span>Select Status</span>
-              <FloatingSelectField
-                defaultValue=""
-                label="Status"
-                // disabled
-                control={control}
-                options={RequestStatus}
-                name="newStatus"
-              />
-            </div>
-            <div className="mb-4">
-              <TextArea
-                label="Notes"
-                name="notes"
-                control={control}
-                placeholder="Input comment"
-                rows={2}
-              />
-            </div>
+          <dl className="grid grid-cols-2 gap-3 text-sm">
+            {details.map(({ label, value }) => (
+              <div key={label}>
+                <dt className="text-gray-500">{label}</dt>
+                <dd className="font-medium">{value || "N/A"}</dd>
+              </div>
+            ))}
+            {selectedInspection?.paymentStatus && (
+              <div>
+                <dt className="text-gray-500">Payment</dt>
+                <dd>
+                  <PaymentStatusBadge
+                    status={selectedInspection.paymentStatus}
+                  />
+                </dd>
+              </div>
+            )}
+          </dl>
+          {isUnpaid && (
+            <p className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-700">
+              <strong>Awaiting payment.</strong> This application can be
+              reviewed once the applicant has paid.
+            </p>
+          )}
+          <form onSubmit={handleSubmit(updateStatus)}>
+            <fieldset disabled={isUnpaid || isPending}>
+              <div className="col-span-2 py-2">
+                <TextField
+                  label="Name"
+                  name="updatedBy"
+                  control={control}
+                  iconPosition="left"
+                  placeholder="Enter your name"
+                  className="text-black"
+                />
+              </div>
+              <div className="mt-1">
+                <span>Select Status</span>
+                <FloatingSelectField
+                  label="Status"
+                  control={control}
+                  options={ReviewStatusOptions}
+                  name="newStatus"
+                />
+              </div>
+              <div className="mb-4">
+                <TextArea
+                  label="Notes"
+                  name="notes"
+                  control={control}
+                  placeholder="Input comment"
+                  rows={2}
+                />
+              </div>
+            </fieldset>
             <AlertDialogFooter>
               <AlertDialogCancel disabled={isPending} onClick={handleClose}>
                 Cancel
               </AlertDialogCancel>
               <Button
-                className={`text-white bg-green-600 hover:bg-green-700"} `}
+                variant="outline"
                 type="submit"
-                label="Toggle Status"
-                onClick={handleSubmit(processForm)}
+                label="Update Status"
                 isLoading={isPending}
+                disabled={isUnpaid || isPending}
               />
+              {canApprove && (
+                <Button
+                  className="bg-green-600 text-white hover:bg-green-700"
+                  type="button"
+                  label="Approve"
+                  onClick={approve}
+                  disabled={isUnpaid || isPending}
+                />
+              )}
             </AlertDialogFooter>
           </form>
         </AlertDialogContent>

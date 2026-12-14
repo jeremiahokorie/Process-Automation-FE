@@ -1,18 +1,20 @@
 import React from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, AlertCircle, CheckCircle2, FileCheck, Loader2, Download, CreditCard, Edit3 } from "lucide-react";
+import { ArrowLeft, AlertCircle, CheckCircle2, FileCheck, Loader2, Download, CreditCard, Edit3, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useGetTrackingDetails } from "@/api/tracking/use-get-tracking-details";
 import TrackingTimeline from "@/components/tracking/Timeline";
-import { cn } from "@/lib/utils";
+import PaymentStatusBadge from "@/components/payment/payment-status-badge";
+import useViewPermit from "@/hooks/use-view-permit";
 
 const TrackingDetailsPage = () => {
   const { trackingReference } = useParams();
   const navigate = useNavigate();
   const { data, isLoading, isError } = useGetTrackingDetails(trackingReference);
+  const { viewPermit, loadingReference } = useViewPermit();
 
   if (isLoading) {
     return (
@@ -45,8 +47,12 @@ const TrackingDetailsPage = () => {
     timeline,
     actionRequired,
     actionType,
-    actionMessage
+    actionMessage,
+    paymentStatus,
+    permitAvailable
   } = data;
+  const isUnpaid = paymentStatus === "UNPAID";
+  const unpaidMessage = "Pay the application fee so that your application can be reviewed.";
 
   return (
     <div className="max-w-4xl mx-auto w-full space-y-8 p-6">
@@ -59,9 +65,12 @@ const TrackingDetailsPage = () => {
           <ArrowLeft size={18} />
           Back to Applications
         </Button>
-        <Badge className="bg-blue-100 text-blue-700 border-blue-200 px-3 py-1">
-          {status}
-        </Badge>
+        <div className="flex items-center gap-2">
+          <PaymentStatusBadge status={paymentStatus} />
+          <Badge className="bg-blue-100 text-blue-700 border-blue-200 px-3 py-1">
+            {status}
+          </Badge>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -97,7 +106,7 @@ const TrackingDetailsPage = () => {
             </CardContent>
           </Card>
 
-          {actionRequired && (
+          {(actionRequired || isUnpaid) && (
             <Card className="bg-red-50 border-red-200 shadow-md">
               <CardContent className="p-6 space-y-4">
                 <div className="flex items-center gap-2 text-red-600 font-bold">
@@ -105,9 +114,19 @@ const TrackingDetailsPage = () => {
                   <span>Action Required</span>
                 </div>
                 <p className="text-sm text-red-700 leading-relaxed">
-                  {actionMessage || "Your application requires further attention."}
+                  {actionMessage || (isUnpaid ? unpaidMessage : "Your application requires further attention.")}
                 </p>
-                <ActionButton type={actionType} reference={ref} />
+                {isUnpaid ? (
+                  <Button
+                    onClick={() => navigate(`/payment/${ref}`)}
+                    className="w-full gap-2 bg-red-600 hover:bg-red-700 text-white"
+                  >
+                    <CreditCard size={16} />
+                    Pay now
+                  </Button>
+                ) : (
+                  <ActionButton type={actionType} />
+                )}
               </CardContent>
             </Card>
           )}
@@ -143,17 +162,18 @@ const TrackingDetailsPage = () => {
                   <span className="text-xs font-bold uppercase text-blue-200">Next Step</span>
                 </div>
                 <p className="text-sm text-blue-50 leading-relaxed">
-                  {actionRequired ? actionMessage : "Your application is currently being processed. No further action is required from you at this time."}
+                  {actionRequired || isUnpaid ? actionMessage || (isUnpaid ? unpaidMessage : "Your application requires further attention.") : "Your application is currently being processed. No further action is required from you at this time."}
                 </p>
-                {(status === 'APPROVED' || status === 'LICENCE_ISSUED') && data.permitUrl && (
+                {permitAvailable && (
                   <div className="mt-4 pt-4 border-t border-blue-400/30">
                     <Button
                       variant="secondary"
                       className="w-full gap-2 bg-white text-blue-600 hover:bg-blue-50"
-                      onClick={() => window.open(data.permitUrl!, '_blank')}
+                      onClick={() => viewPermit(ref)}
+                      disabled={loadingReference === ref}
                     >
-                      <Download size={16} />
-                      Download Licence
+                      <Printer size={16} />
+                      View / print permit
                     </Button>
                   </div>
                 )}
@@ -167,7 +187,7 @@ const TrackingDetailsPage = () => {
   );
 };
 
-const ActionButton = ({ type, reference }: { type?: string; reference: string }) => {
+const ActionButton = ({ type }: { type?: string | null }) => {
   const navigate = useNavigate();
 
   const actions: any = {
@@ -175,11 +195,6 @@ const ActionButton = ({ type, reference }: { type?: string; reference: string })
       label: "Upload Document",
       icon: <Download size={16} />,
       route: "/upload", // Simplified route
-    },
-    MAKE_PAYMENT: {
-      label: "Make Payment",
-      icon: <CreditCard size={16} />,
-      route: "/revenue",
     },
     UPDATE_INFO: {
       label: "Update Information",
@@ -193,7 +208,7 @@ const ActionButton = ({ type, reference }: { type?: string; reference: string })
     },
   };
 
-  const action = actions[type] || actions.UPDATE_INFO;
+  const action = (type && actions[type]) || actions.UPDATE_INFO;
 
   return (
     <Button

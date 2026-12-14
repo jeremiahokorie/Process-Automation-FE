@@ -4,19 +4,17 @@ import {
   PaginationState,
   VisibilityState,
 } from "@tanstack/react-table";
-import { useCallback, useMemo, useState } from "react";
-import { ThumbsDown, ThumbsUp, FileText } from "lucide-react";
+import { useMemo, useState } from "react";
+import { FileText } from "lucide-react";
 import { ApprovalStatus } from "@/lib/constants";
 import useGetBasepa from "@/api/basepa/use-get-basepa";
-import BasepaModal from "./basepa-modal";
-import AuthHTTP from "@/lib/http-client";
-import { downloadFile } from "@/lib/download-utils";
+import ReviewLink from "@/components/payment/review-link";
+import PaymentStatusBadge from "@/components/payment/payment-status-badge";
+import useViewPermit from "@/hooks/use-view-permit";
 
 const BasepaTable = () => {
   //   const { onModalOpen } = useGlobalProvider();
-  const [reject, setReject] = useState(false);
-  const [selectedBasepa, setSelectedBasepa] = useState({});
-  const [approvalModal, setApprovalModal] = useState(false);
+  const { viewPermit } = useViewPermit();
 
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
     wasteSource: false,
@@ -45,38 +43,6 @@ const BasepaTable = () => {
   }, [pageIndex, pageSize]);
 
   const { data, isLoading } = useGetBasepa(fetchDataOptions);
-
-  const handleApprovalModal = useCallback(
-    (data: any) => {
-      setApprovalModal(!approvalModal);
-      setSelectedBasepa(data);
-      setReject(false);
-    },
-    [approvalModal],
-  );
-
-  const handleRejectModal = useCallback(
-    (data: any) => {
-      setReject(true);
-      setApprovalModal(!approvalModal);
-      setSelectedBasepa(data);
-    },
-    [approvalModal],
-  );
-
-  const handleDownloadPermit = async (applicationId: string) => {
-    try {
-      await downloadFile(
-        AuthHTTP,
-        `/environment/${applicationId}/permit`,
-        `Environment_Permit_${applicationId}.pdf`
-      );
-    } catch (error) {
-      console.error('Download failed:', error);
-    }
-  };
-
-  //   const processApproval = () => {};
 
   const columns = useMemo<ColumnDef<any>[]>(
     () => [
@@ -156,36 +122,38 @@ const BasepaTable = () => {
           ),
       },
       {
+        accessorKey: "payment",
+        header: "Payment",
+        cell: ({ row }) => (
+          <PaymentStatusBadge status={row.original.payment?.paymentStatus} />
+        ),
+      },
+      {
         header: "...",
         id: "action",
         cell: ({ row }) => {
           return (
             <div className="flex items-center justify-center gap-3">
-              {row.original.status === ApprovalStatus.approved && (
+              {row.original.status === ApprovalStatus.approved &&
+                row.original.payment?.trackingReference && (
                 <div title="View Permit" className="cursor-pointer">
                   <FileText
                     color="blue"
                     size={20}
-                    onClick={() => handleDownloadPermit(row.original.id)}
+                    onClick={() =>
+                      viewPermit(row.original.payment.trackingReference)
+                    }
                   />
                 </div>
               )}
-              <ThumbsUp
-                color="green"
-                size={20}
-                onClick={() => handleApprovalModal(row.original)}
-              />
-              <ThumbsDown
-                color="red"
-                size={20}
-                onClick={() => handleRejectModal(row.original)}
-              />
+              <ReviewLink payment={row.original.payment} />
             </div>
           );
         },
       },
     ],
-    [handleApprovalModal, handleRejectModal],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
   );
 
   return (
@@ -222,15 +190,6 @@ const BasepaTable = () => {
           setColumnVisibility={setColumnVisibility}
         />
       </section>
-      <BasepaModal
-        reject={reject}
-        open={approvalModal}
-        message="Please add comment"
-        selectedBasepa={selectedBasepa}
-        // handleSubmit={processApproval}
-        handleClose={() => setApprovalModal(false)}
-        // isPending={isHOM ? isPending : isPendingAHOM}
-      />
     </div>
   );
 };

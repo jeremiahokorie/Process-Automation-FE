@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Search, Filter, ArrowRight, AlertCircle, FileText, Loader2 } from "lucide-react";
+import { Search, Filter, ArrowRight, AlertCircle, FileText, Loader2, CreditCard, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -17,6 +17,8 @@ import {
 import { useGetMyApplications } from "@/api/tracking/use-get-my-applications";
 import { useGetTrackingSummary } from "@/api/tracking/use-get-tracking-summary";
 import { cn } from "@/lib/utils";
+import PaymentStatusBadge from "@/components/payment/payment-status-badge";
+import useViewPermit from "@/hooks/use-view-permit";
 
 const STATUS_FILTERS = [
   { id: "ALL", label: "All" },
@@ -35,6 +37,7 @@ const TrackingPage = () => {
   const [serviceFilter, setServiceFilter] = useState("all");
   const [dateRange, setDateRange] = useState<{ from?: Date; to?: Date }>({});
 
+  const { viewPermit, loadingReference } = useViewPermit();
   const { data: summary, isLoading: summaryLoading } = useGetTrackingSummary();
   const {
     data: appsData,
@@ -226,17 +229,18 @@ const TrackingPage = () => {
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-1 gap-6">
             <div className="bg-white rounded-2xl border shadow-sm overflow-hidden">
-              <div className="hidden md:grid grid-cols-6 bg-slate-50 p-4 border-b text-xs font-bold text-slate-500 uppercase tracking-wider">
+              <div className="hidden md:grid grid-cols-7 gap-4 bg-slate-50 p-4 border-b text-xs font-bold text-slate-500 uppercase tracking-wider">
                 <div className="col-span-1">Reference</div>
                 <div className="col-span-1">Service</div>
                 <div className="col-span-1">MDA</div>
                 <div className="col-span-1">Date</div>
                 <div className="col-span-1 text-center">Status</div>
+                <div className="col-span-1 text-center">Payment</div>
                 <div className="col-span-1 text-right">Action</div>
               </div>
               <div className="divide-y">
                 {applications.map((app: any) => (
-                  <div key={app.trackingReference} className="p-4 grid grid-cols-1 md:grid-cols-6 gap-4 items-center hover:bg-slate-50 transition-colors">
+                  <div key={app.trackingReference} className="p-4 grid grid-cols-1 md:grid-cols-7 gap-4 items-center hover:bg-slate-50 transition-colors">
                     <div className="col-span-1 font-mono font-bold text-blue-600">
                       {app.trackingReference}
                     </div>
@@ -252,7 +256,32 @@ const TrackingPage = () => {
                     <div className="col-span-1 flex justify-center">
                       <StatusBadge status={app.status} />
                     </div>
-                    <div className="col-span-1 flex justify-end gap-2">
+                    <div className="col-span-1 flex justify-center">
+                      <PaymentStatusBadge status={app.paymentStatus} />
+                    </div>
+                    <div className="col-span-1 flex flex-wrap justify-end gap-2">
+                      {app.paymentStatus === "UNPAID" && (
+                        <Button
+                          size="sm"
+                          onClick={() => navigate(`/payment/${app.trackingReference}`)}
+                          className="gap-2 bg-green-600 text-white hover:bg-green-700"
+                        >
+                          <CreditCard size={14} />
+                          Pay now
+                        </Button>
+                      )}
+                      {app.permitAvailable && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => viewPermit(app.trackingReference)}
+                          disabled={loadingReference === app.trackingReference}
+                          className="gap-2"
+                        >
+                          <Printer size={14} />
+                          View / print permit
+                        </Button>
+                      )}
                       <Button
                         variant="ghost"
                         size="sm"

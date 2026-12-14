@@ -40,10 +40,12 @@ import CustomaryFile from "./customary-file";
 import { useState } from "react";
 import AuthHTTP from "@/lib/http-client";
 import { downloadFile } from "@/lib/download-utils";
-import { useNavigate } from "react-router-dom";
+import ApplicationFee from "@/components/payment/application-fee";
+import useGoToPayment from "@/hooks/use-go-to-payment";
+import { getErrorMessage } from "@/lib/api-error";
 
 const Customary = () => {
-  const navigate = useNavigate();
+  const goToPayment = useGoToPayment();
   const [dataRes, setDataRes] = useState({});
 
   const combinedSchema = z.object({
@@ -128,11 +130,10 @@ const Customary = () => {
             description: res?.data?.message,
           });
           reset();
-          navigate("/apply-land");
+          goToPayment(res?.data);
         },
         onError: (err: any) => {
-          const { message } = err.response?.data || { message: "An error occurred" };
-          toast.error(message);
+          toast.error(getErrorMessage(err));
         },
       },
     );
@@ -670,16 +671,6 @@ const Customary = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <TextField
-                      label="Application Fee Amount"
-                      name="applicationFeeAmount"
-                      control={control}
-                      iconPosition="left"
-                      placeholder="Enter Application Fee Amount"
-                      className="text-black"
-                    />
-                  </div>
-                  <div>
-                    <TextField
                       label="Proposed Development Cost"
                       name="proposedDevelopmentCost"
                       control={control}
@@ -740,14 +731,6 @@ const Customary = () => {
                       iconPosition="left"
                       placeholder="Purpose Detail"
                       className="text-black"
-                    />
-                  </div>
-                  <div>
-                    <SelectField
-                      label="Payment Made"
-                      name="isPayed"
-                      options={IsPayedCustomary}
-                      control={control}
                     />
                   </div>
                   <div>
@@ -826,6 +809,8 @@ const Customary = () => {
               </CardContent>
             </Card>
 
+            <ApplicationFee serviceType="LANDS_CUSTOMARY" />
+
             {/* Submit Section */}
             <div className="flex justify-end space-x-4 pt-6">
               <Button
@@ -834,6 +819,7 @@ const Customary = () => {
                 label="Submit Application"
                 // onClick={handleSubmit(processForm)}
                 isLoading={isPending}
+                disabled={isPending}
               />
             </div>
             <CustomaryFile control={control} />

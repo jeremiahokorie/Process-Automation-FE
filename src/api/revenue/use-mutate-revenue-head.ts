@@ -1,18 +1,18 @@
 import { useMutation } from "@tanstack/react-query";
 import AuthHTTP from "@/lib/http-client";
-import { CreateRevenueHeadRequest, RevenueHeadResponse } from "./types";
+import { CreateRevenueHeadRequest } from "./types";
 
-const url = "/revenue/create";
+interface IProps {
+  requestPayload: CreateRevenueHeadRequest;
+  /** Set to edit an existing revenue head; leave out to create one. */
+  id?: number;
+}
 
 export default function useMutateRevenueHead() {
   return useMutation({
-    mutationFn: async (payload: CreateRevenueHeadRequest) => {
-      try {
-        const res = await AuthHTTP.post(url, payload);
-        return res;
-      } catch (error) {
-        return Promise.reject(error);
-      }
-    },
+    mutationFn: async ({ requestPayload, id }: IProps) =>
+      id === undefined
+        ? AuthHTTP.post("/revenue/create", requestPayload)
+        : AuthHTTP.put(`/revenue/${id}`, requestPayload),
   });
 }

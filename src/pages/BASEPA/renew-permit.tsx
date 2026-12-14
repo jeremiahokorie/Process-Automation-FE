@@ -7,17 +7,19 @@ import {
 import { SubmitHandler, useForm } from "react-hook-form";
 import TextField from "@/components/ui/forms/floating-input";
 import FloatingSelectField from "@/components/ui/forms/floating-select-field";
-import { permitTypes } from "@/lib/constants";
+import { permitType } from "@/lib/constants";
 import { TextArea } from "@/components/ui/forms";
 import { Button } from "@/components/ui/button";
 import useMutateRenewPermit from "@/api/basepa/use-mutate-renew-permit";
 import { RequestMethod } from "@/types/enum";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
-// import { useNavigate } from "react-router-dom";
+import ApplicationFee from "@/components/payment/application-fee";
+import useGoToPayment from "@/hooks/use-go-to-payment";
+import { getErrorMessage } from "@/lib/api-error";
 
 export default function RenewPermit() {
-  // const navigate = useNavigate();
+  const goToPayment = useGoToPayment();
   const { control, handleSubmit, reset } = useForm<RenewPermitInputs>({
     resolver: zodResolver(RenewPermitSchema),
   });
@@ -40,12 +42,11 @@ export default function RenewPermit() {
             description: res?.data?.message,
           });
           reset();
-          // navigate("/BASEPA");
+          goToPayment(res?.data);
         },
         onError: (err: any) => {
           console.log({ err });
-          const { message } = err.response.data;
-          toast.error(message);
+          toast.error(getErrorMessage(err));
         },
       },
     );
@@ -109,7 +110,7 @@ export default function RenewPermit() {
                   label="Permit Type"
                   // disabled
                   control={control}
-                  options={permitTypes}
+                  options={permitType}
                   name="permitType"
                 />
               </div>
@@ -125,6 +126,8 @@ export default function RenewPermit() {
                 />
               </div>
 
+              <ApplicationFee serviceType="BASEPA_ENV_RENEWAL" />
+
               {/* Submit Button */}
               <div className="pt-4">
                 <Button
@@ -133,6 +136,7 @@ export default function RenewPermit() {
                   label="Submit Renewal Application"
                   onClick={handleSubmit(processForm)}
                   isLoading={isPending}
+                  disabled={isPending}
                 />
               </div>
             </div>

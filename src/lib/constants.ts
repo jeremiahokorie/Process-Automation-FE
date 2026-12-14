@@ -210,15 +210,15 @@ export const permitType = [
   },
   {
     label: "SOLID WASTE DISPOSAL",
-    value: "SOLID_WASTE_DISPOSAL",
+    value: "Solid_Waste_Disposal",
   },
   {
     label: "INDUSTRIAL WASTE DISPOSAL",
-    value: "INDUSTRIAL_WASTE_DISPOSAL",
+    value: "Industrial_Waste_Disposal",
   },
   {
     label: "HAZARDOUS WASTE PERMIT",
-    value: "HAZARDOUS_WASTE_PERMIT",
+    value: "Hazardous_Waste_Permit",
   },
 ];
 
@@ -257,43 +257,12 @@ export const reportStatuses = [
   { label: "Rejected", value: "REJECTED" },
 ];
 
-export const permitTypes = [
-  { value: "MINING", label: "Mining Permit" },
-  { value: "CONSTRUCTION", label: "Construction Permit" },
-  { value: "ENVIRONMENTAL", label: "Environmental Permit" },
-  { value: "INDUSTRIAL", label: "Industrial Permit" },
-  { value: "TRANSPORTATION", label: "Transportation Permit" },
-];
-
-export const RequestStatus = [
-  {
-    label: "APPROVED",
-    value: "APPROVED",
-  },
-  {
-    label: "PENDING",
-    value: "PENDING",
-  },
-  {
-    label: "REJECTED",
-    value: "REJECTED",
-  },
-  {
-    label: "CANCELLED",
-    value: "CANCELLED",
-  },
-  {
-    label: "UNDER_REVIEW",
-    value: "UNDER_REVIEW",
-  },
-  {
-    label: "REVIEWED",
-    value: "REVIEWED",
-  },
-  {
-    label: "VERIFIED",
-    value: "VERIFIED",
-  },
+// The statuses an officer may set on an inspection. Approval is separate.
+export const ReviewStatusOptions = [
+  { label: "UNDER REVIEW", value: "UNDER_REVIEW" },
+  { label: "REVIEWED", value: "REVIEWED" },
+  { label: "VERIFIED", value: "VERIFIED" },
+  { label: "REJECTED", value: "REJECTED" },
 ];
 
 export const StateLand = [

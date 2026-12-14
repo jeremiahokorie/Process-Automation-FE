@@ -28,32 +28,6 @@ export const useRegisterResearch = () => {
   });
 };
 
-export const useUpdateHealthStatus = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ id, data }: { id: string; data: { status: string; officerName: string; comment: string } }) => {
-      const response = await AuthHTTP.put(`/api/health/review/${id}`, data);
-      return response.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['health-facilities'] });
-    },
-  });
-};
-
-export const useIssueHealthLicence = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ id, data }: { id: string; data: { permitUrl: string } }) => {
-      const response = await AuthHTTP.put(`/api/health/approve/${id}`, data);
-      return response.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['health-facilities'] });
-    },
-  });
-};
-
 export const useGetHealthFacilities = (page = 0, size = 10) => {
   return useQuery({
     queryKey: ['health-facilities', page, size],

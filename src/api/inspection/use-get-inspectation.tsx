@@ -8,7 +8,10 @@ interface IParameters {
 
 const url = `/inspection/paginated/inspection`;
 
-export default function useGetInspection(requestParams: IParameters = {}) {
+export default function useGetInspection(
+  requestParams: IParameters = {},
+  enabled = true,
+) {
   return useQuery({
     queryKey: [QueryKeys.GET_INSPECTION, requestParams],
     queryFn: async () => {
@@ -23,5 +26,6 @@ export default function useGetInspection(requestParams: IParameters = {}) {
         return Promise.reject(error);
       }
     },
+    enabled,
   });
 }

@@ -7,9 +7,7 @@ import {
 import { useMemo, useState } from "react";
 import useGetBusiness from "@/api/business/use-get-business";
 import { ApprovalStatus } from "@/lib/constants";
-import { toast } from "sonner";
-import AuthHTTP from "@/lib/http-client";
-import { downloadFile } from "@/lib/download-utils";
+import ApplicationActions from "@/components/payment/application-actions";
 
 const UserRegisteredTable = () => {
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
@@ -29,50 +27,6 @@ const UserRegisteredTable = () => {
   }, [pageIndex, pageSize]);
 
   const { data, isLoading } = useGetBusiness(fetchDataOptions);
-
-  const handlePrint = (data: any) => {
-    if (data?.authorizationUrl === null) {
-      toast.warning("Failed", {
-        description:
-          "No Authorization Url generated, please contact admin for support",
-      });
-      return;
-    }
-
-    // Define popup window size and position
-    const width = 800;
-    const height = 900;
-    const left = window.screen.width / 2 - width / 2;
-    const top = window.screen.height / 2 - height / 2;
-    const isMobile =
-      /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
-      window.innerWidth < 768;
-    if (isMobile) {
-      // Open in a new tab on mobile
-      window.open(data?.authorizationUrl, "_blank");
-    } else {
-      // Open a popup window on desktop
-      window.open(
-        data?.authorizationUrl,
-        "PrintWaybillWindow",
-        `width=${width},height=${height},top=${top},left=${left},resizable=yes,scrollbars=yes`,
-      );
-    }
-  };
-
-  const handleDownloadPermit = async (businessNumber: string) => {
-    try {
-      await downloadFile(
-        AuthHTTP,
-        `/business/${businessNumber}/permit`,
-        `Business_Permit_${businessNumber}.pdf`
-      );
-    } catch (error) {
-      toast.error("Download failed", {
-        description: "Could not download permit. Please ensure the business is approved.",
-      });
-    }
-  };
 
   const pagination = useMemo(() => {
     return {
@@ -145,31 +99,12 @@ const UserRegisteredTable = () => {
       {
         header: "...",
         id: "action",
-        cell: ({ row }) => {
-          return (
-            <div className="">
-              <p>
-                {row.original.status === "REVIEWED" ? (
-                  <span
-                    onClick={() => handlePrint(row.original)}
-                    className="text-blue-500 underline"
-                  >
-                    Proceed to Payment{" "}
-                  </span>
-                ) : row.original.status === "APPROVED" ? (
-                  <span
-                    onClick={() => handleDownloadPermit(row.original.businessNumber)}
-                    className="text-green-600 underline cursor-pointer"
-                  >
-                    Download Permit
-                  </span>
-                ) : (
-                  <span>Awaiting Review</span>
-                )}
-              </p>
-            </div>
-          );
-        },
+        cell: ({ row }) => (
+          <ApplicationActions
+            status={row.original.status}
+            payment={row.original.payment}
+          />
+        ),
       },
     ],
     [],

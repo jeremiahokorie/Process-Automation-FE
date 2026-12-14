@@ -6,7 +6,8 @@ import { PasswordField, TextField } from "@/components/ui/forms";
 import { LoginInputs, LoginSchema, LoginWithAbsinInputs, LoginWithAbsinSchema } from "@/validations/login-schema";
 import { ArrowLeft, Mail, Fingerprint } from "lucide-react";
 
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { getPostLoginPath } from "@/lib/post-login-path";
 import useLoginUser from "@/api/authentication/use-login-user";
 import useLoginAbsin from "@/api/authentication/use-login-absin";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -14,6 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 export default function Login() {
   const stateName = "Abia State";
   const navigate = useNavigate();
+  const location = useLocation();
   const [showPassword, setShowPassword] = useState(false);
 
   // Form for Email Login
@@ -49,7 +51,7 @@ export default function Login() {
   const processEmailForm: SubmitHandler<LoginInputs> = async (data) => {
     loginUser(data, {
       onSuccess: () => {
-        navigate("/dashboard");
+        navigate(getPostLoginPath(location), { replace: true });
       },
     });
   };
@@ -57,7 +59,7 @@ export default function Login() {
   const processAbsinForm: SubmitHandler<LoginWithAbsinInputs> = async (data) => {
     loginAbsin(data, {
       onSuccess: () => {
-        navigate("/dashboard");
+        navigate(getPostLoginPath(location), { replace: true });
       },
     });
   };

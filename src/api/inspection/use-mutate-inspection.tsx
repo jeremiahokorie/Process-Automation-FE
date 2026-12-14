@@ -1,9 +1,10 @@
 import { useMutation } from "@tanstack/react-query";
 import AuthHTTP from "@/lib/http-client";
+import { InspectionStatusPayload } from "./types";
 
 interface IProps {
-  requestPayload: any;
-  id?: string;
+  requestPayload: InspectionStatusPayload;
+  id?: number;
 }
 
 export default function useMutateInspection() {

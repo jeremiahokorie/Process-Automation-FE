@@ -6,11 +6,13 @@ import { cn } from "@/lib/utils";
 import SIDENAV_ITEMS from "@/routes/menu-list";
 import IdleTimerModal from "./idle-timer-modal";
 import useAuthStore from "@/stores/user-store";
+import useUserRoles from "@/hooks/use-user-roles";
 
 function SideBar() {
   // const { modalIsOpen } = useGlobalProvider();
   const { toggleCollapse } = useSideBarToggle();
   const role = useAuthStore((state) => state.role);
+  const { canManageFees } = useUserRoles();
   // const userEmail = localStorage.getItem("email");
   // const firstName = localStorage.getItem("firstName")!;
   // const lastName = localStorage.getItem("lastName")!;
@@ -68,6 +70,9 @@ function SideBar() {
                 menuList: item.menuList.filter((menu: any) => {
                   if (menu.path === "/wards/submit" || menu.path === "/wards/dashboard") {
                     return allowedWardRoles.includes(role);
+                  }
+                  if (menu.path === "/revenue") {
+                    return canManageFees;
                   }
                   return true;
                 }),

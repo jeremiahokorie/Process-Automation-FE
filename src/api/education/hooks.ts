@@ -28,32 +28,6 @@ export const useRegisterLessonCentre = () => {
   });
 };
 
-export const useUpdateEducationStatus = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ id, data }: { id: string; data: { status: string; officerName: string; comment: string } }) => {
-      const response = await AuthHTTP.put(`/api/education/review/${id}`, data);
-      return response.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['education-schools'] });
-    },
-  });
-};
-
-export const useIssueEducationLicence = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ id, data }: { id: string; data: { permitUrl: string } }) => {
-      const response = await AuthHTTP.put(`/api/education/approve/${id}`, data);
-      return response.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['education-schools'] });
-    },
-  });
-};
-
 export const useGetEducationSchools = (page = 0, size = 10, status = 'PENDING') => {
   return useQuery({
     queryKey: ['education-schools', page, size, status],

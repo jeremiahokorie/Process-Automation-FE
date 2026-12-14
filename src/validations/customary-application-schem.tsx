@@ -252,8 +252,6 @@ export const CustomaryAllocationFormSchema = z.object({
     .min(3, "area Size must be at least 3 characters")
     .max(200, "area Size must be less than 200 characters"),
 
-  isPayed: YesNoEnum,
-
   ownsCustomaryLand: YesNoEnum,
 
   communityConsent: YesNoEnum,
@@ -295,16 +293,6 @@ export const CustomaryAllocationFormSchema = z.object({
     .string()
     .min(10, "Plot Size must be at least 10 characters")
     .max(200, "Plot Size must be less than 200 characters")
-    .optional()
-    .or(z.literal("")),
-
-  applicationFeeAmount: z
-    .string()
-    .regex(/^\d+(\.\d{2})?$/, "Invalid amount format")
-    .refine(
-      (val) => parseFloat(val) >= 0,
-      "Applicant fee amount must be positive",
-    )
     .optional()
     .or(z.literal("")),
 

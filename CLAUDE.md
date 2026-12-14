@@ -2,77 +2,77 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Development Commands
+## Project
 
-- Install dependencies: `npm install`
-- Run development server: `npm run dev`
-- Build project: `npm run build`
-- Lint code: `npm run lint`
-- Preview production build: `npm run preview`
-- Format code: `npm run format` (if configured via Prettier)
+Abia State e-government portal: citizens apply for services (land, business, environmental permits, health, education, Abia ID), and MDA staff review and approve them. React 18 + TypeScript + Vite + Tailwind.
 
-## Code Quality
+The code was adapted from a Bauchi State version, so names are mixed: the package is `bauchi-mda`, and `BASEPA`/`basepa` in code is the agency shown to users as "ASEPA". `ABSIN` is the Abia ID number.
 
-- **Linting**: ESLint is used for static analysis (`npm run lint`).
-- **Formatting**: Prettier is used for consistent code style.
-- **Git Hooks**: Husky and `lint-staged` automatically run Prettier and ESLint on staged files before commits.
+## Commands
 
-## Architecture Overview
+- `npm run dev`: Vite dev server
+- `npm run build`: `tsc -b && vite build`
+- `npm run lint`: ESLint on the whole repo; use `npx eslint <path>` for one file
+- `npx tsc -p tsconfig.app.json --noEmit --incremental false`: typecheck only. Avoid bare `tsc -b` for checks, because it rewrites the tracked `tsconfig.app.tsbuildinfo`.
+- `npx prettier --write <path>`: there is no `format` script
 
-This is a React + TypeScript + Vite application using Tailwind CSS, following a domain-driven structure.
+There is no test runner. Typecheck and lint both had many existing errors as of December 2026 (so `npm run build` fails at `tsc -b`); compare against the baseline and check that you add none.
 
-### Project Structure
-The codebase is organized by domain (e.g., `land`, `users`, `revenue`). A change in a domain typically spans:
-`src/api/[domain]` $\rightarrow$ `src/types/[domain]` $\rightarrow$ `src/validations/[domain]` $\rightarrow$ `src/pages/[domain]`
+The Husky pre-commit hook runs `lint-staged` (Prettier and ESLint on staged `src/**/*.tsx`), so ESLint errors in any staged `.tsx` file block the commit.
 
-- `src/api`: Modular API layer using **TanStack Query**.
-    - **Query Hooks**: `use-get-[resource].ts`
-    - **Mutation Hooks**: `use-mutate-[action].ts`
-    - **Cache Management**: Use `src/api/query-keys.ts` to maintain consistent query keys for invalidation.
-- `src/pages`: Domain-specific components mirroring the `src/api` structure.
-- `src/components`: 
-    - `ui`: Generic shadcn/ui components.
-    - `ui/forms`: Specialized inputs (e.g., `floating-input`, `react-select`). Use these for all form-related data entry to maintain consistent UX.
-    - `ui/table`: Custom DataTable implementations (CSR/SSR/Pagination).
-    - `form-stepper`, `formfields`, `upload`: Shared complex flow components.
-- `src/layout`: Page layouts and wrappers.
-- `src/routes`: Centralized routing configuration using `route-config.tsx` and `route-renderer.tsx`.
-- `src/stores`: Global client-side state using **Zustand**.
-- `src/providers`: Application-wide context providers (Theme, Query, Toast).
-- `src/hooks`: Shared custom React hooks.
-- `src/types`: TypeScript type definitions.
-- `src/validations`: Form validation schemas using **Zod** (preferred) and **Yup**. 
-- `src/lib`: Shared utilities, including the `http-client` (Axios).
-- `src/@config`: Centralized application configuration.
-- `src/@plugin`: Custom build/development plugins.
+## Environment and API URLs
 
-### Technical Stack & State Patterns
-- **Framework**: React 18 / Vite / TypeScript / Tailwind CSS
-- **State Management**: 
-    - **Server State**: **TanStack Query** (All API interactions and caching).
-    - **Client State**: **Zustand** (Global UI state, e.g., user sessions).
-- **Rule of Thumb**: If data comes from an API, it belongs in TanStack Query, NOT Zustand.
-- **Form Handling**: React Hook Form + Zod.
+- `src/@config/index.ts` sets `baseUrl` from `VITE_SHW_LOCALHOST_BASE_URL`, **not** `VITE_SHW_BASE_URL`. Only the git-ignored `.env.local` defines it (as `/api`); without it, requests have no base URL.
+- In dev, Vite proxies `/api/*` to `http://localhost:8082` and strips that first `/api`.
+- Hook URLs are therefore backend paths. Some backend routes start with `/api` (`/api/environment/...`, `/api/land/...`) and others don't (`/auth/...`, `/business/...`). Match the backend route exactly; don't "normalise" the prefix.
 
-## Common Implementation Patterns
+## Architecture
 
-### Adding a New API Feature
-1. **Types**: Define interfaces in `src/types/` or a domain-specific type file.
-2. **API Hook**: Create a hook in `src/api/[domain]/`.
-    - **Queries**: Use `useQuery`. Define the key in `src/api/query-keys.ts`.
-    - **Mutations**: Use `useMutation`. Implement `onSuccess` to invalidate related queries via `queryClient.invalidateQueries` using the keys from `query-keys.ts`.
-3. **Validation**: Define a Zod schema in `src/validations/`.
-4. **UI**: Implement the page in `src/pages/[domain]/` using `react-hook-form`.
-5. **Routing**: Register the new page in `src/routes/route-config.tsx`.
+Code is organised by domain across parallel folders: `src/api/<domain>` (TanStack Query hooks), `src/validations` (Zod schemas), and `src/pages/<domain>`. Types live in `src/types` or in `types.ts` beside the API hooks. `@/` maps to `src/`.
 
-### Implementing a Resource Management Page (The Trio Pattern)
-Most management pages follow this 3-file structure:
-1. **Main Page** (`src/pages/[domain]/index.tsx`): Layout and `DataTable` integration.
-2. **Table Component** (`src/pages/[domain]/[domain]-table.tsx`): Table column definitions and data logic.
-3. **Action Modal** (`src/pages/[domain]/[domain]-modal.tsx`): Create/Edit forms.
+### HTTP and auth
 
-### Quick Reference Tasks
-- **Add/Change Form Field**: Update Zod schema in `src/validations/` $\rightarrow$ Add input to `[domain]-modal.tsx` $\rightarrow$ Update API mutation in `src/api/[domain]/`.
-- **Add Table Column**: Update `columns` definition in `[domain]-table.tsx`.
-- **Global UI State**: Add a new slice to the appropriate store in `src/stores/`.
-- **New Route**: Add entry to `route-config.tsx` $\rightarrow$ Map to the page component.
+- `src/lib/http-client.ts` exports two Axios clients: the default `AuthHTTP` (adds the bearer token; on a 401 refreshes and retries once) and the named `HTTP` (public endpoints such as login, register and verification).
+- `src/stores/user-store.ts` is the only Zustand store. It holds the session and persists it to localStorage. API data belongs in TanStack Query, not here.
+- `use-login-user.ts` and `use-login-absin.ts` contain the same login handling: decode the JWT, take the first role as `role`, and write profile fields to both the store and separate localStorage keys. Change both together.
+- The API answers 403, not 401, when a token has expired, so the interceptor checks the token's `exp` as well. Login returns no refresh token, so an expired session goes to `/login`. `getPostLoginPath` sends users back only to `/payment/*` URLs; everyone else goes to `/dashboard`.
+- For role checks use `useUserRoles()`, which reads every role in the token. The store's `role` is only the first one.
+
+### Routes and role access
+
+Adding a page can touch several places:
+
+1. `src/routes/route-config.tsx`: the route, under the `PublicRoute` or `ProtectedRoute` layout.
+2. `src/routes/protected-route.tsx`: role checks use hardcoded path prefixes. A new admin path is open to `USER` accounts until it is added here.
+3. `src/routes/menu-list.tsx`: the sidebar entry. `src/components/sidebar.tsx` shows `USER` only the group titled "Users", and has its own role filter for the ward pages.
+4. `src/pages/GovernmentServices/constants/services-config.ts`: the card on the services hub, for citizen-facing services.
+
+### Management pages and the global modal
+
+Admin CRUD pages typically use three files; `src/pages/mda` is the simplest example:
+
+- `index.tsx` renders the table and modal side by side.
+- `<domain>-table.tsx` defines the columns and renders `DataTableSSR` (server-side pagination, zero-based `pageIndex`).
+- `<domain>-modal.tsx` is a React Hook Form + Zod create/edit form.
+
+The table and modal communicate through `GlobalProvider` (`useGlobalProvider()`), not props. The table calls `onModalOpen(EntityType.X)` or `onEdit({ data, entity })`; the modal opens when `isModalOpen && entity === EntityType.X` and reads `formData` and `isEdit`. A new modal needs its own `EntityType` value in `src/types/enum.ts`.
+
+### Payments and approval
+
+- Flow: submit a form, `/payment/:trackingReference` (summary), Paystack, `/payment/callback`. After a successful submission, forms call `useGoToPayment()` with the response body; `usePayNow()` starts or resumes a payment.
+- Only the API decides whether something is paid. Never send an amount with an application, and never treat the redirect from Paystack as proof.
+- `paymentStatus: null` means no online payment is needed, so it is neither paid nor unpaid.
+- Every paid application type is reviewed and approved on `/inspection` with `PUT /inspection/{id}/status`. Other tables link there with `ReviewLink`. Only super admins may approve.
+- Permits for every type open through `useViewPermit()`.
+- Use `getErrorMessage()` from `src/lib/api-error.ts` to show API errors.
+
+### API hook conventions
+
+- One default-exported hook per file: `use-get-<resource>.ts` or `use-mutate-<resource>.ts`. Health and education instead group named hooks in `hooks.ts`.
+- Mutation hooks that both create and update take `{ requestPayload, requestMethod, id }` and switch on `RequestMethod`.
+- Toasts, cache invalidation and closing the modal usually happen in the calling component's `mutate(..., { onSuccess, onError })`, not in the hook.
+- Query keys belong in the `QueryKeys` enum in `src/api/query-keys.ts`. Health, education, revenue, tracking and verification use string literals instead, so search for the literal when invalidating those.
+
+### Forms
+
+Use the inputs in `src/components/ui/forms`, which take React Hook Form's `control` and `name`. Schemas use Zod; Yup is installed but unused.

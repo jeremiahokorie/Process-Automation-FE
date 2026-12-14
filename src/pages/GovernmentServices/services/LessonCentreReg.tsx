@@ -1,7 +1,8 @@
 import React from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useNavigate } from 'react-router-dom';
+import ApplicationFee from '@/components/payment/application-fee';
+import useGoToPayment from '@/hooks/use-go-to-payment';
 import { toast } from 'sonner';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -11,7 +12,7 @@ import { useRegisterLessonCentre } from '@/api/education/hooks';
 import { Loader2, BookOpen, User, Mail, Phone, MapPin } from 'lucide-react';
 
 const LessonCentreReg = () => {
-  const navigate = useNavigate();
+  const goToPayment = useGoToPayment();
   const { mutateAsync: register, isPending } = useRegisterLessonCentre();
 
   const methods = useForm<LessonCentreInputs>({
@@ -20,9 +21,9 @@ const LessonCentreReg = () => {
 
   const onSubmit = async (data: LessonCentreInputs) => {
     try {
-      await register(data);
+      const result = await register(data);
       toast.success('Lesson centre registration submitted successfully!');
-      navigate("/dashboard");
+      goToPayment(result);
     } catch (error: any) {
       const errorMessage = error.response?.data?.message || error.message || 'Submission failed. Please check your inputs.';
       toast.error(errorMessage);
@@ -91,6 +92,8 @@ const LessonCentreReg = () => {
                   />
                 </div>
               </div>
+
+              <ApplicationFee serviceType="LESSON_CENTRE_REG" />
 
               <div className="flex justify-center pt-6">
                 <Button

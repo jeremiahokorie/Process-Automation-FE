@@ -1,7 +1,8 @@
 import React from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useNavigate } from 'react-router-dom';
+import ApplicationFee from '@/components/payment/application-fee';
+import useGoToPayment from '@/hooks/use-go-to-payment';
 import { toast } from 'sonner';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -12,7 +13,7 @@ import { useRegisterSchool } from '@/api/education/hooks';
 import { Loader2, School, User, Mail, Phone, MapPin } from 'lucide-react';
 
 const SchoolReg = () => {
-  const navigate = useNavigate();
+  const goToPayment = useGoToPayment();
   const { mutateAsync: register, isPending } = useRegisterSchool();
 
   const methods = useForm<SchoolInputs>({
@@ -26,7 +27,7 @@ const SchoolReg = () => {
     try {
       const result = await register(data);
       toast.success('Application submitted successfully!');
-      navigate("/dashboard");
+      goToPayment(result);
     } catch (error: any) {
       const errorMessage = error.response?.data?.message || error.message || 'Submission failed. Please check your inputs.';
       toast.error(errorMessage);
@@ -97,6 +98,8 @@ const SchoolReg = () => {
                   />
                 </div>
               </div>
+
+              <ApplicationFee serviceType="SCHOOL_REG" />
 
               <div className="flex justify-center pt-6">
                 <Button

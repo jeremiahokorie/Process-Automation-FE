@@ -14,10 +14,12 @@ import { format } from "date-fns";
 import useMutateApplyPermit from "@/api/basepa/use-mutate-permit";
 import { RequestMethod } from "@/types/enum";
 import { toast } from "sonner";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useState } from "react";
 import EventFileUpload from "@/components/upload/batch-file-upload";
-import PaymentRedirect from "@/components/ui/alert-dialog/payment-redirect";
+import ApplicationFee from "@/components/payment/application-fee";
+import useGoToPayment from "@/hooks/use-go-to-payment";
+import { getErrorMessage } from "@/lib/api-error";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const initialState = {
@@ -28,15 +30,13 @@ const initialState = {
 };
 
 const ApplyPermit = () => {
-  const navigate = useNavigate();
+  const goToPayment = useGoToPayment();
   const { control, handleSubmit, watch, setValue, reset } =
     useForm<WastePermitInputs>({
       resolver: zodResolver(ApplyPermitSchema),
     });
 
   const [file, setFile] = useState<any>(initialState);
-  // const [successData, setSuccessData] = useState<any>({});
-  const [success, setSuccess] = useState(false);
   const resetFile = () => setFile(initialState);
 
   const hasAudit = watch("hasEnvironmentalAudit");
@@ -62,53 +62,16 @@ const ApplyPermit = () => {
             description: res?.data?.message,
           });
           reset();
-          setSuccess(true);
-          // setSuccessData(res?.data?.data);
-          // const width = 600;
-          // const height = 700;
-          // const left = window.screen.width / 2 - width / 2;
-          // const top = window.screen.height / 2 - height / 2;
-
-          // window.open(
-          //   res?.data?.data?.authorizationUrl,
-          //   "PaymentWindow",
-          //   `width=${width},height=${height},top=${top},left=${left},resizable=yes,scrollbars=yes`,
-          // );
-          // navigate("/BASEPA");
+          goToPayment(res?.data);
         },
         onError: (err: any) => {
           console.log({ err });
 
-          const { message } = err.response.data;
-          toast.error("Error", { description: message });
+          toast.error("Error", { description: getErrorMessage(err) });
         },
       },
     );
   };
-
-  // const handlePrint = () => {
-  //   // Define popup window size and position
-  //   const width = 800;
-  //   const height = 900;
-  //   const left = window.screen.width / 2 - width / 2;
-  //   const top = window.screen.height / 2 - height / 2;
-
-  //   const isMobile =
-  //     /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
-  //     window.innerWidth < 768;
-
-  //   if (isMobile) {
-  //     // Open in a new tab on mobile
-  //     window.open(successData?.authorizationUrl, "_blank");
-  //   } else {
-  //     // Open a popup window on desktop
-  //     window.open(
-  //       successData?.authorizationUrl,
-  //       "PrintWaybillWindow",
-  //       `width=${width},height=${height},top=${top},left=${left},resizable=yes,scrollbars=yes`,
-  //     );
-  //   }
-  // };
 
   return (
     <div>
@@ -410,6 +373,8 @@ const ApplyPermit = () => {
                   </div>
                 </div>
 
+                <ApplicationFee serviceType="BASEPA_ENV" />
+
                 {/* Submit Button */}
                 <div className="flex justify-end">
                   <Button
@@ -418,6 +383,7 @@ const ApplyPermit = () => {
                     label="Submit Application"
                     onClick={handleSubmit(processForm)}
                     isLoading={isPending}
+                    disabled={isPending}
                   />
                 </div>
               </div>
@@ -425,14 +391,6 @@ const ApplyPermit = () => {
           </div>
         </div>
       </div>
-
-      <PaymentRedirect
-        title="Apply New Permit"
-        open={success}
-        // handlePrint={handlePrint}
-        handleClose={() => navigate("/BASEPA")}
-        reload={() => window.location.reload()}
-      />
     </div>
   );
 };

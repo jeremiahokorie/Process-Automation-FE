@@ -1,3 +1,5 @@
+import { PaymentStatus } from "@/api/payment/types";
+
 export interface TrackingTimelineEvent {
   stageName: string;
   status: 'COMPLETED' | 'CURRENT' | 'FUTURE';
@@ -14,10 +16,12 @@ export interface ApplicationTracking {
   currentStage: string;
   status: 'PENDING' | 'IN_REVIEW' | 'APPROVED' | 'REJECTED' | 'CANCELLED' | 'LICENCE_ISSUED';
   actionRequired: boolean;
-  actionType?: 'UPLOAD_DOCUMENT' | 'MAKE_PAYMENT' | 'UPDATE_INFO' | 'RESUBMIT';
+  actionType?: 'DOCUMENT_UPLOAD' | 'CLARIFICATION' | 'PAYMENT' | 'PHYSICAL_APPEARANCE' | null;
   actionMessage?: string;
   timeline: TrackingTimelineEvent[];
-  permitUrl?: string;
+  /** Null means this application needs no online payment. */
+  paymentStatus: PaymentStatus | null;
+  permitAvailable: boolean;
 }
 
 export interface TrackingSummary {
