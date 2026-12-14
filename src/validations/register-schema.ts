@@ -11,10 +11,11 @@ export const RegisterSchema = z.object({
   lastName: z.string().min(3, { message: "Last Name is required" }),
   street: z.string().min(3, { message: "Street is required" }),
   city: z.string().min(3, { message: "City is required" }),
-  state: z.string().min(3, { message: "State is required" }),
+  localGovernmentId: z.string().min(1, { message: "Local Government is required" }),
+  wardId: z.string().min(1, { message: "Ward is required" }),
   zip: z.string().min(3, { message: "Zip is required" }),
   nin: z.string().min(10, { message: "nin is required" }),
-  // roleId: z.string().min(3, { message: "User Role is required" }),
+  roleId: z.string().optional(),
   email: z
     .string()
     .min(1, { message: "Email address is required" })
@@ -31,7 +32,8 @@ export const UserRegisterSchema = z.object({
   lastName: z.string().min(3, { message: "Last Name is required" }),
   street: z.string().min(3, { message: "Street is required" }),
   city: z.string().min(3, { message: "City is required" }),
-  state: z.string().min(3, { message: "State is required" }),
+  localGovernmentId: z.string().min(1, { message: "Local Government is required" }),
+  wardId: z.string().min(1, { message: "Ward is required" }),
   zip: z.string().min(3, { message: "Zip is required" }),
   nin: z.string().min(10, { message: "nin is required" }),
   roleId: z.string().min(1, { message: "User Role is required" }),

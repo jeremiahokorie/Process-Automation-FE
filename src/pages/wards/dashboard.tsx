@@ -1,10 +1,11 @@
 import { format } from "date-fns";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { toast } from "sonner";
 import useGetWardActivityReports from "@/api/ward-activity/use-get-reports";
 import useGetWardActivitySummary from "@/api/ward-activity/use-get-dashboard-summary";
 import useGetWards from "@/api/ward-activity/use-get-wards";
 import useMutateWardActivityReport from "@/api/ward-activity/use-mutate-report";
+import useAuthStore from "@/stores/user-store";
 import {
   WardActivityCategory,
   WardActivityStatus,
@@ -21,7 +22,7 @@ const statusClasses: Record<WardActivityStatus, string> = {
 };
 
 const statusOptions = [
-  { id: "", name: "All Statuses" },
+  { id: "ALL", name: "All Statuses" },
   ...Object.values(WardActivityStatus).map((item) => ({
     id: item,
     name: item.replace(/_/g, " "),
@@ -29,7 +30,7 @@ const statusOptions = [
 ];
 
 const categoryOptions = [
-  { id: "", name: "All Categories" },
+  { id: "ALL", name: "All Categories" },
   ...Object.values(WardActivityCategory).map((item) => ({
     id: item,
     name: item.replace(/_/g, " "),
@@ -37,11 +38,18 @@ const categoryOptions = [
 ];
 
 export default function WardsDashboardPage() {
+  const { role, wardId: userWardId } = useAuthStore();
   const [selectedWardId, setSelectedWardId] = useState("");
   const { updateReport } = useMutateWardActivityReport();
   const { data: summary = [], isLoading: isSummaryLoading } =
     useGetWardActivitySummary();
   const { data: wards = [] } = useGetWards();
+
+  useEffect(() => {
+    if (role === "USER" && userWardId) {
+      setSelectedWardId(userWardId);
+    }
+  }, [role, userWardId]);
 
   const filterForm = useForm<{ status: string; category: string }>({
     defaultValues: {
@@ -59,8 +67,8 @@ export default function WardsDashboardPage() {
     refetch,
   } = useGetWardActivityReports({
     wardId: selectedWardId || undefined,
-    status: (status as WardActivityStatus) || undefined,
-    category: (category as WardActivityCategory) || undefined,
+    status: (status === "ALL" ? undefined : (status as WardActivityStatus)) || undefined,
+    category: (category === "ALL" ? undefined : (category as WardActivityCategory)) || undefined,
   });
 
   const safeReports = Array.isArray(reports) ? reports : [];
@@ -89,6 +97,10 @@ export default function WardsDashboardPage() {
     }
   };
 
+  if (role === "Representative") {
+    return null;
+  }
+
   return (
     <div className="p-4 md:p-6 space-y-4">
       <Card>
@@ -106,7 +118,10 @@ export default function WardsDashboardPage() {
                 <button
                   key={`${item.wardId}-${idx}`}
                   type="button"
-                  onClick={() => setSelectedWardId(item.wardId)}
+                  onClick={() => {
+                    if (role === "USER") return;
+                    setSelectedWardId(item.wardId);
+                  }}
                   className={`rounded-md border p-4 text-left transition ${
                     selectedWardId === item.wardId
                       ? "border-green-600 bg-green-50"
@@ -125,7 +140,7 @@ export default function WardsDashboardPage() {
             </div>
           )}
 
-          {selectedWardId ? (
+          {selectedWardId && role !== "USER" ? (
             <div className="mt-3">
               <Button
                 type="button"

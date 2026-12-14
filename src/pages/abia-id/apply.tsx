@@ -1,11 +1,14 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
-import { ArrowLeft, IdCard } from "lucide-react";
+import { ArrowLeft, IdCard, CheckCircle2, Search, Loader2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import useMutateApplyAbiaId from "@/api/abia-id/use-mutate-apply-abia-id";
+import useGetMyAbiaIdApplications from "@/api/abia-id/use-get-my-abia-id-applications";
+import { useVerifyAbsin } from "@/api/abia-id/use-verify-absin";
+import AbsinVerification from "./components/AbsinVerification";
 import { AbiaStateIdentificationApplyRequest } from "@/api/abia-id/types";
 import useGetLocalGovernments from "@/api/lga/use-get-local-governments";
 import useGetLgaWards from "@/api/lga/use-get-lga-wards";
@@ -23,6 +26,9 @@ const ApplyAbiaIdPage = () => {
   const navigate = useNavigate();
   const { mutateAsync, isPending } = useMutateApplyAbiaId();
   const [generatedAbiaId, setGeneratedAbiaId] = useState("");
+  const { data: applications = [] } = useGetMyAbiaIdApplications();
+
+  const existingId = applications[0]?.abiaIdNumber;
 
   const profile = useMemo(
     () => ({
@@ -95,6 +101,10 @@ const ApplyAbiaIdPage = () => {
           Back
         </Link>
 
+        <div className="mb-8">
+          <AbsinVerification />
+        </div>
+
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center text-green-700">
@@ -103,97 +113,119 @@ const ApplyAbiaIdPage = () => {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
-            <p className="text-sm text-gray-600">
-              Complete the required details to apply for Abia State
-              Identification Number.
-            </p>
-
-            <div className="rounded-md border bg-gray-50 p-4">
-              <p className="text-sm font-semibold text-gray-700 mb-3">
-                Profile Preview
-              </p>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-                <div>
-                  <span className="text-gray-500">First Name:</span>{" "}
-                  <span className="text-gray-800">{profile.firstName}</span>
+            {existingId ? (
+              <div className="flex flex-col items-center justify-center py-10 text-center space-y-4">
+                <div className="p-3 bg-green-100 rounded-full">
+                  <CheckCircle2 className="h-12 w-12 text-green-600" />
                 </div>
                 <div>
-                  <span className="text-gray-500">Last Name:</span>{" "}
-                  <span className="text-gray-800">{profile.lastName}</span>
+                  <h3 className="text-xl font-bold text-gray-900">Identification Number Issued</h3>
+                  <p className="text-sm text-gray-600 mt-1">
+                    You have already applied and been issued an Abia State Identification Number.
+                  </p>
                 </div>
-                <div>
-                  <span className="text-gray-500">Email:</span>{" "}
-                  <span className="text-gray-800">{profile.email}</span>
+                <div className="px-6 py-3 bg-green-600 text-white text-2xl font-mono font-bold rounded-lg shadow-md">
+                  {existingId}
                 </div>
-                <div>
-                  <span className="text-gray-500">Phone:</span>{" "}
-                  <span className="text-gray-800">{profile.phone}</span>
-                </div>
-                <div>
-                  <span className="text-gray-500">State of Origin:</span>{" "}
-                  <span className="text-gray-800">{profile.stateOfOrigin}</span>
-                </div>
+                <p className="text-xs text-gray-400">
+                  This is your unique identification number for Abia State.
+                </p>
               </div>
-            </div>
+            ) : (
+              <>
+                <p className="text-sm text-gray-600">
+                  Complete the required details to apply for Abia State
+                  Identification Number.
+                </p>
 
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="md:col-span-2">
-                  <TextField
-                    label="Address"
-                    name="address"
-                    control={control}
-                    placeholder="Enter address"
-                    className="text-black"
+                <div className="rounded-md border bg-gray-50 p-4">
+                  <p className="text-sm font-semibold text-gray-700 mb-3">
+                    Profile Preview
+                  </p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                    <div>
+                      <span className="text-gray-500">First Name:</span>{" "}
+                      <span className="text-gray-800">{profile.firstName}</span>
+                    </div>
+                    <div>
+                      <span className="text-gray-500">Last Name:</span>{" "}
+                      <span className="text-gray-800">{profile.lastName}</span>
+                    </div>
+                    <div>
+                      <span className="text-gray-500">Email:</span>{" "}
+                      <span className="text-gray-800">{profile.email}</span>
+                    </div>
+                    <div>
+                      <span className="text-gray-500">Phone:</span>{" "}
+                      <span className="text-gray-800">{profile.phone}</span>
+                    </div>
+                    <div>
+                      <span className="text-gray-500">State of Origin:</span>{" "}
+                      <span className="text-gray-800">{profile.stateOfOrigin}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="md:col-span-2">
+                      <TextField
+                        label="Address"
+                        name="address"
+                        control={control}
+                        placeholder="Enter address"
+                        className="text-black"
+                      />
+                    </div>
+
+                    <FloatingSelectField
+                      label="Local Government Area"
+                      name="lgaId"
+                      control={control}
+                      options={lgas}
+                      optionLabel="name"
+                      optionValue="id"
+                    />
+
+                    <FloatingSelectField
+                      label="Ward"
+                      name="wardId"
+                      control={control}
+                      options={wards}
+                      optionLabel="name"
+                      optionValue="id"
+                      disabled={!selectedLgaId}
+                    />
+
+                    <DatePickerField
+                      name="dateOfBirth"
+                      label="Date of Birth"
+                      allowSameDay
+                      control={control}
+                      dateFormat="do MMMM, yyyy"
+                    />
+
+                    <br />
+                    <br />
+                    <TextField
+                      name="nin"
+                      label="NIN"
+                      control={control}
+                      placeholder="Enter 11-digit NIN"
+                      className="text-black"
+                    />
+                  </div>
+
+                  <Button
+                    type="submit"
+                    label="Submit Application"
+                    isLoading={isPending}
+                    className="w-full text-white bg-green-600 hover:bg-green-700"
+                    disabled={isPending || !selectedLgaId || !watch("wardId")}
                   />
-                </div>
-
-                <FloatingSelectField
-                  label="Local Government Area"
-                  name="lgaId"
-                  control={control}
-                  options={lgas}
-                  optionLabel="name"
-                  optionValue="id"
-                />
-
-                <FloatingSelectField
-                  label="Ward"
-                  name="wardId"
-                  control={control}
-                  options={wards}
-                  optionLabel="name"
-                  optionValue="id"
-                  disabled={!selectedLgaId}
-                />
-
-                <DatePickerField
-                  name="dateOfBirth"
-                  label="Date of Birth"
-                  allowSameDay
-                  control={control}
-                  dateFormat="do MMMM, yyyy"
-                />
-
-                <br />
-                <br />
-                <TextField
-                  name="nin"
-                  label="NIN"
-                  control={control}
-                  placeholder="Enter 11-digit NIN"
-                  className="text-black"
-                />
-              </div>
-
-              <Button
-                type="submit"
-                label="Submit Application"
-                isLoading={isPending}
-                className="w-full text-white bg-green-600 hover:bg-green-700"
-                disabled={isPending || !selectedLgaId || !watch("wardId")}
-              />
-            </form>
+                </form>
+              </>
+            )}
 
             {generatedAbiaId ? (
               <div className="rounded-md border border-green-200 bg-green-50 p-4">
@@ -206,7 +238,7 @@ const ApplyAbiaIdPage = () => {
               </div>
             ) : null}
 
-            <div>
+            <div className="text-center">
               <Link
                 to="/services/abia-id/my-applications"
                 className="text-sm text-blue-600 hover:text-blue-800"

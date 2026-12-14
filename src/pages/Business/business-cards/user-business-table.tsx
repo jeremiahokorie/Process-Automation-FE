@@ -8,6 +8,8 @@ import { useMemo, useState } from "react";
 import useGetBusiness from "@/api/business/use-get-business";
 import { ApprovalStatus } from "@/lib/constants";
 import { toast } from "sonner";
+import AuthHTTP from "@/lib/http-client";
+import { downloadFile } from "@/lib/download-utils";
 
 const UserRegisteredTable = () => {
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
@@ -55,6 +57,20 @@ const UserRegisteredTable = () => {
         "PrintWaybillWindow",
         `width=${width},height=${height},top=${top},left=${left},resizable=yes,scrollbars=yes`,
       );
+    }
+  };
+
+  const handleDownloadPermit = async (businessNumber: string) => {
+    try {
+      await downloadFile(
+        AuthHTTP,
+        `/business/${businessNumber}/permit`,
+        `Business_Permit_${businessNumber}.pdf`
+      );
+    } catch (error) {
+      toast.error("Download failed", {
+        description: "Could not download permit. Please ensure the business is approved.",
+      });
     }
   };
 
@@ -141,7 +157,12 @@ const UserRegisteredTable = () => {
                     Proceed to Payment{" "}
                   </span>
                 ) : row.original.status === "APPROVED" ? (
-                  <span style={{ color: "#10B981" }}>Approved</span>
+                  <span
+                    onClick={() => handleDownloadPermit(row.original.businessNumber)}
+                    className="text-green-600 underline cursor-pointer"
+                  >
+                    Download Permit
+                  </span>
                 ) : (
                   <span>Awaiting Review</span>
                 )}

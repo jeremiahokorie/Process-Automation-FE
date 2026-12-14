@@ -15,48 +15,7 @@ import {
 } from "@/validations/customary-file-schema";
 import useMutateCustomaryFiles from "@/api/land/use-mutate-customary-file";
 
-const CustomaryFile = ({ dataRes }: any) => {
-  const navigate = useNavigate();
-  const { control, handleSubmit, reset } = useForm<CustomaryFileInputs>({
-    resolver: zodResolver(CustomaryFileSchema),
-  });
-
-  const { mutateAsync: mutateRegCustomaryFiles } = useMutateCustomaryFiles();
-
-  const processForm: SubmitHandler<CustomaryFileInputs> = (data: any) => {
-    const formData: any = new FormData();
-    formData.append("formId", dataRes?.formId);
-    formData.append("passportPhoto", data.passportPhoto);
-    formData.append("taxClearance", data.taxClearance);
-    formData.append("affidavit", data.affidavit);
-    formData.append("communityConsentLetter", data.communityConsentLetter);
-    formData.append("developmentSketch", data.developmentSketch);
-
-    mutateRegCustomaryFiles(
-      {
-        requestMethod: RequestMethod.POST,
-        formData: formData,
-      },
-      {
-        onSuccess: (res) => {
-          if (res) {
-            console.log({ res });
-            toast.success("Customary File", {
-              description: res?.data,
-            });
-            reset();
-            navigate("/apply-land");
-          }
-        },
-        onError: (err: any) => {
-          console.log({ err });
-          const { message } = err.response.data;
-          toast.error(message);
-        },
-      },
-    );
-  };
-
+const CustomaryFile = ({ control }: any) => {
   return (
     <div>
       <form>
@@ -172,20 +131,6 @@ const CustomaryFile = ({ dataRes }: any) => {
             </div>
           </CardContent>
         </Card>
-        <div className="flex justify-end space-x-4 pt-6">
-          <Link to="/">
-            <Button variant="outline" size="lg">
-              Cancel
-            </Button>
-          </Link>
-          <Button
-            className="w-full text-white bg-green-600 hover:bg-green-700"
-            type="button"
-            label="Submit File"
-            onClick={handleSubmit(processForm)}
-            // isLoading={isPending}
-          />
-        </div>
       </form>
     </div>
   );

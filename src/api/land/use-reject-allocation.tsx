@@ -11,7 +11,7 @@ export default function useRejectAllocation() {
     mutationFn: async ({ requestPayload, id }: IProps) => {
       try {
         const res = await AuthHTTP.put(
-          `/lands/statutory-allocation/${id}/reject`,
+          `/api/lands/statutory-allocation/${id}/reject`,
           requestPayload,
         );
         return res;

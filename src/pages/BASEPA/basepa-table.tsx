@@ -5,10 +5,12 @@ import {
   VisibilityState,
 } from "@tanstack/react-table";
 import { useCallback, useMemo, useState } from "react";
-import { ThumbsDown, ThumbsUp } from "lucide-react";
+import { ThumbsDown, ThumbsUp, FileText } from "lucide-react";
 import { ApprovalStatus } from "@/lib/constants";
 import useGetBasepa from "@/api/basepa/use-get-basepa";
 import BasepaModal from "./basepa-modal";
+import AuthHTTP from "@/lib/http-client";
+import { downloadFile } from "@/lib/download-utils";
 
 const BasepaTable = () => {
   //   const { onModalOpen } = useGlobalProvider();
@@ -61,6 +63,18 @@ const BasepaTable = () => {
     },
     [approvalModal],
   );
+
+  const handleDownloadPermit = async (applicationId: string) => {
+    try {
+      await downloadFile(
+        AuthHTTP,
+        `/environment/${applicationId}/permit`,
+        `Environment_Permit_${applicationId}.pdf`
+      );
+    } catch (error) {
+      console.error('Download failed:', error);
+    }
+  };
 
   //   const processApproval = () => {};
 
@@ -147,6 +161,15 @@ const BasepaTable = () => {
         cell: ({ row }) => {
           return (
             <div className="flex items-center justify-center gap-3">
+              {row.original.status === ApprovalStatus.approved && (
+                <div title="View Permit" className="cursor-pointer">
+                  <FileText
+                    color="blue"
+                    size={20}
+                    onClick={() => handleDownloadPermit(row.original.id)}
+                  />
+                </div>
+              )}
               <ThumbsUp
                 color="green"
                 size={20}

@@ -11,7 +11,7 @@ export default function useRejectBasepa() {
     mutationFn: async ({ requestPayload, id }: IProps) => {
       try {
         const res = await AuthHTTP.put(
-          `/environment/${id}/reject`,
+          `/api/environment/${id}/reject`,
           requestPayload
         );
         return res;

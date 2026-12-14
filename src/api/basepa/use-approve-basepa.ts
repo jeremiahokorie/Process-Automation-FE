@@ -11,7 +11,7 @@ export default function useApproveBasepa() {
     mutationFn: async ({ requestPayload, id }: IProps) => {
       try {
         const res = await AuthHTTP.put(
-          `/environment/${id}/approve`,
+          `/api/environment/${id}/approve`,
           requestPayload
         );
         return res;

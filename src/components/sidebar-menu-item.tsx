@@ -123,7 +123,7 @@ export default function SideBarMenuItem({ item }: { item: MenuList }) {
         >
           <div className="min-w-[20px]">{item.icon}</div>
           {!toggleCollapse && (
-            <span className="ml-3 font-semibold leading-6 text-sm">
+            <span className="ml-3 font-normal leading-6 text-sm">
               {item.title}
             </span>
           )}

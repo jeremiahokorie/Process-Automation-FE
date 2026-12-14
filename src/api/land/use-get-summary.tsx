@@ -6,7 +6,7 @@ interface IParameters {
   [key: string]: any;
 }
 
-const url = `/lands/certificate-of-occupancy/all`;
+const url = `/api/lands/certificate-of-occupancy/all`;
 
 export default function useGetCustomarySummary(
   requestParams: IParameters = {},

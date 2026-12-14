@@ -15,6 +15,7 @@ import { Link } from "react-router-dom";
 import { DatePickerField, SelectField, TextField } from "@/components/ui/forms";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import {
   ApplicationFeeCategory,
   AssignedStatus,
@@ -34,16 +35,27 @@ import {
   LandApplicationFormData,
   LandApplicationFormSchema,
 } from "@/validations/statutory-application-schema";
+import {
+  StatutoryFileInputs,
+  StatutoryFileSchema,
+} from "@/validations/statutory-file-schema";
 import useMutateStatutory from "@/api/land/use-mutate-statutory";
 import { format } from "date-fns";
 import StatutoryFile from "./statutory-file";
 import { useState } from "react";
 import { RequestMethod } from "@/types/enum";
 import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
 
 const LandStatutory = () => {
-  const { control, handleSubmit, reset } = useForm<LandApplicationFormData>({
-    resolver: zodResolver(LandApplicationFormSchema),
+  const navigate = useNavigate();
+  const { control, handleSubmit, reset, formState: { errors } } = useForm<LandApplicationFormData & StatutoryFileInputs>({
+    resolver: zodResolver(
+      z.object({
+        ...LandApplicationFormSchema.shape,
+        ...StatutoryFileSchema.shape,
+      })
+    ),
   });
 
   const { mutateAsync: mutateRegStatutory, isPending } = useMutateStatutory();
@@ -53,7 +65,7 @@ const LandStatutory = () => {
     const formattedData = {
       ...data,
       applicationDate: format(data.applicationDate, "yyyy-MM-dd"),
-      assignedDate: format(data.assignedDate, "yyyy-MM-dd"),
+      assignedDate: data.assignedDate ? format(data.assignedDate, "yyyy-MM-dd") : undefined,
       dateOfBirth: format(data.dateOfBirth, "yyyy-MM-dd"),
       dateOfAcquisition: format(data.dateOfAcquisition, "yyyy-MM-dd"),
       declarationDate: format(data.declarationDate, "yyyy-MM-dd"),
@@ -67,12 +79,43 @@ const LandStatutory = () => {
         data.propertyPreviouslyAcquiredByGovernment === "Yes" ? true : false,
     };
 
-    console.log({ formattedData });
+    // Remove files from the data object to avoid sending them as JSON
+    const {
+      passportPhoto,
+      taxClearance,
+      feeReceipt,
+      ageDeclaration,
+      naturalizationDoc,
+      oathDeclaration,
+      ...jsonPayload
+    } = formattedData;
+
+    const unifiedFormData = new FormData();
+    const jsonBlob = new Blob([JSON.stringify(jsonPayload)], {
+      type: 'application/json'
+    });
+    unifiedFormData.append('data', jsonBlob);
+
+    // Append files
+    const filesMap = {
+      passportPhoto,
+      taxClearance,
+      feeReceipt,
+      ageDeclaration,
+      naturalizationDoc,
+      oathDeclaration,
+    };
+
+    Object.entries(filesMap).forEach(([key, file]) => {
+      if (file instanceof File) {
+        unifiedFormData.append(key, file);
+      }
+    });
 
     mutateRegStatutory(
       {
         requestMethod: RequestMethod.POST,
-        formData: formattedData,
+        formData: unifiedFormData,
       },
       {
         onSuccess: (res) => {
@@ -81,9 +124,10 @@ const LandStatutory = () => {
             description: res?.data?.message,
           });
           reset();
+          navigate("/apply-land");
         },
         onError: (err: any) => {
-          const { message } = err.response.data;
+          const { message } = err.response?.data || { message: "An error occurred" };
           toast.error(message);
         },
       },
@@ -92,8 +136,6 @@ const LandStatutory = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* <DashboardHeader /> */}
-
       <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Breadcrumb */}
         <div className="mb-6">
@@ -111,7 +153,15 @@ const LandStatutory = () => {
             Complete your land statutory application form
           </p>
         </div>
-        <form onSubmit={handleSubmit(processForm)} className="space-y-6">
+        <form
+          onSubmit={handleSubmit(processForm, (errors) => {
+            console.log("Form Validation Errors:", errors);
+            toast.error("Please check the form for errors", {
+              description: "Some required fields are missing or invalid.",
+            });
+          })}
+          className="space-y-6"
+        >
           <div className="space-y-8">
             {/* Application Details */}
             <Card>
@@ -129,6 +179,7 @@ const LandStatutory = () => {
                       label="Date of Application"
                       allowSameDay
                       control={control}
+                      errors={errors}
                       dateFormat="do MMMM, yyyy"
                     />
                   </div>
@@ -137,6 +188,7 @@ const LandStatutory = () => {
                       label="Application Number"
                       name="applicationNo"
                       control={control}
+                      asterik
                       // icon={<Mail size={18} />}
                       iconPosition="left"
                       placeholder="Enter your Application number"
@@ -148,6 +200,7 @@ const LandStatutory = () => {
                       label="LUAC Number"
                       name="luacNo"
                       control={control}
+                      asterik
                       // icon={<Mail size={18} />}
                       iconPosition="left"
                       placeholder="Enter LUAC number"
@@ -174,6 +227,7 @@ const LandStatutory = () => {
                       name="title"
                       options={TITLE}
                       control={control}
+                      asterik
                     />
                   </div>
                   <div>
@@ -192,6 +246,7 @@ const LandStatutory = () => {
                       label="First Name"
                       name="firstName"
                       control={control}
+                      asterik
                       iconPosition="left"
                       placeholder="Enter first name"
                       className="text-black"
@@ -202,6 +257,7 @@ const LandStatutory = () => {
                       label="Last Name"
                       name="lastName"
                       control={control}
+                      asterik
                       iconPosition="left"
                       placeholder="Enter Last name"
                       className="text-black"
@@ -213,20 +269,10 @@ const LandStatutory = () => {
                       name="nationality"
                       options={Countries}
                       control={control}
+                      asterik
                       placeholder="Enter Nationality"
                     />
                   </div>
-                  {/* <div>
-                    <TextField
-                      label="Nationality"
-                      name="nationality"
-                      control={control}
-                      // icon={<Mail size={18} />}
-                      iconPosition="left"
-                      placeholder="Enter Nationality"
-                      className="text-black"
-                    />
-                  </div> */}
                   <div>
                     <TextField
                       label="Nationality Other"
@@ -247,6 +293,7 @@ const LandStatutory = () => {
                       label="Date of Birth"
                       allowSameDay
                       control={control}
+                      errors={errors}
                       // showYear={false}
                       dateFormat="do MMMM, yyyy"
                     />
@@ -256,6 +303,7 @@ const LandStatutory = () => {
                       label="Place Of Birth"
                       name="placeOfBirth"
                       control={control}
+                      asterik
                       // icon={<Mail size={18} />}
                       iconPosition="left"
                       placeholder="Enter place Of Birth"
@@ -267,6 +315,7 @@ const LandStatutory = () => {
                       label="State Of Origin"
                       name="stateOfOrigin"
                       control={control}
+                      asterik
                       // icon={<Mail size={18} />}
                       iconPosition="left"
                       placeholder="Enter state Of Origin"
@@ -282,6 +331,7 @@ const LandStatutory = () => {
                       name="gender"
                       options={Gender}
                       control={control}
+                      asterik
                     />
                   </div>
                   <div>
@@ -290,6 +340,7 @@ const LandStatutory = () => {
                       name="maritalStatus"
                       options={MaritalStatus}
                       control={control}
+                      asterik
                     />
                   </div>
                   <div>
@@ -297,8 +348,9 @@ const LandStatutory = () => {
                       label="Occupation"
                       name="occupation"
                       options={Occupations}
-                      placeholder="Enter occupation"
                       control={control}
+                      asterik
+                      placeholder="Enter occupation"
                     />
                   </div>
                   <div>
@@ -341,7 +393,8 @@ const LandStatutory = () => {
                       label="Town Or Area"
                       name="townOrArea"
                       control={control}
-                      //   icon={<Mail size={18} />}
+                      asterik
+                      // icon={<Mail size={18} />}
                       iconPosition="left"
                       placeholder="Enter town or area"
                       className="text-black"
@@ -352,7 +405,8 @@ const LandStatutory = () => {
                       label="Local Government Area"
                       name="lga"
                       control={control}
-                      //   icon={<Mail size={18} />}
+                      asterik
+                      // icon={<Mail size={18} />}
                       iconPosition="left"
                       placeholder="Enter LGA"
                       className="text-black"
@@ -363,7 +417,8 @@ const LandStatutory = () => {
                       label="Phone Number"
                       name="phoneNumber"
                       control={control}
-                      //   icon={<Mail size={18} />}
+                      asterik
+                      // icon={<Mail size={18} />}
                       iconPosition="left"
                       placeholder="Enter telephone Number"
                       className="text-black"
@@ -373,13 +428,13 @@ const LandStatutory = () => {
                 <div>
                   <TextField
                     label="Email Address"
-                    name="email"
-                    control={control}
+                      name="email"
+                      control={control}
                     icon={<Mail size={18} />}
                     iconPosition="left"
                     placeholder="Enter your email"
-                    className="text-black"
-                  />
+                      className="text-black"
+                    />
                 </div>
               </CardContent>
             </Card>
@@ -607,7 +662,6 @@ const LandStatutory = () => {
                       control={control}
                     />
                   </div>
-
                   <div>
                     <SelectField
                       label="Application Fee Type"
@@ -715,7 +769,6 @@ const LandStatutory = () => {
                     className="text-black"
                   />
                 </div>
-
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
                     <TextField
@@ -733,6 +786,7 @@ const LandStatutory = () => {
                       label="Date of Acquisition"
                       allowSameDay
                       control={control}
+                      errors={errors}
                       dateFormat="do MMMM, yyyy"
                     />
                   </div>
@@ -797,32 +851,13 @@ const LandStatutory = () => {
                       />
                     </div>
                   </div>
-                  {/* <div>
-                    <Label htmlFor="applicantSignature">
-                      Signature/Mark of Applicant
-                    </Label>
-                    <Controller
-                      name="applicantSignature"
-                      control={control}
-                      render={({ field: { onChange, name } }) => (
-                        <Input
-                          id={name}
-                          type="file"
-                          accept=".pdf,.jpg,.png,.jpeg"
-                          onChange={(e) => {
-                            const file = e.target.files?.[0];
-                            onChange(file || undefined);
-                          }}
-                        />
-                      )}
-                    />
-                  </div> */}
                   <div className="-mt-1">
                     <DatePickerField
                       name="declarationDate"
                       label="Date"
                       allowSameDay
                       control={control}
+                      errors={errors}
                       dateFormat="do MMMM, yyyy"
                     />
                   </div>
@@ -844,7 +879,7 @@ const LandStatutory = () => {
                       label="Latitude"
                       name="latitude"
                       control={control}
-                      //   icon={<Mail size={18} />}
+                      // icon={<Mail size={18} />}
                       iconPosition="left"
                       placeholder="Enter latitude"
                       className="text-black"
@@ -855,7 +890,7 @@ const LandStatutory = () => {
                       label="Longitude"
                       name="longitude"
                       control={control}
-                      //   icon={<Mail size={18} />}
+                      // icon={<Mail size={18} />}
                       iconPosition="left"
                       placeholder="Enter longitude"
                       className="text-black"
@@ -866,7 +901,7 @@ const LandStatutory = () => {
                       label="Altitude"
                       name="altitude"
                       control={control}
-                      //   icon={<Mail size={18} />}
+                      // icon={<Mail size={18} />}
                       iconPosition="left"
                       placeholder="Enter altitude"
                       className="text-black"
@@ -877,7 +912,7 @@ const LandStatutory = () => {
                       label="GPS Accuracy"
                       name="gpsAccuracy"
                       control={control}
-                      //   icon={<Mail size={18} />}
+                      // icon={<Mail size={18} />}
                       iconPosition="left"
                       placeholder="Enter gpsAccuracy"
                       className="text-black"
@@ -903,12 +938,12 @@ const LandStatutory = () => {
               <Button
                 className=" text-white bg-green-600 hover:bg-green-700"
                 type="submit"
-                label="Process Data"
+                label="Submit Application"
                 // onClick={handleSubmit(processForm)}
                 isLoading={isPending}
               />
             </div>
-            <StatutoryFile dataRes={dataRes} />
+            <StatutoryFile control={control} />
           </div>
         </form>
       </main>

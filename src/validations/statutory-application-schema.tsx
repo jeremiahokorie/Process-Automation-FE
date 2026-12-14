@@ -62,7 +62,6 @@ export const LandApplicationFormSchema = z
         message: "A valid application date is required",
       })
       .transform((date) => new Date(date)),
-
     assignedDate: z.union([z.string(), z.date()]).optional(),
     // .refine((date) => new Date(date).toString() !== "Invalid Date", {
     //   message: "A valid application date is required",
@@ -161,6 +160,7 @@ export const LandApplicationFormSchema = z
     // Contact information
     email: z
       .string()
+      .min(1, "Email address is required")
       .email("Invalid email address")
       .max(100, "Email must be less than 100 characters"),
 
@@ -211,12 +211,16 @@ export const LandApplicationFormSchema = z
     plotSize: z
       .string()
       .min(1, "Plot Size is required")
-      .max(100, "Plot Size must be less than 100 characters"),
+      .max(100, "Plot Size must be less than 100 characters")
+      .optional()
+      .or(z.literal("")),
 
     investmentFinancing: z
       .string()
       .min(1, "Investment Financing is required")
-      .max(100, "Investment Financing must be less than 100 characters"),
+      .max(100, "Investment Financing must be less than 100 characters")
+      .optional()
+      .or(z.literal("")),
 
     plotSizeOther: z.string().optional(),
 
@@ -258,12 +262,16 @@ export const LandApplicationFormSchema = z
     location: z
       .string()
       .min(2, "Location is required")
-      .max(200, "Location must be less than 200 characters"),
+      .max(200, "Location must be less than 200 characters")
+      .optional()
+      .or(z.literal("")),
 
     swornDeclaration: z
       .string()
       .min(2, "Sworn Declaration is required")
-      .max(200, "Sworn Declaration must be less than 200 characters"),
+      .max(200, "Sworn Declaration must be less than 200 characters")
+      .optional()
+      .or(z.literal("")),
 
     dateOfAcquisition: z
       .union([z.string(), z.date()])

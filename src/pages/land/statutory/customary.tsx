@@ -13,6 +13,7 @@ import { Link } from "react-router-dom";
 import { DatePickerField, SelectField, TextField } from "@/components/ui/forms";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import {
   Countries,
   Gender,
@@ -21,27 +22,56 @@ import {
   MaritalStatus,
   Occupations,
   TITLE,
+  ApprovalStatus,
 } from "@/lib/constants";
 import { format } from "date-fns";
 import {
   CustomaryAllocationFormData,
   CustomaryAllocationFormSchema,
 } from "@/validations/customary-application-schem";
+import {
+  CustomaryFileInputs,
+  CustomaryFileSchema,
+} from "@/validations/customary-file-schema";
 import useMutateCustomary from "@/api/land/use-mutate-customary";
 import { RequestMethod } from "@/types/enum";
 import { toast } from "sonner";
 import CustomaryFile from "./customary-file";
 import { useState } from "react";
+import AuthHTTP from "@/lib/http-client";
+import { downloadFile } from "@/lib/download-utils";
+import { useNavigate } from "react-router-dom";
 
 const Customary = () => {
+  const navigate = useNavigate();
   const [dataRes, setDataRes] = useState({});
-  const { control, handleSubmit, reset } = useForm<CustomaryAllocationFormData>(
+
+  const combinedSchema = z.object({
+    ...CustomaryAllocationFormSchema.shape,
+    ...CustomaryFileSchema.shape,
+  });
+
+  const { control, handleSubmit, reset, formState: { errors } } = useForm<CustomaryAllocationFormData & CustomaryFileInputs>(
     {
-      resolver: zodResolver(CustomaryAllocationFormSchema),
+      resolver: zodResolver(combinedSchema),
     },
   );
 
   const { mutateAsync: mutateRegCustomary, isPending } = useMutateCustomary();
+
+  const handleDownloadCofO = async (id: string) => {
+    try {
+      await downloadFile(
+        AuthHTTP,
+        `/api/lands/certificate-of-occupancy/${id}/download`,
+        `CofO_Certificate_${id}.pdf`
+      );
+    } catch (error) {
+      toast.error("Download failed", {
+        description: "Certificate has not been issued yet or an error occurred.",
+      });
+    }
+  };
 
   const processForm = (data: any) => {
     console.log("Customary", data);
@@ -54,10 +84,42 @@ const Customary = () => {
       registrationDate: format(data.registrationDate, "yyyy-MM-dd"),
     };
 
+    // Remove files from the data object to avoid sending them as JSON
+    
+    const {
+      passportPhoto,
+      taxClearance,
+      affidavit,
+      communityConsentLetter,
+      developmentSketch,
+      ...jsonPayload
+    } = formattedData;
+
+    const unifiedFormData = new FormData();
+    const jsonBlob = new Blob([JSON.stringify(jsonPayload)], {
+      type: 'application/json'
+    });
+    unifiedFormData.append('data', jsonBlob);
+
+    // Append files
+    const filesMap = {
+      passportPhoto,
+      taxClearance,
+      affidavit,
+      communityConsentLetter,
+      developmentSketch,
+    };
+
+    Object.entries(filesMap).forEach(([key, file]) => {
+      if (file instanceof File) {
+        unifiedFormData.append(key, file);
+      }
+    });
+
     mutateRegCustomary(
       {
         requestMethod: RequestMethod.POST,
-        formData: formattedData,
+        formData: unifiedFormData,
       },
       {
         onSuccess: (res) => {
@@ -66,9 +128,10 @@ const Customary = () => {
             description: res?.data?.message,
           });
           reset();
+          navigate("/apply-land");
         },
         onError: (err: any) => {
-          const { message } = err.response.data;
+          const { message } = err.response?.data || { message: "An error occurred" };
           toast.error(message);
         },
       },
@@ -93,7 +156,15 @@ const Customary = () => {
             Complete your land customary application form
           </p>
         </div>
-        <form onSubmit={handleSubmit(processForm)} className="space-y-6">
+        <form
+          onSubmit={handleSubmit(processForm, (errors) => {
+            console.log("Form Validation Errors:", errors);
+            toast.error("Please check the form for errors", {
+              description: "Some required fields are missing or invalid.",
+            });
+          })}
+          className="space-y-6"
+        >
           <div className="space-y-8">
             {/* Application Details */}
             <Card>
@@ -111,6 +182,7 @@ const Customary = () => {
                       label="Date of Application"
                       allowSameDay
                       control={control}
+                      errors={errors}
                       dateFormat="do MMMM, yyyy"
                     />
                   </div>
@@ -167,6 +239,7 @@ const Customary = () => {
                       label="Date of Birth"
                       allowSameDay
                       control={control}
+                      errors={errors}
                       // showYear={false}
                       dateFormat="do MMMM, yyyy"
                     />
@@ -260,7 +333,7 @@ const Customary = () => {
                       label="Town Or Area"
                       name="townOrArea"
                       control={control}
-                      //   icon={<Mail size={18} />}
+                      // icon={<Mail size={18} />}
                       iconPosition="left"
                       placeholder="Enter town or area"
                       className="text-black"
@@ -271,7 +344,7 @@ const Customary = () => {
                       label="Local Government Area"
                       name="lga"
                       control={control}
-                      //   icon={<Mail size={18} />}
+                      // icon={<Mail size={18} />}
                       iconPosition="left"
                       placeholder="Enter LGA"
                       className="text-black"
@@ -282,7 +355,7 @@ const Customary = () => {
                       label="Phone Number"
                       name="phoneNumber"
                       control={control}
-                      //   icon={<Mail size={18} />}
+                      // icon={<Mail size={18} />}
                       iconPosition="left"
                       placeholder="Enter telephone Number"
                       className="text-black"
@@ -292,12 +365,12 @@ const Customary = () => {
                 <div>
                   <TextField
                     label="Email Address"
-                    name="email"
-                    control={control}
+                      name="email"
+                      control={control}
                     icon={<Mail size={18} />}
                     iconPosition="left"
                     placeholder="Enter your email"
-                    className="text-black"
+                      className="text-black"
                   />
                 </div>
               </CardContent>
@@ -381,7 +454,7 @@ const Customary = () => {
                     />
                   </div>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-cols-2 gap-4">
                   <div>
                     <TextField
                       label="Representative Address"
@@ -392,26 +465,6 @@ const Customary = () => {
                       className="text-black"
                     />
                   </div>
-                  {/* <div>
-                    <TextField
-                      label="Mobile"
-                      name="mobile"
-                      control={control}
-                      iconPosition="left"
-                      placeholder="Enter mobile number"
-                      className="text-black"
-                    />
-                  </div> */}
-                  {/* <div>
-                    <TextField
-                      label="Passport Number"
-                      name="passportNo"
-                      control={control}
-                      iconPosition="left"
-                      placeholder="Enter passport Number"
-                      className="text-black"
-                    />
-                  </div> */}
                 </div>
               </CardContent>
             </Card>
@@ -485,6 +538,7 @@ const Customary = () => {
                       label="Registration Date"
                       allowSameDay
                       control={control}
+                      errors={errors}
                       dateFormat="do MMMM, yyyy"
                     />
                   </div>
@@ -589,7 +643,7 @@ const Customary = () => {
                       placeholder="Area Office No"
                       className="text-black"
                     />
-                  </div>
+                    </div>
                   <div className="">
                     <TextField
                       label="Area Size"
@@ -640,7 +694,7 @@ const Customary = () => {
                       name="developmentFinancingPlan"
                       control={control}
                       iconPosition="left"
-                      placeholder="Describe Development Financing Plan"
+                      placeholder="Enter proposed Development Cost"
                       className="text-black"
                     />
                   </div>
@@ -688,36 +742,6 @@ const Customary = () => {
                       className="text-black"
                     />
                   </div>
-                  <div className="">
-                    <TextField
-                      label="Proposed Building Type"
-                      name="proposedBuildingType"
-                      control={control}
-                      iconPosition="left"
-                      placeholder="Proposed Building Type"
-                      className="text-black"
-                    />
-                  </div>
-                  <div className="">
-                    <TextField
-                      label="Plot Size"
-                      name="plotSize"
-                      control={control}
-                      iconPosition="left"
-                      placeholder="Plot Size"
-                      className="text-black"
-                    />
-                  </div>
-                  <div className="">
-                    <TextField
-                      label="Plot Size Other"
-                      name="plotSizeOther"
-                      control={control}
-                      iconPosition="left"
-                      placeholder="Plot Size Other"
-                      className="text-black"
-                    />
-                  </div>
                   <div>
                     <SelectField
                       label="Payment Made"
@@ -755,7 +779,6 @@ const Customary = () => {
                       label="Community LeaderName"
                       name="communityLeaderName"
                       control={control}
-                      // icon={<Mail size={18} />}
                       iconPosition="left"
                       placeholder="Enter first name"
                       className="text-black"
@@ -767,10 +790,10 @@ const Customary = () => {
                       label="Community ConsentDate"
                       allowSameDay
                       control={control}
+                      errors={errors}
                       dateFormat="do MMMM, yyyy"
                     />
                   </div>
-
                   <div>
                     <SelectField
                       label="Signature Or Mark"
@@ -785,10 +808,21 @@ const Customary = () => {
                       label="Declaration Date"
                       allowSameDay
                       control={control}
+                      errors={errors}
                       dateFormat="do MMMM, yyyy"
                     />
                   </div>
                 </div>
+                {dataRes?.status === ApprovalStatus.approved && (
+                  <div className="flex justify-center p-4 bg-green-50 border border-green-200 rounded-lg">
+                    <Button
+                      className="text-white bg-green-600 hover:bg-green-700"
+                      onClick={() => handleDownloadCofO(dataRes?.id)}
+                      label="Download Certificate of Occupancy (CofO)"
+                      icon={<FileText size={18} />}
+                    />
+                  </div>
+                )}
               </CardContent>
             </Card>
 
@@ -802,7 +836,7 @@ const Customary = () => {
                 isLoading={isPending}
               />
             </div>
-            <CustomaryFile dataRes={dataRes} />
+            <CustomaryFile control={control} />
           </div>
         </form>
       </main>

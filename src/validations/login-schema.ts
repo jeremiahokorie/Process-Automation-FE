@@ -10,9 +10,9 @@ export const LoginSchema = z.object({
     .email({ message: "Please enter a valid email" }),
 });
 
-export const LoginWithBIRSSchema = z.object({
-  birsNumber: z.string().min(5, { message: "BIRS number is required" }),
+export const LoginWithAbsinSchema = z.object({
+  absin: z.string().min(5, { message: "ABSIN number is required" }),
 });
 
 export type LoginInputs = z.infer<typeof LoginSchema>;
-export type LoginWithBirsInputs = z.infer<typeof LoginWithBIRSSchema>;
+export type LoginWithAbsinInputs = z.infer<typeof LoginWithAbsinSchema>;

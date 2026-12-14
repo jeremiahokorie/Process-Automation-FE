@@ -6,7 +6,7 @@ interface IParameters {
   [key: string]: any;
 }
 
-const url = `/land/all-customary-allocations`;
+const url = `/api/land/all-customary-allocations`;
 
 export default function useGetCustomary(requestParams: IParameters = {}) {
   return useQuery({

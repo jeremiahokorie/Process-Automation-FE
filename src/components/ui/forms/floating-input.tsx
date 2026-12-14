@@ -16,11 +16,16 @@ interface InputProps
 }
 
 export default function TextField(props: InputProps) {
+  // Use a conditional check for useController to avoid crashes when control is not provided
+  const controller = props.control ? useController(props) : null;
+
   const {
-    field: { onChange, onBlur, value },
-    // fieldState: { isTouched },
-    formState: { errors },
-  } = useController(props);
+    onChange = (e: any) => props.onChange?.(e),
+    onBlur = (e: any) => props.onBlur?.(e),
+    value = props.value,
+  } = controller?.field || {};
+
+  const errors = controller?.formState?.errors || {};
 
   const {
     type = "text",
@@ -84,7 +89,7 @@ export default function TextField(props: InputProps) {
           onChange={onChange}
           onBlur={() => {
             setIsFocused(false);
-            onBlur();
+            if (onBlur) onBlur();
           }}
           onFocus={() => setIsFocused(true)}
           className={cn(

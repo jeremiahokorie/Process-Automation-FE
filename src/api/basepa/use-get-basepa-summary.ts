@@ -6,7 +6,7 @@ interface IParameters {
   [key: string]: any;
 }
 
-const url = `/environment/environment-summary`;
+const url = `/api/environment/environment-summary`;
 
 export default function useGetBasepaSummary(requestParams: IParameters = {}) {
   return useQuery({
@@ -18,7 +18,7 @@ export default function useGetBasepaSummary(requestParams: IParameters = {}) {
             ...requestParams,
           },
         });
-        return res?.data;
+        return res?.data?.data || res?.data;
       } catch (error) {
         return Promise.reject(error);
       }

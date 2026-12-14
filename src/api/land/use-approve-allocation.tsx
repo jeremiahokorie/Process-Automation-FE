@@ -11,7 +11,7 @@ export default function useApproveAllocation() {
     mutationFn: async ({ requestPayload, id }: IProps) => {
       try {
         const res = await AuthHTTP.put(
-          `/lands/statutory-allocation/${id}/approve`,
+          `/api/lands/statutory-allocation/${id}/approve`,
           requestPayload,
         );
         return res;

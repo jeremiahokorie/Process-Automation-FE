@@ -6,9 +6,11 @@ import {
 } from "@tanstack/react-table";
 import { useCallback, useMemo, useState } from "react";
 import useGetBusiness from "@/api/business/use-get-business";
-import { ThumbsDown, ThumbsUp } from "lucide-react";
+import { ThumbsDown, ThumbsUp, FileText } from "lucide-react";
 import CommentAlert from "@/components/ui/alert-dialog/comment-alert";
 import { ApprovalStatus } from "@/lib/constants";
+import AuthHTTP from "@/lib/http-client";
+import { downloadFile } from "@/lib/download-utils";
 
 const RegisteredBusinessTable = () => {
   //   const { onModalOpen } = useGlobalProvider();
@@ -60,7 +62,20 @@ const RegisteredBusinessTable = () => {
     [approvalModal],
   );
 
+  const handleDownloadPermit = async (businessNumber: string) => {
+    try {
+      await downloadFile(
+        AuthHTTP,
+        `/business/${businessNumber}/permit`,
+        `Business_Permit_${businessNumber}.pdf`
+      );
+    } catch (error) {
+      console.error('Download failed:', error);
+    }
+  };
+
   //   const processApproval = () => {};
+
 
   const columns = useMemo<ColumnDef<any>[]>(
     () => [
@@ -129,6 +144,15 @@ const RegisteredBusinessTable = () => {
         cell: ({ row }) => {
           return (
             <div className="flex items-center justify-center gap-3">
+              {row.original.status === ApprovalStatus.approved && (
+                <div title="View Permit" className="cursor-pointer">
+                  <FileText
+                    color="blue"
+                    size={20}
+                    onClick={() => handleDownloadPermit(row.original.businessNumber)}
+                  />
+                </div>
+              )}
               <ThumbsUp
                 color="green"
                 size={20}

@@ -1,5 +1,5 @@
 import { SubmitHandler, useForm } from "react-hook-form";
-import { Building2, MapPin, Mail } from "lucide-react";
+import { Building2, MapPin, Mail, ArrowLeft } from "lucide-react";
 import { DatePickerField, TextField } from "@/components/ui/forms";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -9,7 +9,7 @@ import {
 import useMutateBusiness from "@/api/business/use-mutate-business";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { RequestMethod } from "@/types/enum";
 import { useState } from "react";
 import EventFileUpload from "@/components/upload/batch-file-upload";
@@ -115,7 +115,15 @@ const BusinessRegistrationForm = () => {
 
   return (
     <div>
+      
       <div className="p-6 max-w-4xl mx-auto">
+         <Link
+                to="/registered-business"
+                className="flex items-center text-blue-600 hover:text-blue-800 mb-4"
+              >
+                <ArrowLeft className="h-4 w-4 mr-2" />
+                Back
+              </Link>
         <div className="mb-8">
           <h1
             className="text-2xl font-bold mb-2"

@@ -8,6 +8,9 @@ import { useMemo, useState } from "react";
 import { ApprovalStatus } from "@/lib/constants";
 import useGetBasepa from "@/api/basepa/use-get-basepa";
 import { toast } from "sonner";
+import AuthHTTP from "@/lib/http-client";
+import { downloadFile } from "@/lib/download-utils";
+import { log } from "console";
 
 const UserBasepaTable = () => {
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
@@ -70,6 +73,20 @@ const UserBasepaTable = () => {
     }
   };
 
+  const handleDownloadPermit = async (applicationId: string) => {
+    try {
+      await downloadFile(
+        AuthHTTP,
+        `/api/environment/${applicationId}/permit`,
+        `Environment_Permit_${applicationId}.pdf`
+      );
+    } catch (error) {
+      toast.error("Download failed", {
+        description: "Could not download permit. Please ensure the application is approved.",
+      });
+    }
+  };
+
   //   const processApproval = () => {};
 
   const columns = useMemo<ColumnDef<any>[]>(
@@ -117,11 +134,11 @@ const UserBasepaTable = () => {
       },
       {
         accessorKey: "hasEnvironmentalAudit",
-        header: "Has Environmental Audit",
+        header: "Environmental Audit",
       },
       {
         accessorKey: "operationalLicenseNumber",
-        header: "Operational License Number",
+        header: "License Number",
       },
       {
         accessorKey: "isPayed",
@@ -167,8 +184,17 @@ const UserBasepaTable = () => {
                   >
                     Proceed to Payment{" "}
                   </span>
-                ) : row.original.status === "APPROVED" ? (
-                  <span style={{ color: "#10B981" }}>Approved</span>
+                ) : row.original.status === ApprovalStatus.approved ? (
+                  <span
+                    onClick={() => handleDownloadPermit(row.original.id)}
+                    className="text-green-600 underline cursor-pointer"
+                  >
+                    Download Permit
+                  </span>
+                ) : row.original.status === ApprovalStatus.pending || row.original.status === ApprovalStatus.rejected ? (
+                  <span className="text-gray-500 italic">
+                    Awaiting Review
+                  </span>
                 ) : (
                   <span>Awaiting Review</span>
                 )}
@@ -186,7 +212,7 @@ const UserBasepaTable = () => {
       <section>
         <section className="my-5 flex justify-between">
           <div>
-            <h2 className="text-2xl font-semibold">ASEPA Table</h2>
+            <h2 className="text-2xl font-semibold">ASEPA</h2>
           </div>
           {/* 
           <div className="flex gap-3">

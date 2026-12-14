@@ -5,7 +5,7 @@ const StatsAllocationCards = () => {
   const stats = [
     {
       title: "Registered Customary Allocation",
-      value: "12",
+      value: "0",
       icon: Building,
       color: "text-blue-600",
       bgColor: "bg-blue-50",
@@ -14,31 +14,31 @@ const StatsAllocationCards = () => {
     },
     {
       title: "Pending Customary Allocations",
-      value: "8",
+      value: "0",
       icon: CheckCircle,
       color: "text-green-600",
       bgColor: "bg-green-50",
       change: "+8%",
       changeType: "positive",
     },
-    {
-      title: "Registered Statutory Allocations",
-      value: "15",
-      icon: Clock,
-      color: "text-yellow-600",
-      bgColor: "bg-yellow-50",
-      change: "-5%",
-      changeType: "negative",
-    },
-    {
-      title: "Pending Statutory Allocations",
-      value: "4",
-      icon: AlertCircle,
-      color: "text-orange-600",
-      bgColor: "bg-orange-50",
-      change: "+15%",
-      changeType: "positive",
-    },
+    // {
+    //   title: "Registered Statutory Allocations",
+    //   value: "0",
+    //   icon: Clock,
+    //   color: "text-yellow-600",
+    //   bgColor: "bg-yellow-50",
+    //   change: "-5%",
+    //   changeType: "negative",
+    // },
+    // {
+    //   title: "Pending Statutory Allocations",
+    //   value: "0",
+    //   icon: AlertCircle,
+    //   color: "text-orange-600",
+    //   bgColor: "bg-orange-50",
+    //   change: "+15%",
+    //   changeType: "positive",
+    // },
   ];
 
   return (

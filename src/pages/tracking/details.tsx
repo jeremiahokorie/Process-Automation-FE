@@ -1,0 +1,209 @@
+import React from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
+import { ArrowLeft, AlertCircle, CheckCircle2, FileCheck, Loader2, Download, CreditCard, Edit3 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { useGetTrackingDetails } from "@/api/tracking/use-get-tracking-details";
+import TrackingTimeline from "@/components/tracking/Timeline";
+import { cn } from "@/lib/utils";
+
+const TrackingDetailsPage = () => {
+  const { trackingReference } = useParams();
+  const navigate = useNavigate();
+  const { data, isLoading, isError } = useGetTrackingDetails(trackingReference);
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 space-y-4">
+        <Loader2 className="animate-spin text-blue-600" size={48} />
+        <p className="text-slate-500">Fetching application details...</p>
+      </div>
+    );
+  }
+
+  if (isError || !data) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 space-y-4 text-center">
+        <AlertCircle size={48} className="text-red-500" />
+        <h2 className="text-2xl font-bold">Application Not Found</h2>
+        <p className="text-slate-500">We couldn't find any application with the reference {trackingReference}.</p>
+        <Button onClick={() => navigate("/tracking")}>Back to My Applications</Button>
+      </div>
+    );
+  }
+
+  const {
+    serviceName,
+    trackingReference: ref,
+    mdaName,
+    status,
+    currentStage,
+    submittedAt,
+    lastUpdatedAt,
+    timeline,
+    actionRequired,
+    actionType,
+    actionMessage
+  } = data;
+
+  return (
+    <div className="max-w-4xl mx-auto w-full space-y-8 p-6">
+      <div className="flex items-center justify-between">
+        <Button
+          variant="ghost"
+          onClick={() => navigate("/tracking")}
+          className="gap-2 text-slate-600"
+        >
+          <ArrowLeft size={18} />
+          Back to Applications
+        </Button>
+        <Badge className="bg-blue-100 text-blue-700 border-blue-200 px-3 py-1">
+          {status}
+        </Badge>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Left Column: Summary Info */}
+        <div className="lg:col-span-1 space-y-6">
+          <Card className="shadow-sm border-t-4 border-t-blue-600">
+            <CardHeader>
+              <CardTitle className="text-lg">Application Details</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-1">
+                <span className="text-xs font-medium text-slate-400 uppercase">Service</span>
+                <p className="font-bold text-slate-900">{serviceName}</p>
+              </div>
+              <div className="space-y-1">
+                <span className="text-xs font-medium text-slate-400 uppercase">Reference</span>
+                <p className="font-mono text-sm text-blue-600 font-bold">{ref}</p>
+              </div>
+              <div className="space-y-1">
+                <span className="text-xs font-medium text-slate-400 uppercase">MDA</span>
+                <p className="text-sm text-slate-700">{mdaName}</p>
+              </div>
+              <div className="grid grid-cols-2 gap-4 pt-4 border-t">
+                <div className="space-y-1">
+                  <span className="text-xs font-medium text-slate-400 uppercase">Submitted</span>
+                  <p className="text-xs text-slate-700">{submittedAt}</p>
+                </div>
+                <div className="space-y-1">
+                  <span className="text-xs font-medium text-slate-400 uppercase">Last Update</span>
+                  <p className="text-xs text-slate-700">{lastUpdatedAt}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {actionRequired && (
+            <Card className="bg-red-50 border-red-200 shadow-md">
+              <CardContent className="p-6 space-y-4">
+                <div className="flex items-center gap-2 text-red-600 font-bold">
+                  <AlertCircle size={20} />
+                  <span>Action Required</span>
+                </div>
+                <p className="text-sm text-red-700 leading-relaxed">
+                  {actionMessage || "Your application requires further attention."}
+                </p>
+                <ActionButton type={actionType} reference={ref} />
+              </CardContent>
+            </Card>
+          )}
+        </div>
+
+        {/* Right Column: Timeline & Status */}
+        <div className="lg:col-span-2 space-y-8">
+          <Card className="shadow-sm">
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <FileCheck size={20} className="text-blue-600" />
+                Application Journey
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-8">
+              <TrackingTimeline events={timeline} />
+            </CardContent>
+          </Card>
+
+          <Card className="bg-blue-600 text-white shadow-lg overflow-hidden relative">
+            <div className="absolute right-0 top-0 p-4 opacity-10">
+              <CheckCircle2 size={120} />
+            </div>
+            <CardContent className="p-8 relative z-10 space-y-6">
+              <div className="space-y-2">
+                <h3 className="text-xl font-bold">Current Status: {status}</h3>
+                <p className="text-blue-100 text-lg">
+                  Stage: <span className="font-bold text-white">{currentStage}</span>
+                </p>
+              </div>
+              <div className="bg-blue-700/50 p-4 rounded-xl border border-blue-400/30">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="text-xs font-bold uppercase text-blue-200">Next Step</span>
+                </div>
+                <p className="text-sm text-blue-50 leading-relaxed">
+                  {actionRequired ? actionMessage : "Your application is currently being processed. No further action is required from you at this time."}
+                </p>
+                {(status === 'APPROVED' || status === 'LICENCE_ISSUED') && data.permitUrl && (
+                  <div className="mt-4 pt-4 border-t border-blue-400/30">
+                    <Button
+                      variant="secondary"
+                      className="w-full gap-2 bg-white text-blue-600 hover:bg-blue-50"
+                      onClick={() => window.open(data.permitUrl!, '_blank')}
+                    >
+                      <Download size={16} />
+                      Download Licence
+                    </Button>
+                  </div>
+                )}
+              </div>
+
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const ActionButton = ({ type, reference }: { type?: string; reference: string }) => {
+  const navigate = useNavigate();
+
+  const actions: any = {
+    UPLOAD_DOCUMENT: {
+      label: "Upload Document",
+      icon: <Download size={16} />,
+      route: "/upload", // Simplified route
+    },
+    MAKE_PAYMENT: {
+      label: "Make Payment",
+      icon: <CreditCard size={16} />,
+      route: "/revenue",
+    },
+    UPDATE_INFO: {
+      label: "Update Information",
+      icon: <Edit3 size={16} />,
+      route: "/update-info", // Simplified route
+    },
+    RESUBMIT: {
+      label: "Resubmit Application",
+      icon: <FileCheck size={16} />,
+      route: "/resubmit", // Simplified route
+    },
+  };
+
+  const action = actions[type] || actions.UPDATE_INFO;
+
+  return (
+    <Button
+      onClick={() => navigate(action.route)}
+      className="w-full gap-2 bg-red-600 hover:bg-red-700 text-white"
+    >
+      {action.icon}
+      {action.label}
+    </Button>
+  );
+};
+
+export default TrackingDetailsPage;

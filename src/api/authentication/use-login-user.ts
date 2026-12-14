@@ -41,6 +41,10 @@ const useLoginUser = () => {
       localStorage.setItem("lastName", decodedToken.lastName ?? "");
       localStorage.setItem("email", decodedToken.email ?? "");
       localStorage.setItem("phone", decodedToken.phone ?? "");
+      localStorage.setItem("wardId", decodedToken.wardId ?? "");
+      localStorage.setItem("wardName", decodedToken.wardName ?? "");
+      localStorage.setItem("localGovernmentId", decodedToken.localGovernmentId ?? "");
+      localStorage.setItem("localGovernmentName", decodedToken.localGovernmentName ?? "");
       localStorage.setItem("authorities", JSON.stringify(normalizedRoles));
       localStorage.setItem("role", primaryRole);
 

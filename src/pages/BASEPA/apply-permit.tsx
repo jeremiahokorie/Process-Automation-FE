@@ -329,7 +329,7 @@ const ApplyPermit = () => {
                       </div>
                       <div>
                         <TextField
-                          label="Operational License Number"
+                          label="License Number"
                           name="operationalLicenseNumber"
                           control={control}
                           iconPosition="left"
@@ -353,7 +353,7 @@ const ApplyPermit = () => {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">
-                          Has Environmental Audit
+                          Environmental Audit
                         </label>
                         <div className="flex items-center mt-2 space-x-4">
                           <label className="flex items-center">

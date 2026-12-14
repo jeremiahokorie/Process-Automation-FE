@@ -1,17 +1,31 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ArrowLeft, Mail, User2, PhoneCall } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { PasswordField, TextField } from "@/components/ui/forms";
+import { PasswordField, TextField, FloatingSelectField } from "@/components/ui/forms";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { RegisterInputs, RegisterSchema } from "@/validations/register-schema";
 import useRegisterUser from "@/api/authentication/use-register-user";
+import useGetLocalGovernments from "@/api/lga/use-get-local-governments";
+import useGetLgaWards from "@/api/lga/use-get-lga-wards";
 import { toast } from "sonner";
 
 export default function RegistrationPage() {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
+
+  const { control, handleSubmit, reset, watch, setValue } = useForm<RegisterInputs>({
+    resolver: zodResolver(RegisterSchema),
+  });
+
+  const selectedLgaId = watch("localGovernmentId");
+  const { data: lgas = [] } = useGetLocalGovernments();
+  const { data: wards = [] } = useGetLgaWards(selectedLgaId);
+
+  useEffect(() => {
+    setValue("wardId", "");
+  }, [selectedLgaId, setValue]);
 
   // State name - replace with actual state name
   const stateName = "Abia State";
@@ -22,13 +36,12 @@ export default function RegistrationPage() {
 
   const { mutateAsync: registerUser, isPending } = useRegisterUser();
 
-  // Example field for demonstration
-  const { control, handleSubmit, reset } = useForm<RegisterInputs>({
-    resolver: zodResolver(RegisterSchema),
-  });
-
   const processForm: SubmitHandler<RegisterInputs> = async (data: any) => {
-    registerUser(data, {
+    const payload = {
+      ...data,
+      roleId: 1, // Default role ID for public registration
+    };
+    registerUser(payload, {
       onSuccess: (res) => {
         console.log({ res });
         toast.success("Register User", { description: res?.data?.message });
@@ -37,8 +50,7 @@ export default function RegistrationPage() {
       },
       onError: (err: any) => {
         console.log({ err });
-
-        const { message } = err.response.data;
+        const message = err.response?.data?.message || "An error occurred during registration";
         toast.error(message);
       },
     });
@@ -67,7 +79,7 @@ export default function RegistrationPage() {
             <div>
               <h1 className="text-xl font-bold text-white">{stateName}</h1>
               <p className="text-green-100 text-sm">
-                Process Automation Portal
+                Workflow Automation Portal
               </p>
             </div>
           </div>
@@ -145,6 +157,17 @@ export default function RegistrationPage() {
               </div>
               <div>
                 <TextField
+                  label="Address"
+                  name="address"
+                  control={control}
+                  icon={<PhoneCall size={18} />}
+                  iconPosition="left"
+                  placeholder="Enter your address"
+                  className="text-black"
+                />
+              </div>
+              <div>
+                <TextField
                   label="Street"
                   name="street"
                   control={control}
@@ -166,13 +189,31 @@ export default function RegistrationPage() {
                 />
               </div>
               <div>
-                <TextField
-                  label="State"
-                  name="state"
+                <FloatingSelectField
+                  label="Local Government"
+                  name="localGovernmentId"
                   control={control}
-                  icon={<PhoneCall size={18} />}
-                  iconPosition="left"
-                  placeholder="Enter your state"
+                  options={lgas.map((lga: any) => ({
+                    id: lga.id,
+                    name: lga.name,
+                  }))}
+                  optionLabel="name"
+                  optionValue="id"
+                  className="text-black"
+                />
+              </div>
+              <div>
+                <FloatingSelectField
+                  label="Ward"
+                  name="wardId"
+                  control={control}
+                  options={wards.map((ward: any) => ({
+                    id: ward.id,
+                    name: ward.name,
+                  }))}
+                  optionLabel="name"
+                  optionValue="id"
+                  disabled={!selectedLgaId}
                   className="text-black"
                 />
               </div>
@@ -200,17 +241,7 @@ export default function RegistrationPage() {
               </div>
             </div>
             <div>
-              <div>
-                <TextField
-                  label="Address"
-                  name="address"
-                  control={control}
-                  icon={<PhoneCall size={18} />}
-                  iconPosition="left"
-                  placeholder="Enter your address"
-                  className="text-black"
-                />
-              </div>
+              
             </div>
           </div>
           <div className="pt-4">
@@ -248,7 +279,7 @@ export default function RegistrationPage() {
 const styleTag = document.createElement("style");
 styleTag.textContent = `
   .bg-grid-pattern {
-    background-image: 
+    background-image:
       linear-gradient(to right, rgba(0,0,0,0.05) 1px, transparent 1px),
       linear-gradient(to bottom, rgba(0,0,0,0.05) 1px, transparent 1px);
     background-size: 20px 20px;

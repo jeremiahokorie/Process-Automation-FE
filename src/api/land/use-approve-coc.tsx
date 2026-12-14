@@ -11,7 +11,7 @@ export default function useApproveCOC() {
     mutationFn: async ({ requestPayload, id }: IProps) => {
       try {
         const res = await AuthHTTP.put(
-          `/lands/certificate-of-occupancy/${id}/approve`,
+          `/api/lands/certificate-of-occupancy/${id}/approve`,
           requestPayload,
         );
         return res;

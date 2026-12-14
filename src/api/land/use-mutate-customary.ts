@@ -7,7 +7,7 @@ interface IProps {
   requestMethod: RequestMethod;
 }
 
-const url = `/land/submit-customary-data`;
+const url = `/api/land/submit-customary`;
 
 export default function useMutateCustomary() {
   return useMutation({

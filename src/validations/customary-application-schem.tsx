@@ -112,7 +112,9 @@ export const CustomaryAllocationFormSchema = z.object({
     .regex(
       /^[\d\s+()-]+$/,
       "Phone number can only contain digits, spaces, +, (), and -",
-    ),
+    )
+    .optional()
+    .or(z.literal("")),
 
   employerName: z
     .string()
@@ -285,12 +287,16 @@ export const CustomaryAllocationFormSchema = z.object({
   proposedBuildingType: z
     .string()
     .min(10, "Proposed Building Type must be at least 10 characters")
-    .max(200, "Proposed Building Type must be less than 200 characters"),
+    .max(200, "Proposed Building Type must be less than 200 characters")
+    .optional()
+    .or(z.literal("")),
 
   plotSize: z
     .string()
     .min(10, "Plot Size must be at least 10 characters")
-    .max(200, "Plot Size must be less than 200 characters"),
+    .max(200, "Plot Size must be less than 200 characters")
+    .optional()
+    .or(z.literal("")),
 
   applicationFeeAmount: z
     .string()

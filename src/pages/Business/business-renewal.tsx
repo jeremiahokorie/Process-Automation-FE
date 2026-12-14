@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { SubmitHandler, useForm } from "react-hook-form";
-import { Building2, Mail } from "lucide-react";
+import { Building2, Mail, ArrowLeft } from "lucide-react";
 import { TextField } from "@/components/ui/forms";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -11,7 +11,7 @@ import useMutateRenewals from "@/api/business/use-mutate-renewal";
 import { Button } from "@/components/ui/button";
 import { RequestMethod } from "@/types/enum";
 import { toast } from "sonner";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { useState } from "react";
 import EventFileUpload from "@/components/upload/batch-file-upload";
 import PaymentRedirect from "@/components/ui/alert-dialog/payment-redirect";
@@ -112,6 +112,13 @@ const BusinessRenewal = () => {
   return (
     <div>
       <div className="p-6 max-w-4xl mx-auto">
+        <Link
+                to="/registered-business"
+                className="flex items-center text-blue-600 hover:text-blue-800 mb-4"
+              >
+                <ArrowLeft className="h-4 w-4 mr-2" />
+                Back
+              </Link>
         <div className="mb-8">
           <h1
             className="text-2xl font-bold mb-2"

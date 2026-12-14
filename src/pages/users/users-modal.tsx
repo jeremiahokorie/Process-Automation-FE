@@ -61,7 +61,6 @@ const UserModal = () => {
         email: formData?.email,
         street: formData?.street,
         city: formData?.city,
-        state: formData?.state,
         zip: formData?.zip,
         nin: formData?.nin,
         roleId: formData?.roleId,
@@ -198,17 +197,6 @@ const UserModal = () => {
                     icon={<PhoneCall size={18} />}
                     iconPosition="left"
                     placeholder="Enter your city"
-                    className="text-black"
-                  />
-                </div>
-                <div>
-                  <TextField
-                    label="State"
-                    name="state"
-                    control={control}
-                    icon={<PhoneCall size={18} />}
-                    iconPosition="left"
-                    placeholder="Enter your state"
                     className="text-black"
                   />
                 </div>

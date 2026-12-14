@@ -1,26 +1,39 @@
-import { FileText, Filter } from "lucide-react";
-import FloatingSelectField from "@/components/ui/forms/floating-select-field";
-import { applicationTypes, reportTypes } from "@/lib/constants";
+import React, { useState } from "react";
+import {
+  FileText,
+  Calendar,
+  Layers,
+  Search,
+  AlertCircle,
+  Download,
+} from "lucide-react";
+import {
+  applicationTypes,
+  reportStatuses,
+  reportExportFormats
+} from "@/lib/constants";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-// import TextField from "@/components/ui/forms/floating-input";
-import { DatePickerField } from "@/components/ui/forms";
 import { Button } from "@/components/ui/button";
+import { DatePickerField } from "@/components/ui/forms";
 import { ReportSchema, ReportSchemaInputs } from "@/validations/report-schema";
 import useMutateReporting from "@/api/reporting/use-mutate-reporting";
-import { RequestMethod } from "@/types/enum";
 import { toast } from "sonner";
 import { format } from "date-fns";
-// import { getMimeType } from "@/lib/helpers";
+import { motion } from "framer-motion";
+import FloatingSelectField from "@/components/ui/forms/floating-select-field";
+import { downloadFile } from "@/lib/download-utils";
+import AuthHTTP from "@/lib/http-client";
 
 export default function ReportGeneratorPage(): JSX.Element {
+  const [exportFormat, setExportFormat] = useState("JSON");
+
   const { control, handleSubmit, reset } = useForm<ReportSchemaInputs>({
     resolver: zodResolver(ReportSchema),
     defaultValues: {
-      applicationType: "",
-      // fileType: "",
-      // applicantName: "",
-      reportType: "",
+      mda: "",
+      status: "",
+      exportFormat: "JSON",
       startDate: "" as any,
       endDate: "" as any,
     },
@@ -28,222 +41,107 @@ export default function ReportGeneratorPage(): JSX.Element {
 
   const { mutateAsync: mutateReporting, isPending } = useMutateReporting();
 
-  // const processForm: SubmitHandler<ReportSchemaInputs> = async (data) => {
-  //   console.log({ data });
-  //   const requestPayload = {
-  //     ...data,
-  //     applicationType: Number(data?.applicationType),
-  //     startDate: format(data?.startDate, "yyyy-MM-dd"),
-  //     endDate: format(data?.endDate, "yyyy-MM-dd"),
-  //   };
-
-  //   mutateReporting(
-  //     {
-  //       requestMethod: RequestMethod.POST,
-  //       requestPayload,
-  //     },
-  //     {
-  //       onSuccess: (res) => {
-  //         console.log({ res });
-  //         toast.success("Reporting", {
-  //           description: res?.data?.message,
-  //         });
-  //         reset();
-  //       },
-  //       onError: (err: any) => {
-  //         console.log({ err });
-
-  //         const { message } = err.response.data;
-  //         toast.error("Error", { description: message });
-  //       },
-  //     }
-  //   );
-  // };
-
   const processForm: SubmitHandler<ReportSchemaInputs> = async (data) => {
-    console.log({ data });
-    const requestPayload = {
-      ...data,
-      applicationType: Number(data?.applicationType),
-      startDate: format(data?.startDate, "yyyy-MM-dd"),
-      endDate: format(data?.endDate, "yyyy-MM-dd"),
+    const params: any = {
+      source: data.mda,
+      status: data.status || undefined,
+      format: data.exportFormat,
+      startDate: data.startDate ? format(new Date(data.startDate), "yyyy-MM-dd") : undefined,
+      endDate: data.endDate ? format(new Date(data.endDate), "yyyy-MM-dd") : undefined,
+      userId: data.userId || undefined,
     };
 
-    mutateReporting(
-      {
-        requestMethod: RequestMethod.POST,
-        requestPayload,
-        responseType: "blob",
-      },
-      {
-        onSuccess: (res) => {
-          console.log({ res });
+    Object.keys(params).forEach(key => {
+      if (params[key] === undefined || params[key] === null) {
+        delete params[key];
+      }
+    });
 
-          // Check if the response contains PDF data
-          if (res?.data) {
-            try {
-              let blob;
+    try {
+      const fileName = `Report_${data.mda}_${format(new Date(), "yyyyMMdd_HHmmss")}.${data.exportFormat.toLowerCase()}`;
 
-              // Now the response should be a proper Blob
-              if (res.data instanceof Blob) {
-                blob = res.data;
-              }
-              // Fallback for string data (shouldn't happen with responseType: 'blob')
-              else if (typeof res.data === "string") {
-                const uint8Array = new Uint8Array(res.data.length);
-                for (let i = 0; i < res.data.length; i++) {
-                  uint8Array[i] = res.data.charCodeAt(i);
-                }
-                blob = new Blob([uint8Array], { type: "application/pdf" });
-              }
-              // Method for other binary data
-              else {
-                blob = new Blob([res.data], { type: "application/pdf" });
-              }
+      await downloadFile(AuthHTTP, `/api/reporting/spool?${new URLSearchParams(params).toString()}`, fileName);
 
-              // Create download link
-              const url = window.URL.createObjectURL(blob);
-              const link = document.createElement("a");
-              link.href = url;
-
-              // Generate filename with timestamp
-              const timestamp = new Date()
-                .toISOString()
-                .slice(0, 19)
-                .replace(/:/g, "-");
-              link.download = `report_${timestamp}.pdf`;
-
-              // Trigger download
-              document.body.appendChild(link);
-              link.click();
-
-              // Cleanup
-              document.body.removeChild(link);
-              window.URL.revokeObjectURL(url);
-
-              toast.success("Reporting", {
-                description: "Report downloaded successfully",
-              });
-            } catch (error) {
-              console.error("Error downloading PDF:", error);
-              toast.error("Error", {
-                description: "Failed to download the report",
-              });
-            }
-          }
-
-          reset();
-        },
-        onError: (err: any) => {
-          console.log({ err });
-          const { message } = err.response.data;
-          toast.error("Error", { description: message });
-        },
-      },
-    );
-  };
-
-  const handleReset = (): void => {
-    reset();
+      toast.success("Report Generated", {
+        description: `Your ${data.exportFormat} report has been downloaded successfully.`,
+      });
+      reset();
+    } catch (error: any) {
+      const message = error.response?.data?.message || "An error occurred while generating the report";
+      toast.error("Reporting Error", { description: message });
+    }
   };
 
   return (
-    <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-slate-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto">
-        {/* Header */}
         <div className="text-center mb-12">
-          <div className="flex justify-center mb-4">
-            <div className="bg-blue-600 p-3 rounded-full">
-              <FileText className="h-8 w-8 text-white" />
-            </div>
-          </div>
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">
-            Report Generator
+          <motion.div
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            className="inline-flex items-center justify-center p-3 bg-blue-600 rounded-2xl text-white mb-4 shadow-lg shadow-blue-200"
+          >
+            <FileText className="h-8 w-8" />
+          </motion.div>
+          <h1 className="text-4xl font-extrabold text-slate-900 mb-3 tracking-tight">
+            Intelligence Reporting Center
           </h1>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-            Generate comprehensive reports for your applications with
-            customizable filters and export options
+          <p className="text-lg text-slate-600 max-w-2xl mx-auto">
+            Generate comprehensive data exports for Ministry of Commerce, BasePA, Lands, and Ward activities.
           </p>
         </div>
 
-        {/* Main Form Card */}
-        <div className="bg-white shadow-xl rounded-2xl overflow-hidden">
-          <div className=" px-8 py-6">
-            <h2 className="text-2xl font-semibold  flex items-center">
-              <Filter className="h-6 w-6 mr-2" />
-              Report Configuration
-            </h2>
-            <p className=" mt-1">Configure your report parameters below</p>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-white shadow-2xl rounded-3xl overflow-hidden border border-slate-100"
+        >
+          <div className="bg-slate-900 p-8 text-white">
+            <div className="flex items-center gap-3 mb-2">
+              <Layers className="w-6 h-6 text-blue-400" />
+              <h2 className="text-2xl font-bold">Reporting Configuration</h2>
+            </div>
+            <p className="text-slate-400 text-sm">Set your parameters to generate the required data export.</p>
           </div>
 
           <form onSubmit={handleSubmit(processForm)} className="p-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-              {/* Application Type */}
-              <div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6 mb-10">
+              <div className="space-y-2">
                 <FloatingSelectField
-                  defaultValue=""
-                  label="Application Type"
-                  // disabled
+                  label="Select Department/MDA"
+                  name="mda"
                   control={control}
                   options={applicationTypes}
-                  name="applicationType"
+                  optionLabel="label"
+                  optionValue="value"
                 />
               </div>
 
-              {/* File Type */}
-              {/* <div>
+              <div className="space-y-2">
                 <FloatingSelectField
-                  defaultValue=""
-                  label="File Type"
-                  // disabled
+                  label="Application Status"
+                  name="status"
                   control={control}
-                  options={fileTypes}
-                  name="fileType"
-                />
-              </div> */}
-
-              {/* Applicant Name */}
-              {/* <div>
-                <div>
-                  <TextField
-                    label="Applicant Name"
-                    name="applicantName"
-                    control={control}
-                    iconPosition="left"
-                    placeholder="Enter your applicant name"
-                    className="text-black py-2"
-                  />
-                </div>
-              </div> */}
-
-              {/* Report Type */}
-              <div>
-                <FloatingSelectField
-                  defaultValue=""
-                  label="Report Type"
-                  // disabled
-                  control={control}
-                  options={reportTypes}
-                  name="reportType"
+                  options={reportStatuses}
+                  optionLabel="label"
+                  optionValue="value"
                 />
               </div>
 
-              {/* Start Date */}
-              <div>
+              <div className="space-y-2">
                 <DatePickerField
                   name="startDate"
-                  label="Start Date"
+                  label="From Date"
                   allowSameDay
                   control={control}
                   dateFormat="do MMMM, yyyy"
                 />
               </div>
 
-              {/* End Date */}
-              <div>
+              <div className="space-y-2">
                 <DatePickerField
                   name="endDate"
-                  label="End Date"
+                  label="To Date"
                   allowSameDay
                   control={control}
                   dateFormat="do MMMM, yyyy"
@@ -251,48 +149,76 @@ export default function ReportGeneratorPage(): JSX.Element {
               </div>
             </div>
 
-            {/* Action Buttons */}
+            <div className="mb-10 p-6 bg-slate-50 rounded-2xl border border-slate-100">
+              <h3 className="text-sm font-bold text-slate-700 uppercase tracking-wider mb-4 flex items-center gap-2">
+                <Download className="w-4 h-4" />
+                Export Format
+              </h3>
+              <div className="grid grid-cols-3 gap-3">
+                {reportExportFormats.map((fmt) => (
+                  <div
+                    key={fmt.value}
+                    onClick={() => {
+                      control._formValues.exportFormat = fmt.value;
+                      setExportFormat(fmt.value);
+                    }}
+                    className={`cursor-pointer p-3 rounded-lg border-2 transition-all text-center ${
+                      exportFormat === fmt.value
+                        ? "border-blue-600 bg-blue-50 text-blue-700 shadow-sm"
+                        : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                    }`}
+                  >
+                    <p className="font-bold text-xs">{fmt.label}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
             <div className="flex flex-col sm:flex-row gap-4">
               <Button
-                className=" flex-1 bg-gradient-to-r from-blue-600 to-blue-700 text-white hover:from-blue-700 hover:to-blue-800"
+                className="flex-1 bg-blue-600 text-white hover:bg-blue-700 h-14 text-lg font-bold rounded-2xl transition-all shadow-lg shadow-blue-200"
                 type="submit"
-                label="Submit"
-                // onClick={handleSubmit(processForm)}
+                label="Generate & Download Report"
                 isLoading={isPending}
               />
-
               <button
                 type="button"
-                onClick={handleReset}
-                className="flex-1 sm:flex-none bg-gray-100 text-gray-700 px-6 py-2 rounded-lg font-medium hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                onClick={reset}
+                className="sm:flex-none px-8 py-4 rounded-2xl font-bold text-slate-500 hover:bg-slate-100 transition-colors"
               >
-                Reset
+                Clear Filters
               </button>
             </div>
           </form>
-        </div>
+        </motion.div>
 
-        {/* Info Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
-          <div className="bg-white rounded-lg p-6 shadow-md border-l-4 border-blue-500">
-            <h3 className="font-semibold text-gray-900 mb-2">Quick Reports</h3>
-            <p className="text-sm text-gray-600">
-              Generate reports in seconds with our optimized processing engine.
-            </p>
+        <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="flex items-start gap-4 p-4 bg-white rounded-2xl border border-slate-100">
+            <div className="p-2 bg-amber-100 text-amber-600 rounded-lg">
+              <AlertCircle className="w-5 h-5" />
+            </div>
+            <div>
+              <h4 className="text-sm font-bold text-slate-900">Authorized Access</h4>
+              <p className="text-xs text-slate-500">Only authenticated officials can generate reports.</p>
+            </div>
           </div>
-          <div className="bg-white rounded-lg p-6 shadow-md border-l-4 border-green-500">
-            <h3 className="font-semibold text-gray-900 mb-2">
-              Multiple Formats
-            </h3>
-            <p className="text-sm text-gray-600">
-              Export your reports in PDF, Excel, CSV, or Word format.
-            </p>
+          <div className="flex items-start gap-4 p-4 bg-white rounded-2xl border border-slate-100">
+            <div className="p-2 bg-blue-100 text-blue-600 rounded-lg">
+              <Calendar className="w-5 h-5" />
+            </div>
+            <div>
+              <h4 className="text-sm font-bold text-slate-900">Custom Ranges</h4>
+              <p className="text-xs text-slate-500">Filter data by any specific start and end date.</p>
+            </div>
           </div>
-          <div className="bg-white rounded-lg p-6 shadow-md border-l-4 border-purple-500">
-            <h3 className="font-semibold text-gray-900 mb-2">Date Filtering</h3>
-            <p className="text-sm text-gray-600">
-              Filter data by custom date ranges for precise reporting.
-            </p>
+          <div className="flex items-start gap-4 p-4 bg-white rounded-2xl border border-slate-100">
+            <div className="p-2 bg-emerald-100 text-emerald-600 rounded-lg">
+              <Search className="w-5 h-5" />
+            </div>
+            <div>
+              <h4 className="text-sm font-bold text-slate-900">Deep Analytics</h4>
+              <p className="text-xs text-slate-500">Generate reports for all available government services.</p>
+            </div>
           </div>
         </div>
       </div>

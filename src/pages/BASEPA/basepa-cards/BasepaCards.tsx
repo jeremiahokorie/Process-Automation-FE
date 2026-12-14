@@ -6,10 +6,17 @@ import { BsPass } from "react-icons/bs";
 const BasepaCards = () => {
   const { data } = useGetBasepaSummary();
 
-  console.log({ data });
+  if (!data || data.totalRegisteredEnvironment === 0) {
+    return (
+      <div className="flex items-center justify-center p-6 bg-gray-50 rounded-lg border border-dashed border-gray-300 mb-2">
+        <p className="text-gray-500 italic">No registered permits found.</p>
+      </div>
+    );
+  }
 
   const stats = [
     {
+
       title: "Registered Permits",
       value: data?.totalRegisteredEnvironment,
       icon: Building,

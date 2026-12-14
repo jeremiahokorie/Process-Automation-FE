@@ -9,6 +9,10 @@ type TState = {
   refreshToken: string;
   isAuthenticated: boolean;
   role: string;
+  wardId: string;
+  wardName: string;
+  localGovernmentId: string;
+  localGovernmentName: string;
 };
 
 type TAction = {
@@ -22,6 +26,10 @@ const initialState: TState = {
   refreshToken: "",
   isAuthenticated: false,
   role: "",
+  wardId: "",
+  wardName: "",
+  localGovernmentId: "",
+  localGovernmentName: "",
 };
 
 const useAuthStore = create<TState & TAction>()(
@@ -35,6 +43,10 @@ const useAuthStore = create<TState & TAction>()(
               state.token = payload.token;
               state.refreshToken = payload.refreshToken;
               state.role = payload.role || "";
+              state.wardId = payload.wardId || "";
+              state.wardName = payload.wardName || "";
+              state.localGovernmentId = payload.localGovernmentId || "";
+              state.localGovernmentName = payload.localGovernmentName || "";
               state.isAuthenticated = true;
             }),
           reset: () => {

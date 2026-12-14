@@ -3,19 +3,24 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { PasswordField, TextField } from "@/components/ui/forms";
-import { LoginInputs, LoginSchema } from "@/validations/login-schema";
-import { ArrowLeft, Mail } from "lucide-react";
+import { LoginInputs, LoginSchema, LoginWithAbsinInputs, LoginWithAbsinSchema } from "@/validations/login-schema";
+import { ArrowLeft, Mail, Fingerprint } from "lucide-react";
 
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import useLoginUser from "@/api/authentication/use-login-user";
-// import axios from "axios";
+import useLoginAbsin from "@/api/authentication/use-login-absin";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function Login() {
-  // const year = new Date().getFullYear()
   const stateName = "Abia State";
-  // const navigate = useNavigate();
+  const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
-  const { control, handleSubmit } = useForm<LoginInputs>({
+
+  // Form for Email Login
+  const {
+    control: emailControl,
+    handleSubmit: emailHandleSubmit
+  } = useForm<LoginInputs>({
     resolver: zodResolver(LoginSchema),
     defaultValues: {
       email: "",
@@ -23,15 +28,38 @@ export default function Login() {
     },
   });
 
-  const { mutate: loginUser, isPending } = useLoginUser();
+  // Form for ABSIN Login
+  const {
+    control: absinControl,
+    handleSubmit: absinHandleSubmit
+  } = useForm<LoginWithAbsinInputs>({
+    resolver: zodResolver(LoginWithAbsinSchema),
+    defaultValues: {
+      absin: "",
+    },
+  });
+
+  const { mutate: loginUser, isPending: isEmailPending } = useLoginUser();
+  const { mutate: loginAbsin, isPending: isAbsinPending } = useLoginAbsin();
 
   const handleShowPassword = () => {
     setShowPassword(!showPassword);
   };
 
-  const processForm: SubmitHandler<LoginInputs> = async (data) => {
-    loginUser(data);
-    console.log({ data });
+  const processEmailForm: SubmitHandler<LoginInputs> = async (data) => {
+    loginUser(data, {
+      onSuccess: () => {
+        navigate("/dashboard");
+      },
+    });
+  };
+
+  const processAbsinForm: SubmitHandler<LoginWithAbsinInputs> = async (data) => {
+    loginAbsin(data, {
+      onSuccess: () => {
+        navigate("/dashboard");
+      },
+    });
   };
 
   return (
@@ -74,63 +102,64 @@ export default function Login() {
             </p>
           </div>
 
-          <div>
-            {/* Email field */}
-            <div className="mb-4">
-              <div>
+          <Tabs defaultValue="email" className="w-full">
+            <TabsList className="grid w-full grid-cols-2 mb-6">
+              <TabsTrigger value="email">Email Login</TabsTrigger>
+              <TabsTrigger value="absin">ABSIN Login</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="email">
+              <div className="space-y-4">
                 <TextField
                   label="Email"
                   name="email"
-                  control={control}
+                  control={emailControl}
                   icon={<Mail size={18} />}
                   iconPosition="left"
                   placeholder="Enter your email"
                   className="text-black"
                 />
-              </div>
-            </div>
-
-            {/* Password field */}
-            <div className="mb-6">
-              <div>
                 <PasswordField
                   label="Password"
                   name="password"
-                  control={control}
+                  control={emailControl}
                   showPassword={showPassword}
                   placeholder="Enter your password"
                   onIconClick={() => handleShowPassword()}
                   type={showPassword ? "text" : "password"}
                   className="text-black"
                 />
+                <Button
+                  className="w-full text-white bg-green-600 hover:bg-green-700"
+                  type="submit"
+                  label="Sign In"
+                  onClick={emailHandleSubmit(processEmailForm)}
+                  isLoading={isEmailPending}
+                />
               </div>
-            </div>
+            </TabsContent>
 
-            {/* Submit button */}
-            <Button
-              className="w-full text-white bg-green-600 hover:bg-green-700"
-              type="submit"
-              label="Sign In"
-              onClick={handleSubmit(processForm)}
-              isLoading={isPending}
-            />
-            {/* <button
-              onClick={handleSubmit}
-              className={`w-full flex justify-center items-center py-2 px-4 border border-transparent rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 ${
-                isLoading ? "opacity-75 cursor-not-allowed" : ""
-              }`}
-              disabled={isLoading}
-            >
-              {isLoading ? (
-                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-              ) : (
-                <>
-                  <LogIn className="mr-2 h-5 w-5" />
-                  Sign in
-                </>
-              )}
-            </button> */}
-          </div>
+            <TabsContent value="absin">
+              <div className="space-y-4">
+                <TextField
+                  label="ABSIN Number"
+                  name="absin"
+                  control={absinControl}
+                  icon={<Fingerprint size={18} />}
+                  iconPosition="left"
+                  placeholder="Enter your ABSIN Number"
+                  className="text-black"
+                />
+                <Button
+                  className="w-full text-white bg-green-600 hover:bg-green-700"
+                  type="submit"
+                  label="Sign In"
+                  onClick={absinHandleSubmit(processAbsinForm)}
+                  isLoading={isAbsinPending}
+                />
+              </div>
+            </TabsContent>
+          </Tabs>
 
           <div className="mt-6 text-center">
             <p className="text-sm text-gray-600">

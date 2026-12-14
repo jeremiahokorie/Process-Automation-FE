@@ -8,6 +8,9 @@ import { useMemo, useState } from "react";
 import useGetCustomary from "@/api/land/use-get-customary";
 import { nairaFormat } from "@/lib/helpers";
 import { ApprovalStatus } from "@/lib/constants";
+import AuthHTTP from "@/lib/http-client";
+import { downloadFile } from "@/lib/download-utils";
+import { toast } from "sonner";
 
 const LandCustomaryTable = () => {
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
@@ -24,6 +27,20 @@ const LandCustomaryTable = () => {
   });
 
   const { data, isLoading } = useGetCustomary();
+
+  const handleDownloadCofO = async (id: string) => {
+    try {
+      await downloadFile(
+        AuthHTTP,
+        `/api/lands/certificate-of-occupancy/${id}/download`,
+        `CofO_Certificate_${id}.pdf`
+      );
+    } catch (error) {
+      toast.error("Download failed", {
+        description: "Certificate has not been issued yet or an error occurred.",
+      });
+    }
+  };
 
   console.log({ data });
 
@@ -116,7 +133,15 @@ const LandCustomaryTable = () => {
         header: "Status",
         cell: ({ row }) =>
           row.original.status === ApprovalStatus.approved ? (
-            <span style={{ color: "#10B981" }}>APPROVED</span>
+            <div className="flex flex-col gap-1">
+              <span style={{ color: "#10B981" }}>APPROVED</span>
+              <span
+                onClick={() => handleDownloadCofO(row.original.id)}
+                className="text-xs text-blue-600 underline cursor-pointer font-medium"
+              >
+                Download Certificate
+              </span>
+            </div>
           ) : row.original.status === ApprovalStatus.pending ? (
             <span style={{ color: "#FFA500" }}>PENDING</span>
           ) : row.original.status === ApprovalStatus.rejected ? (

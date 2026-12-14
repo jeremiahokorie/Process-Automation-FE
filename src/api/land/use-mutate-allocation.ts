@@ -7,7 +7,7 @@ interface IProps {
   requestMethod: RequestMethod;
 }
 
-const url = `/lands/statutory-allocation/upload`;
+const url = `/api/lands/statutory-allocation/upload`;
 
 export default function useMutateAllocations() {
   return useMutation({

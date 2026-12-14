@@ -18,7 +18,7 @@ export default function useGetBusinessSummary(requestParams: IParameters = {}) {
             ...requestParams,
           },
         });
-        return res?.data;
+        return res?.data?.data || res?.data;
       } catch (error) {
         return Promise.reject(error);
       }

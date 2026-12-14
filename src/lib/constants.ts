@@ -238,23 +238,23 @@ export const WasteSource = [
 ];
 
 export const applicationTypes = [
-  { value: "2", label: "GROUND RENT" },
-  { value: "3", label: " STATUTORY_ALLOCATION" },
-  { value: "1", label: "C-of-0" },
+  { value: "BASEPA", label: "BasePA" },
+  { value: "COMMERCE", label: "Ministry of Commerce" },
+  { value: "LANDS", label: "Ministry of Lands" },
+  { value: "WARD_ACTIVITY", label: "Ward Activity Reports" },
 ];
 
-export const fileTypes = [
+export const reportExportFormats = [
   { value: "PDF", label: "PDF Document" },
-  { value: "EXCEL", label: "Excel Spreadsheet" },
-  // { value: "CSV", label: "CSV File" },
-  // { value: "WORD", label: "Word Document" },
+  { value: "CSV", label: "CSV File" },
+  // { value: "JSON", label: "JSON File" },
 ];
 
-export const reportTypes = [
-  { value: "DAILY", label: "DAILY" },
-  { value: "WEEKLY", label: "WEEKLY" },
-  { value: "MONTHLY", label: "MONTHLY" },
-  { value: "YEARLY", label: "YEARLY" },
+export const reportStatuses = [
+  { label: "All", value: "ALL" },
+  { label: "Pending", value: "PENDING" },
+  { label: "Approved", value: "APPROVED" },
+  { label: "Rejected", value: "REJECTED" },
 ];
 
 export const permitTypes = [

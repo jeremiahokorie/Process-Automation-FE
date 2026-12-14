@@ -2,6 +2,7 @@ import PublicRoute from "./public-route";
 import ProtectedRoute from "./protected-route";
 import PublicLayout from "@/layout/public-layout";
 import RootLayout from "@/layout/root-layout";
+import GlobalErrorPage from "@/pages/errors/GlobalErrorPage";
 
 import UsersPage from "@/pages/users";
 import AllBusinessPage from "@/pages/Business";
@@ -15,9 +16,7 @@ import LandingPage from "@/pages/landingPage";
 import RegistrationPage from "@/pages/register";
 import Land from "@/pages/land";
 import GrandRent from "@/pages/land/GrandRent";
-// import COF0 from "@/pages/land/cof0";
-// import StatutoryAllocation from "@/pages/land/statutory-allocation";
-import LoginWithBIRS from "@/pages/login/login-with-absin";
+import RevenueManagement from "@/pages/revenue";
 import Dashboard from "@/pages/Home";
 import StatutoryTable from "@/pages/land/allocation";
 import OccupancyTable from "@/pages/land/occupancy-table";
@@ -38,170 +37,224 @@ import ApplyAbiaIdPage from "@/pages/abia-id/apply";
 import MyAbiaIdApplicationsPage from "@/pages/abia-id/my-applications";
 import WardSubmitPage from "@/pages/wards/submit";
 import WardsDashboardPage from "@/pages/wards/dashboard";
+import GovernmentServices from "@/pages/GovernmentServices";
+import TrackingPage from "@/pages/tracking/index";
+import TrackingDetailsPage from "@/pages/tracking/details";
+
+// New Government Service Pages
+import HealthPage from "@/pages/Health";
+import EducationPage from "@/pages/Education";
+import HealthFacilityReg from "@/pages/GovernmentServices/services/HealthFacilityReg";
+import ResearchApprovalReg from "@/pages/GovernmentServices/services/ResearchApprovalReg";
+import SchoolReg from "@/pages/GovernmentServices/services/SchoolReg";
+import LessonCentreReg from "@/pages/GovernmentServices/services/LessonCentreReg";
+
+// New Admin Dashboard Pages
+import HealthAdminDashboard from "@/pages/Admin/HealthAdminDashboard";
+import EducationAdminDashboard from "@/pages/Admin/EducationAdminDashboard";
 
 const routeConfig = [
   {
-    // path: "/",
-    element: (
-      <PublicRoute>
-        <PublicLayout />
-      </PublicRoute>
-    ),
-    children: [
-      {
-        index: true,
-        path: "/",
-        element: <LandingPage />,
-      },
-      {
-        // index: true,
-        path: "/login",
-        element: <Login />,
-      },
-      {
-        // index: true,
-        path: "/login-with-absin",
-        element: <LoginWithBIRS />,
-      },
-      {
-        // index: true,
-        path: "/register",
-        element: <RegistrationPage />,
-      },
-    ],
-  },
-  {
     path: "/",
-    element: (
-      <ProtectedRoute>
-        <RootLayout />
-      </ProtectedRoute>
-    ),
+    errorElement: <GlobalErrorPage />,
     children: [
       {
-        // index: true,
-        path: "/dashboard",
-        element: <Dashboard />,
+        element: (
+          <PublicRoute>
+            <PublicLayout />
+          </PublicRoute>
+        ),
+        children: [
+          {
+            index: true,
+            path: "/",
+            element: <LandingPage />,
+          },
+          {
+            path: "/login",
+            element: <Login />,
+          },
+          {
+            path: "/register",
+            element: <RegistrationPage />,
+          },
+        ],
       },
       {
-        path: "/users",
-        element: <UsersPage />,
-      },
-      {
-        path: "/apply-land",
-        element: <Land />,
-      },
-      {
-        path: "/all-business",
-        element: <AllBusinessPage />,
-      },
-      {
-        path: "/mda",
-        element: <MDA />,
-      },
-      {
-        path: "/registered-business",
-        element: <RegisteredBusiness />,
-      },
-      {
-        path: "/registered-business/registration",
-        element: <BusinessRegistrationForm />,
-      },
-      {
-        path: "/registered-business/renewal",
-        element: <BusinessRenewal />,
-      },
-      {
-        path: "/roles",
-        element: <Roles />,
-      },
-      {
-        path: "/apply-land/grand-rent",
-        element: <GrandRent />,
-      },
-      // {
-      //   path: "/apply-land/c-of-0",
-      //   element: <COF0 />,
-      // },
-      {
-        path: "/apply-land/customary",
-        element: <Customary />,
-      },
-      // {
-      //   path: "/apply-land/statutory-allocation",
-      //   element: <StatutoryAllocation />,
-      // },
-      {
-        path: "/apply-land/statutory-allocation",
-        element: <LandStatutory />,
-      },
-      {
-        path: "/ministries/statutory",
-        element: <StatutoryTable />,
-      },
-      {
-        path: "ministries/rent",
-        element: <AdminCustomaryTable />,
-      },
-      {
-        path: "ministries/cof0",
-        element: <OccupancyTable />,
-      },
-      {
-        path: "/BASEPA",
-        element: <BASEPA />,
-      },
-      {
-        path: "/BASEPA/renew-permit",
-        element: <RenewPermit />,
-      },
-      {
-        path: "/BASEPA/apply-permit",
-        element: <ApplyPermit />,
-      },
-      {
-        path: "/asepa-table",
-        element: <BasepaTable />,
-      },
-      {
-        path: "/reporting",
-        element: <ReportGeneratorPage />,
-      },
-      {
-        path: "/absin",
-        element: <BIRS />,
-      },
-      {
-        path: "/oag-abia",
-        element: <OAGBauchi />,
-      },
-      {
-        path: "/inspection",
-        element: <Inspection />,
-      },
-      {
-        path: "/lga-wards",
-        element: <LGA />,
-      },
-      {
-        path: "/change-password",
-        element: <ChangePassword />,
-      },
-      {
-        path: "/services/abia-id",
-        element: <ApplyAbiaIdPage />,
-      },
-      {
-        path: "/services/abia-id/my-applications",
-        element: <MyAbiaIdApplicationsPage />,
-      },
-      {
-        path: "/wards/submit",
-        element: <WardSubmitPage />,
-      },
-      {
-        path: "/wards/dashboard",
-        element: <WardsDashboardPage />,
+        element: (
+          <ProtectedRoute>
+            <RootLayout />
+          </ProtectedRoute>
+        ),
+        errorElement: <GlobalErrorPage />,
+        children: [
+          {
+            path: "/government-services",
+            element: <GovernmentServices />,
+          },
+          {
+            path: "/tracking",
+            element: <TrackingPage />,
+          },
+          {
+            path: "/tracking/:trackingReference",
+            element: <TrackingDetailsPage />,
+          },
+          {
+            path: "/dashboard",
+            element: <Dashboard />,
+          },
+          {
+            path: "/users",
+            element: <UsersPage />,
+          },
+          {
+            path: "/apply-land",
+            element: <Land />,
+          },
+          {
+            path: "/all-business",
+            element: <AllBusinessPage />,
+          },
+          {
+            path: "/mda",
+            element: <MDA />,
+          },
+          {
+            path: "/registered-business",
+            element: <RegisteredBusiness />,
+          },
+          {
+            path: "/registered-business/registration",
+            element: <BusinessRegistrationForm />,
+          },
+          {
+            path: "/registered-business/renewal",
+            element: <BusinessRenewal />,
+          },
+          {
+            path: "/roles",
+            element: <Roles />,
+          },
+          {
+            path: "/revenue",
+            element: <RevenueManagement />,
+          },
+          {
+            path: "/apply-land/grand-rent",
+            element: <GrandRent />,
+          },
+          {
+            path: "/apply-land/customary",
+            element: <Customary />,
+          },
+          {
+            path: "/apply-land/statutory-allocation",
+            element: <LandStatutory />,
+          },
+          {
+            path: "ministries/statutory",
+            element: <StatutoryTable />,
+          },
+          {
+            path: "ministries/rent",
+            element: <AdminCustomaryTable />,
+          },
+          {
+            path: "ministries/cof0",
+            element: <OccupancyTable />,
+          },
+          {
+            path: "/BASEPA",
+            element: <BASEPA />,
+          },
+          {
+            path: "/BASEPA/renew-permit",
+            element: <RenewPermit />,
+          },
+          {
+            path: "/BASEPA/apply-permit",
+            element: <ApplyPermit />,
+          },
+          {
+            path: "/asepa-table",
+            element: <BasepaTable />,
+          },
+          {
+            path: "/reporting",
+            element: <ReportGeneratorPage />,
+          },
+          {
+            path: "/absin",
+            element: <BIRS />,
+          },
+          {
+            path: "/oag-abia",
+            element: <OAGBauchi />,
+          },
+          {
+            path: "/inspection",
+            element: <Inspection />,
+          },
+          {
+            path: "/lga-wards",
+            element: <LGA />,
+          },
+          {
+            path: "/change-password",
+            element: <ChangePassword />,
+          },
+          {
+            path: "/services/abia-id",
+            element: <ApplyAbiaIdPage />,
+          },
+          {
+            path: "/services/abia-id/my-applications",
+            element: <MyAbiaIdApplicationsPage />,
+          },
+          {
+            path: "/wards/submit",
+            element: <WardSubmitPage />,
+          },
+          {
+            path: "/wards/dashboard",
+            element: <WardsDashboardPage />,
+          },
+          // Citizen Service Routes
+          {
+            path: "/services/health",
+            element: <HealthPage />,
+          },
+          {
+            path: "/services/health/register-facility",
+            element: <HealthFacilityReg />,
+          },
+          {
+            path: "/services/health/register-research",
+            element: <ResearchApprovalReg />,
+          },
+          {
+            path: "/services/education",
+            element: <EducationPage />,
+          },
+          {
+            path: "/services/education/register-school",
+            element: <SchoolReg />,
+          },
+          {
+            path: "/services/education/register-lesson-centre",
+            element: <LessonCentreReg />,
+          },
+          // Admin Application Routes
+          {
+            path: "/admin/health/applications",
+            element: <HealthAdminDashboard />,
+          },
+          {
+            path: "/admin/education/applications",
+            element: <EducationAdminDashboard />,
+          },
+        ],
       },
     ],
   },

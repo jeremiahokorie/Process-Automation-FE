@@ -5,8 +5,18 @@ import { BsPass } from "react-icons/bs";
 
 const StatsCards = () => {
   const { data } = useGetBusinessSummary();
+
+  if (!data || data.totalRegisteredBusiness === 0) {
+    return (
+      <div className="flex items-center justify-center p-6 bg-gray-50 rounded-lg border border-dashed border-gray-300 mb-2">
+        <p className="text-gray-500 italic">No registered businesses found.</p>
+      </div>
+    );
+  }
+
   const stats = [
     {
+
       title: "My Registered Businesses",
       value: data?.totalRegisteredBusiness ?? 0,
       icon: Building,

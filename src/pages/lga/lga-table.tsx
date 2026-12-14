@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ColumnDef,
   PaginationState,
@@ -27,6 +27,12 @@ const LgaTable = () => {
   const { data: wardsData, isLoading: isWardsLoading } =
     useGetLgaWards(selectedLgaId);
   const { mutate: mutateWard, isPending } = useMutateWard();
+
+  useEffect(() => {
+    if (lgaData && lgaData.length > 0 && !selectedLgaId) {
+      setSelectedLgaId(lgaData[0].id);
+    }
+  }, [lgaData, selectedLgaId]);
 
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>();
   const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({

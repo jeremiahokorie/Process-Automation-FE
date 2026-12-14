@@ -31,16 +31,14 @@ function SideBar() {
           "w-[15rem]": !toggleCollapse,
           "left-[-100%] sm:left-0 sm:w-[5.4rem]": toggleCollapse,
           // "bg-black/80": modalIsOpen,
-        })}
-      >
+        })}>
         {/* {mounted && <h2>LOGO</h2>} */}
         <div className="flex items-center gap-2">
           <img src="/abia_logo.png" alt="logo" className="h-8 w-8" />
           <div
             className={cn("min-w-max text-sidebar-foreground", {
               hidden: toggleCollapse,
-            })}
-          >
+            })}>
             <h3 className="text-2xl font-thin leading-5">
               Abia<span className="font-extrabold">State </span>
             </h3>
@@ -56,31 +54,24 @@ function SideBar() {
         )}
       >
         <div className="flex flex-col gap-2 px-4">
-          {SIDENAV_ITEMS.filter((item: any) =>
-            role === "USER" ? item.title !== "Admin" : true,
-          )
+          {SIDENAV_ITEMS.filter((item: any) => {
+            if (role === "USER") {
+              return item.title === "Users";
+            }
+            return true;
+          })
             .map((item: any) => {
-              if (item.title === "Users") {
-                return {
-                  ...item,
-                  menuList: item.menuList.filter((menu: any) =>
-                    menu.path === "/wards/submit" ? role === "USER" : true,
-                  ),
-                };
-              }
+              const allowedWardRoles = ["WARD_LEADER", "ADMIN", "SUPERADMIN"];
 
-              if (item.title === "Admin") {
-                return {
-                  ...item,
-                  menuList: item.menuList.filter((menu: any) =>
-                    menu.path === "/wards/dashboard"
-                      ? role === "SUPERADMIN"
-                      : true,
-                  ),
-                };
-              }
-
-              return item;
+              return {
+                ...item,
+                menuList: item.menuList.filter((menu: any) => {
+                  if (menu.path === "/wards/submit" || menu.path === "/wards/dashboard") {
+                    return allowedWardRoles.includes(role);
+                  }
+                  return true;
+                }),
+              };
             })
             .map((item: any) => {
               return <SideBarMenuGroup key={item.title} menuGroup={item} />;

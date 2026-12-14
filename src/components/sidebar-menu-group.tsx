@@ -8,7 +8,7 @@ function SideBarMenuGroup({ menuGroup }: { menuGroup: SideNavItemGroup }) {
   const { toggleCollapse } = useSideBarToggle();
 
   const menuGroupTitleSyle = classNames(
-    "py-4 tracking-[.1rem] font-medium uppercase text-sm text-sm text-white",
+    "py-4 tracking-[.1rem] font-normal uppercase text-xs text-white opacity-70",
     {
       "text-center": toggleCollapse,
     },

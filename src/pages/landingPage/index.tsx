@@ -75,8 +75,8 @@ export default function LandingPage() {
             {/* Left side - welcome message */}
             <div className="w-full md:w-1/2 p-12 flex flex-col justify-center">
               <h1 className="text-4xl md:text-5xl font-bold text-green-900 mb-4">
-                Welcome to the {stateName} Business Process Automation (BPA)
-                Portal
+                Welcome to {stateName} Workflow Automation Portal(WAP)
+                
               </h1>
               <p className="text-xl text-green-700 mb-8 max-w-lg">
                 Streamlining government services for citizens and businesses
@@ -99,7 +99,7 @@ export default function LandingPage() {
                   Login
                   <ChevronRight className="ml-2 h-4 w-4" />
                 </button>
-                <button
+                {/* <button
                   className={`flex items-center justify-center px-6 py-3 bg-green-600 text-white rounded-lg transition duration-200 ${
                     hoveredButton === "login"
                       ? "bg-green-700 shadow-lg"
@@ -112,7 +112,7 @@ export default function LandingPage() {
                   <LogIn className="mr-2 h-5 w-5" />
                   Login with ABSIN
                   <ChevronRight className="ml-2 h-4 w-4" />
-                </button>
+                </button> */}
 
                 <button
                   className={`flex items-center justify-center px-6 py-3 bg-white border border-blue-600 text-blue-600 rounded-lg transition duration-200 ${

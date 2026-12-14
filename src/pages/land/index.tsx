@@ -29,15 +29,15 @@ const Land = () => {
 
             {/* Navigation Links */}
             <nav className="hidden md:flex items-center space-x-4">
-              <Link to="/apply-land/statutory-allocation">
-                <Button
+              {/* <Link to="/apply-land/statutory-allocation"> */}
+                {/* <Button
                   variant="outline"
                   className="flex items-center space-x-2 border-green-600 text-green-600 hover:bg-green-50"
                 >
                   <FileText className="h-4 w-4" />
                   <span>Statutory Allocation</span>
-                </Button>
-              </Link>
+                </Button> */}
+              {/* </Link> */}
               <Link to="/apply-land/customary">
                 <Button
                   variant="outline"
@@ -67,9 +67,10 @@ const Land = () => {
         </div>
         <StatsAllocationCards />
         <div>
-          <Tabs defaultValue="account" className="w-full mt-4">
+          {/* <Tabs defaultValue="account" className="w-full mt-4"> */}
+          <Tabs defaultValue="password" className="w-full mt-4">
             <TabsList>
-              <TabsTrigger value="account">Statutory Table</TabsTrigger>
+              {/* <TabsTrigger value="account">Statutory Table</TabsTrigger> */}
               <TabsTrigger value="password">Customary Table</TabsTrigger>
             </TabsList>
             <TabsContent value="account">

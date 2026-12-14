@@ -71,7 +71,10 @@ export default function CommentAlert({
             businessNumber: selectedBusiness?.businessNumber,
           });
 
-      toast.success("Successful", { description: res?.data?.message });
+      toast.success(
+        reject ? "Successful" : "Business approved and Permit generated successfully!",
+        { description: res?.data?.message }
+      );
       queryClient.invalidateQueries({ queryKey: [QueryKeys.GET_BUSINESS] });
       handleClose();
       reset();
