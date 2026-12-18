@@ -5,11 +5,12 @@ import { PaymentPage } from "./types";
 
 const url = `/api/payment/my-payments`;
 
-export default function useGetMyPayments(params: {
-  page: number;
-  size: number;
-}) {
+export default function useGetMyPayments(
+  params: { page: number; size: number },
+  enabled = true,
+) {
   return useQuery<PaymentPage>({
+    enabled,
     queryKey: [QueryKeys.GET_MY_PAYMENTS, params],
     queryFn: async () => {
       const res = await AuthHTTP.get(url, { params });

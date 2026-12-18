@@ -1,38 +1,39 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import QueryKeys from "@/api/query-keys";
 import AuthHTTP from "@/lib/http-client";
 import { GetReportsParams, WardActivityReport } from "./types";
 
-interface ApiListResponse<T> {
-  data?: T[];
-  content?: T[];
+export interface WardActivityReportsPage {
+  content: WardActivityReport[];
+  totalPages: number;
+  totalElements: number;
 }
 
 const url = "/reports";
 
+/** Newest first. `page` starts at 0; without `size` the API sends 20. */
 export default function useGetWardActivityReports(
-  requestParams: GetReportsParams = {}
+  requestParams: GetReportsParams & { page?: number; size?: number } = {},
+  enabled = true,
 ) {
   return useQuery({
     queryKey: [QueryKeys.GET_WARD_ACTIVITY_REPORTS, requestParams],
-    queryFn: async (): Promise<WardActivityReport[]> => {
-      try {
-        const res = await AuthHTTP.get<ApiListResponse<WardActivityReport> | WardActivityReport[]>(url, {
-          params: {
-            ...requestParams,
-          },
-        });
-
-        const payload = res?.data;
-
-        if (Array.isArray(payload)) return payload;
-        if (Array.isArray(payload?.data)) return payload.data;
-        if (Array.isArray(payload?.content)) return payload.content;
-
-        return [];
-      } catch (error) {
-        return Promise.reject(error);
-      }
+    enabled,
+    placeholderData: keepPreviousData,
+    queryFn: async (): Promise<WardActivityReportsPage> => {
+      const res = await AuthHTTP.get(url, {
+        params: { sort: "date,desc", ...requestParams },
+      });
+      const payload = res?.data;
+      // A Spring page; older builds sent a plain list.
+      const content: WardActivityReport[] = Array.isArray(payload)
+        ? payload
+        : (payload?.content ?? payload?.data ?? []);
+      return {
+        content,
+        totalPages: payload?.totalPages ?? 1,
+        totalElements: payload?.totalElements ?? content.length,
+      };
     },
   });
 }

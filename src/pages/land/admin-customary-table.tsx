@@ -1,13 +1,26 @@
 import DataTableSSR from "@/components/ui/table/datatable-ssr";
-import {
-  ColumnDef,
-  PaginationState,
-  VisibilityState,
-} from "@tanstack/react-table";
+import { ColumnDef, VisibilityState } from "@tanstack/react-table";
 import { useMemo, useState } from "react";
 import useGetCustomary from "@/api/land/use-get-customary";
 import { nairaFormat } from "@/lib/helpers";
-import { ApprovalStatus } from "@/lib/constants";
+import { useListFilter } from "@/hooks/use-client-filter";
+import useTableFilters from "@/hooks/use-table-filters";
+import StatusFilter from "@/components/ui/table/status-filter";
+import StatusText from "@/components/ui/table/status-text";
+import { REVIEW_STATUSES, SearchField } from "@/lib/client-filter";
+
+const SEARCH_FIELDS: SearchField<any>[] = [
+  (row) => row.applicantTitle,
+  (row) => row.firstName,
+  (row) => row.lastName,
+  (row) => row.email,
+  (row) => row.phoneNumber,
+  (row) => row.occupation,
+  (row) => row.landPurpose,
+  (row) => row.townOrArea,
+  (row) => row.lga,
+  (row) => row.status,
+];
 
 const AdminCustomaryTable = () => {
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
@@ -18,12 +31,16 @@ const AdminCustomaryTable = () => {
     townOrArea: false,
     applicationFeeAmount: false,
   });
-  const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: 10,
-  });
+  const filters = useTableFilters({ fields: SEARCH_FIELDS });
+  const { pageIndex, pageSize, offset } = filters;
 
+  // The API returns one list, so search, status and paging happen here.
   const { data, isLoading } = useGetCustomary();
+  const table = useListFilter<any>(data, {
+    keep: filters.keep,
+    pageIndex,
+    pageSize,
+  });
 
   // const handleApprovalModal = useCallback(
   //   (data: any) => {
@@ -43,13 +60,6 @@ const AdminCustomaryTable = () => {
   //   [approvalModal]
   // );
 
-  const pagination = useMemo(() => {
-    return {
-      pageIndex,
-      pageSize,
-    };
-  }, [pageIndex, pageSize]);
-
   //   const processApproval = () => {};
   const columns = useMemo<ColumnDef<any>[]>(
     () => [
@@ -57,7 +67,7 @@ const AdminCustomaryTable = () => {
         accessorKey: "serialNumber",
         header: "#",
         cell: ({ row }: any) => {
-          const serialNumber = row.index + 1;
+          const serialNumber = offset + row.index + 1;
           return <span className="font-bold uppercase">{serialNumber}</span>;
         },
         enableHiding: false,
@@ -102,7 +112,7 @@ const AdminCustomaryTable = () => {
       {
         accessorKey: "stateOfOrigin",
         header: "State Of Origin",
-        cell: ({ row }) => row.original.townOrArea || "N/A",
+        cell: ({ row }) => row.original.stateOfOrigin || "N/A",
       },
       {
         accessorKey: "homeAddress",
@@ -131,24 +141,7 @@ const AdminCustomaryTable = () => {
       {
         accessorKey: "status",
         header: "Status",
-        cell: ({ row }) =>
-          row.original.status === ApprovalStatus.approved ? (
-            <span style={{ color: "#10B981" }}>APPROVED</span>
-          ) : row.original.status === ApprovalStatus.pending ? (
-            <span style={{ color: "#FFA500" }}>PENDING</span>
-          ) : row.original.status === ApprovalStatus.rejected ? (
-            <span style={{ color: "#EF4444" }}>REJECTED</span>
-          ) : row.original.status === ApprovalStatus.under_review ? (
-            <span style={{ color: "#3B82F6" }}>UNDER REVIEW</span>
-          ) : row.original.status === ApprovalStatus.cancelled ? (
-            <span style={{ color: "#6B7280" }}>CANCELLED</span>
-          ) : row.original.status === ApprovalStatus.reviewed ? (
-            <span style={{ color: "#7C3AED" }}>REVIEWED</span>
-          ) : row.original.status === ApprovalStatus.verified ? (
-            <span style={{ color: "#047857" }}>VERIFIED</span>
-          ) : (
-            ""
-          ),
+        cell: ({ row }) => <StatusText status={row.original.status} />,
       },
       // {
       //   accessorKey: "createdAt",
@@ -159,7 +152,7 @@ const AdminCustomaryTable = () => {
       //   },
       // },
     ],
-    [],
+    [offset],
   );
 
   return (
@@ -173,16 +166,25 @@ const AdminCustomaryTable = () => {
           </div>
         </section>
         <DataTableSSR
-          data={data || []}
-          pageCount={data?.totalPages}
-          totalRecords={data?.totalElements}
+          data={table.rows}
+          pageCount={table.pageCount}
+          totalRecords={table.totalRecords}
           columns={columns}
           isLoading={isLoading}
-          pagination={pagination}
-          setPagination={setPagination}
+          pagination={filters.pagination}
+          setPagination={filters.setPagination}
           pageSizeOptions={[5, 10, 20, 30, 50]}
           columnVisibility={columnVisibility}
           setColumnVisibility={setColumnVisibility}
+          setSearchText={filters.setSearch}
+          searchPlaceholder="Search name, email, phone or town"
+          toolbar={
+            <StatusFilter
+              value={filters.status}
+              onChange={filters.setStatus}
+              options={REVIEW_STATUSES}
+            />
+          }
         />
       </section>
     </div>

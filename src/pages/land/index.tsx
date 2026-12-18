@@ -1,12 +1,14 @@
 import { Button } from "@/components/ui/button";
 import { Building2, FileText, Menu, RotateCcw } from "lucide-react";
 import { Link } from "react-router-dom";
+import useAccess from "@/hooks/use-access";
 import StatsAllocationCards from "./land-cards/StatsAllocationCards";
 import LandAllocationTable from "./land-cards/land-allocations-table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import LandCustomaryTable from "./land-cards/land-customary-table";
 
 const Land = () => {
+  const { can, canOpen } = useAccess();
   return (
     <div>
       <header className="bg-white border-b border-gray-200 shadow-sm">
@@ -30,7 +32,7 @@ const Land = () => {
             {/* Navigation Links */}
             <nav className="hidden md:flex items-center space-x-4">
               {/* <Link to="/apply-land/statutory-allocation"> */}
-                {/* <Button
+              {/* <Button
                   variant="outline"
                   className="flex items-center space-x-2 border-green-600 text-green-600 hover:bg-green-50"
                 >
@@ -38,15 +40,28 @@ const Land = () => {
                   <span>Statutory Allocation</span>
                 </Button> */}
               {/* </Link> */}
-              <Link to="/apply-land/customary">
-                <Button
-                  variant="outline"
-                  className="flex items-center space-x-2 border-blue-600 text-blue-600 hover:bg-blue-50"
-                >
-                  <RotateCcw className="h-4 w-4" />
-                  <span>Customary Allocation</span>
-                </Button>
-              </Link>
+              {canOpen("/apply-land/certificate-of-occupancy") && (
+                <Link to="/apply-land/certificate-of-occupancy">
+                  <Button
+                    variant="outline"
+                    className="flex items-center space-x-2 border-green-600 text-green-600 hover:bg-green-50"
+                  >
+                    <FileText className="h-4 w-4" />
+                    <span>Certificate of Occupancy</span>
+                  </Button>
+                </Link>
+              )}
+              {canOpen("/apply-land/customary") && (
+                <Link to="/apply-land/customary">
+                  <Button
+                    variant="outline"
+                    className="flex items-center space-x-2 border-blue-600 text-blue-600 hover:bg-blue-50"
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                    <span>Customary Allocation</span>
+                  </Button>
+                </Link>
+              )}
             </nav>
 
             {/* Mobile Menu Button */}
@@ -80,7 +95,7 @@ const Land = () => {
             </TabsContent>
             <TabsContent value="password">
               <div className="md:mt-4">
-                <LandCustomaryTable />
+                {can("CUST_ALLOC_R") && <LandCustomaryTable />}
               </div>
             </TabsContent>
           </Tabs>

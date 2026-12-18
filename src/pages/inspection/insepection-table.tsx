@@ -14,19 +14,36 @@ import InspectionModal from "./inspection-modal";
 import { Inspection } from "@/api/inspection/types";
 import PaymentStatusBadge from "@/components/payment/payment-status-badge";
 import { Button } from "@/components/ui/button";
+import StatusFilter from "@/components/ui/table/status-filter";
+import useClientFilter from "@/hooks/use-client-filter";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  ALL,
+  matchesSearch,
+  REVIEW_STATUSES,
+  SearchField,
+} from "@/lib/client-filter";
+
+const PAYMENT_OPTIONS = [
+  { value: "PAID", label: "Paid" },
+  { value: "UNPAID", label: "Unpaid" },
+];
+
+const SEARCH_FIELDS: SearchField<Inspection>[] = [
+  (row) => row.applicantName,
+  (row) => row.applicationType,
+  (row) => row.sourceService,
+  (row) => row.trackingReference,
+  (row) => row.assignedTo,
+  (row) => row.status,
+];
 
 const InspectionTable = () => {
   const [approvalModal, setApprovalModal] = useState(false);
   const [selectedInspection, setSelectedInspection] =
     useState<Inspection | null>(null);
-  const [paymentFilter, setPaymentFilter] = useState("ALL");
+  const [paymentFilter, setPaymentFilter] = useState(ALL);
+  const [statusFilter, setStatusFilter] = useState(ALL);
+  const [searchText, setSearchText] = useState("");
   const [searchParams, setSearchParams] = useSearchParams();
   // Set when an officer comes from "Review" on another table.
   const trackingReference = searchParams.get("trackingReference");
@@ -36,7 +53,7 @@ const InspectionTable = () => {
   });
   const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
     pageIndex: 0,
-    pageSize: 100,
+    pageSize: 10,
   });
 
   const handleApprovalModal = useCallback(
@@ -54,53 +71,48 @@ const InspectionTable = () => {
     };
   }, [pageIndex, pageSize]);
 
-  const fetchDataOptions = useMemo(() => {
-    const params: any = {
-      page: pageIndex,
-      size: pageSize,
-    };
-
-    return params;
-  }, [pageIndex, pageSize]);
-
-  const { data, isLoading: isPageLoading } = useGetInspection(fetchDataOptions);
-
   // The API cannot filter inspections, so a filter needs every record: otherwise
   // it would miss matches on the pages that are not loaded.
-  const isFiltering = paymentFilter !== "ALL" || !!trackingReference;
+  const isFiltering =
+    paymentFilter !== ALL ||
+    statusFilter !== ALL ||
+    !!searchText.trim() ||
+    !!trackingReference;
+  // While filtering, this first page only gives the record count, so it
+  // stays the same when the user changes page.
+  const fetchDataOptions = useMemo(
+    () => ({ page: isFiltering ? 0 : pageIndex, size: pageSize }),
+    [isFiltering, pageIndex, pageSize],
+  );
+  const { data, isLoading: isPageLoading } = useGetInspection(fetchDataOptions);
   const { data: allData, isLoading: isAllLoading } = useGetInspection(
     { page: 0, size: data?.totalElements },
     isFiltering && !!data?.totalElements,
   );
   const isLoading = isPageLoading || (isFiltering && isAllLoading);
 
-  const filtered = useMemo(
-    () =>
-      ((allData?.content ?? []) as Inspection[]).filter(
-        (inspection) =>
-          (paymentFilter === "ALL" ||
-            inspection.paymentStatus === paymentFilter) &&
-          (!trackingReference ||
-            inspection.trackingReference === trackingReference),
-      ),
-    [allData, paymentFilter, trackingReference],
+  const keep = useCallback(
+    (inspection: Inspection) =>
+      (paymentFilter === ALL || inspection.paymentStatus === paymentFilter) &&
+      (statusFilter === ALL || inspection.status === statusFilter) &&
+      (!trackingReference ||
+        inspection.trackingReference === trackingReference) &&
+      matchesSearch(inspection, searchText, SEARCH_FIELDS),
+    [paymentFilter, statusFilter, trackingReference, searchText],
   );
 
-  const table = isFiltering
-    ? {
-        rows: filtered.slice(pageIndex * pageSize, (pageIndex + 1) * pageSize),
-        pageCount: Math.ceil(filtered.length / pageSize),
-        totalRecords: filtered.length,
-      }
-    : {
-        rows: (data?.content ?? []) as Inspection[],
-        pageCount: data?.totalPages,
-        totalRecords: data?.totalElements,
-      };
+  const table = useClientFilter<Inspection>({
+    page: data,
+    all: allData,
+    isFiltering,
+    keep,
+    pageIndex,
+    pageSize,
+  });
 
   useEffect(() => {
     setPagination((current) => ({ ...current, pageIndex: 0 }));
-  }, [paymentFilter, trackingReference]);
+  }, [paymentFilter, statusFilter, trackingReference, searchText]);
 
   const columns = useMemo<ColumnDef<any>[]>(
     () => [
@@ -108,7 +120,7 @@ const InspectionTable = () => {
         accessorKey: "serialNumber",
         header: "#",
         cell: ({ row }: any) => {
-          const serialNumber = row.index + 1;
+          const serialNumber = pageIndex * pageSize + row.index + 1;
           return <span className="font-bold uppercase">{serialNumber}</span>;
         },
         enableHiding: false,
@@ -208,7 +220,7 @@ const InspectionTable = () => {
         },
       },
     ],
-    [handleApprovalModal],
+    [handleApprovalModal, pageIndex, pageSize],
   );
 
   return (
@@ -230,18 +242,6 @@ const InspectionTable = () => {
               </p>
             )}
           </div>
-          <div className="w-44">
-            <Select value={paymentFilter} onValueChange={setPaymentFilter}>
-              <SelectTrigger aria-label="Filter by payment">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="ALL">All payments</SelectItem>
-                <SelectItem value="PAID">Paid</SelectItem>
-                <SelectItem value="UNPAID">Unpaid</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
         </section>
         <DataTableSSR
           data={table.rows}
@@ -254,6 +254,24 @@ const InspectionTable = () => {
           pageSizeOptions={[5, 10, 20, 30, 50]}
           columnVisibility={columnVisibility}
           setColumnVisibility={setColumnVisibility}
+          setSearchText={setSearchText}
+          searchPlaceholder="Search name, service or reference"
+          toolbar={
+            <>
+              <StatusFilter
+                value={statusFilter}
+                onChange={setStatusFilter}
+                options={REVIEW_STATUSES}
+              />
+              <StatusFilter
+                value={paymentFilter}
+                onChange={setPaymentFilter}
+                options={PAYMENT_OPTIONS}
+                label="Filter by payment"
+                allLabel="All payments"
+              />
+            </>
+          }
         />
       </section>
       <InspectionModal

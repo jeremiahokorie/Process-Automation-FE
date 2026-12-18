@@ -24,15 +24,6 @@ const useLoginAbsin = () => {
       setAuthTokenHTTP(token);
       const decodedToken = jwtDecode(token) as any;
 
-      const rawRoles = decodedToken?.roles ?? decodedToken?.authorities ?? [];
-      const normalizedRoles = Array.isArray(rawRoles)
-        ? rawRoles.map((r: any) => (typeof r === "string" ? r : r?.authority)).filter(Boolean)
-        : typeof rawRoles === "string"
-          ? [rawRoles]
-          : [];
-
-      const primaryRole = normalizedRoles[0] ?? "";
-
       localStorage.setItem("firstName", decodedToken.firstName ?? "");
       localStorage.setItem("lastName", decodedToken.lastName ?? "");
       localStorage.setItem("email", decodedToken.email ?? "");
@@ -41,13 +32,9 @@ const useLoginAbsin = () => {
       localStorage.setItem("wardName", decodedToken.wardName ?? "");
       localStorage.setItem("localGovernmentId", decodedToken.localGovernmentId ?? "");
       localStorage.setItem("localGovernmentName", decodedToken.localGovernmentName ?? "");
-      localStorage.setItem("authorities", JSON.stringify(normalizedRoles));
-      localStorage.setItem("role", primaryRole);
 
       addUserToStore({
         token,
-        role: primaryRole,
-        roles: normalizedRoles,
         ...rest,
         ...decodedToken,
       } as any);

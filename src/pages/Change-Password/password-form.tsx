@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { BiSolidLockOpen } from "react-icons/bi";
@@ -15,20 +14,37 @@ import {
 } from "@/components/ui/card";
 import { PasswordField } from "@/components/ui/forms";
 
+import { getErrorMessage } from "@/lib/api-error";
+import { cn } from "@/lib/utils";
 import useChangePassword from "@/api/authentication/useChangePassword";
 import {
   ChangePasswordInputs,
   ChangePasswordSchema,
 } from "@/validations/change-password-schema";
 
-export default function PasswordForm() {
+interface IProps {
+  title?: string;
+  description?: string;
+  currentLabel?: string;
+  onSuccess: () => void;
+  /** Without it there is no way out of the form. */
+  onCancel?: () => void;
+}
+
+export default function PasswordForm({
+  title = "Change Password",
+  description = "Enter your current password and new password to change your password",
+  currentLabel = "Current Password",
+  onSuccess,
+  onCancel,
+}: IProps) {
+  const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState({
     currentPassword: false,
     newPassword: false,
     confirmPassword: false,
   });
 
-  const navigate = useNavigate();
   const { control, handleSubmit } = useForm<ChangePasswordInputs>({
     resolver: zodResolver(ChangePasswordSchema),
     mode: "all",
@@ -48,23 +64,17 @@ export default function PasswordForm() {
   };
 
   const processForm: SubmitHandler<ChangePasswordInputs> = async (data) => {
+    setError("");
     try {
-      const { confirmPassword, ...newPayload } = data;
-      console.log({ confirmPassword });
-      const res = (await changePassword(newPayload)) as any;
-      console.log({ res });
-
-      if (res.status !== 200) {
-        toast.error(res?.data?.message);
-      } else {
-        toast.success(res?.data?.message);
-        navigate("/dashboard");
-      }
-    } catch (error: any) {
-      console.log({ error });
-
-      const { message } = error.response.data;
-      toast.error(message);
+      // The response has no body.
+      await changePassword({
+        currentPassword: data.currentPassword,
+        newPassword: data.newPassword,
+      });
+      toast.success("Password changed");
+      onSuccess();
+    } catch (err) {
+      setError(getErrorMessage(err, "Could not change your password."));
     }
   };
 
@@ -80,21 +90,21 @@ export default function PasswordForm() {
               <BiSolidLockOpen className="text-4xl" />
             </div>
             <CardTitle className="text-center text-xl font-medium text-gray-700">
-              Change Password
+              {title}
             </CardTitle>
             <CardDescription className="text-center text-base">
-              Enter your current password and new password to change your
-              password
+              {description}
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4">
             <div>
               <PasswordField
-                label="Current Password"
+                label={currentLabel}
                 name="currentPassword"
                 control={control}
                 showPassword={showPassword.currentPassword}
-                placeholder="Enter your current password"
+                placeholder="Enter the password you use now"
+                autoComplete="current-password"
                 type={showPassword.currentPassword ? "text" : "password"}
                 onIconClick={() => handleShowPassword("currentPassword")}
               />
@@ -106,6 +116,7 @@ export default function PasswordForm() {
                 control={control}
                 showPassword={showPassword.newPassword}
                 placeholder="Enter your new password"
+                autoComplete="new-password"
                 type={showPassword.newPassword ? "text" : "password"}
                 onIconClick={() => handleShowPassword("newPassword")}
                 className="text-sm"
@@ -118,24 +129,36 @@ export default function PasswordForm() {
                 control={control}
                 showPassword={showPassword.confirmPassword}
                 placeholder="Confirm password"
+                autoComplete="new-password"
                 type={showPassword.confirmPassword ? "text" : "password"}
                 onIconClick={() => handleShowPassword("confirmPassword")}
                 className="text-sm"
               />
             </div>
+            {error && (
+              <p role="alert" className="text-sm text-red-600">
+                {error}
+              </p>
+            )}
           </CardContent>
           <CardFooter className="flex items-center justify-between">
-            <Button
-              type="button"
-              label="Cancel"
-              onClick={() => navigate(-1)}
-              className="w-2/5 border-[1px] border-[#C1C1C1] bg-[#F4F4F4] text-black shadow-lg hover:bg-white"
-            />
+            {onCancel && (
+              <Button
+                type="button"
+                label="Cancel"
+                onClick={onCancel}
+                className="w-2/5 border-[1px] border-[#C1C1C1] bg-[#F4F4F4] text-black shadow-lg hover:bg-white"
+              />
+            )}
             <Button
               type="submit"
               label="Submit"
               isLoading={isPending}
-              className="w-2/5 text-white bg-green-600 hover:bg-green-800"
+              disabled={isPending}
+              className={cn(
+                "text-white bg-green-600 hover:bg-green-800",
+                onCancel ? "w-2/5" : "w-full",
+              )}
             />
           </CardFooter>
         </Card>

@@ -8,9 +8,12 @@ interface IParameters {
 
 const url = `/business/paginated/businesses`;
 
-
-export default function useGetBusiness(requestParams: IParameters = {}) {
+export default function useGetBusiness(
+  requestParams: IParameters = {},
+  enabled = true,
+) {
   return useQuery({
+    enabled,
     queryKey: [QueryKeys.GET_BUSINESS, requestParams],
     queryFn: async () => {
       try {

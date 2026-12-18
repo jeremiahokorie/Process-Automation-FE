@@ -8,8 +8,12 @@ interface IParameters {
 
 const url = `/api/environment/paginated/getPermits`;
 
-export default function useGetBasepa(requestParams: IParameters = {}) {
+export default function useGetBasepa(
+  requestParams: IParameters = {},
+  enabled = true,
+) {
   return useQuery({
+    enabled,
     queryKey: [QueryKeys.GET_BASEPA, requestParams],
     queryFn: async () => {
       try {

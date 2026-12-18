@@ -8,7 +8,7 @@ interface DashboardSummaryResponse {
   needsAttentionPerWard?: Array<{ wardId?: string; wardName?: string; count?: number } | unknown[]>;
 }
 
-const url = "/dashboard/summary";
+const url = "/ward/summary";
 
 export default function useGetWardActivitySummary() {
   return useQuery({

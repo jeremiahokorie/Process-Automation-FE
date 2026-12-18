@@ -1,3 +1,4 @@
+import { Navigate } from "react-router-dom";
 import PublicRoute from "./public-route";
 import ProtectedRoute from "./protected-route";
 import PublicLayout from "@/layout/public-layout";
@@ -6,6 +7,8 @@ import GlobalErrorPage from "@/pages/errors/GlobalErrorPage";
 
 import UsersPage from "@/pages/users";
 import AllBusinessPage from "@/pages/Business";
+import BusinessCategories from "@/pages/business-categories";
+import PermitsPage from "@/pages/permits";
 import MDA from "@/pages/mda";
 import RegisteredBusiness from "@/pages/Business/registered-business";
 import Roles from "@/pages/roles";
@@ -19,18 +22,21 @@ import GrandRent from "@/pages/land/GrandRent";
 import RevenueManagement from "@/pages/revenue";
 import Dashboard from "@/pages/Home";
 import StatutoryTable from "@/pages/land/allocation";
+import CertificateOfOccupancy from "@/pages/land/cof0";
 import OccupancyTable from "@/pages/land/occupancy-table";
 import BASEPA from "@/pages/BASEPA";
 import RenewPermit from "@/pages/BASEPA/renew-permit";
 import ApplyPermit from "@/pages/BASEPA/apply-permit";
 import BasepaTable from "@/pages/BASEPA/basepa-table";
-import ReportGeneratorPage from "@/pages/reporting";
+import ReportsPage from "@/pages/reporting";
 import BIRS from "@/pages/BIRS";
 import OAGBauchi from "@/pages/OAGBauchi";
 import Inspection from "@/pages/inspection";
 import LandStatutory from "@/pages/land/statutory/statutory";
 import Customary from "@/pages/land/statutory/customary";
+import ProfilePage from "@/pages/profile";
 import ChangePassword from "@/pages/Change-Password";
+import NewPasswordPage from "@/pages/Change-Password/new-password";
 import AdminCustomaryTable from "@/pages/land/admin-customary-table";
 import LGA from "@/pages/lga";
 import ApplyAbiaIdPage from "@/pages/abia-id/apply";
@@ -82,6 +88,11 @@ const routeConfig = [
             element: <RegistrationPage />,
           },
         ],
+      },
+      {
+        // Outside RootLayout, whose menu and header lead to pages the API refuses.
+        path: "/new-password",
+        element: <NewPasswordPage />,
       },
       {
         element: (
@@ -136,6 +147,14 @@ const routeConfig = [
             element: <MDA />,
           },
           {
+            path: "/business-categories",
+            element: <BusinessCategories />,
+          },
+          {
+            path: "/permits",
+            element: <PermitsPage />,
+          },
+          {
             path: "/registered-business",
             element: <RegisteredBusiness />,
           },
@@ -162,6 +181,10 @@ const routeConfig = [
           {
             path: "/apply-land/customary",
             element: <Customary />,
+          },
+          {
+            path: "/apply-land/certificate-of-occupancy",
+            element: <CertificateOfOccupancy />,
           },
           {
             path: "/apply-land/statutory-allocation",
@@ -196,8 +219,13 @@ const routeConfig = [
             element: <BasepaTable />,
           },
           {
+            path: "/reports",
+            element: <ReportsPage />,
+          },
+          {
+            // The page's old address.
             path: "/reporting",
-            element: <ReportGeneratorPage />,
+            element: <Navigate to="/reports" replace />,
           },
           {
             path: "/absin",
@@ -214,6 +242,10 @@ const routeConfig = [
           {
             path: "/lga-wards",
             element: <LGA />,
+          },
+          {
+            path: "/profile",
+            element: <ProfilePage />,
           },
           {
             path: "/change-password",

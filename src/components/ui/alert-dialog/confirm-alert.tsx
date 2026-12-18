@@ -1,5 +1,3 @@
-import { MoreHorizontal } from "lucide-react";
-import LoadingSpinner from "@/assets/icons/loading-spinner";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -9,56 +7,43 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  // AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
 interface IProps {
   open: boolean;
-  isPending?: boolean;
+  title: string;
+  description: string;
+  actionLabel: string;
   handleClose: () => void;
   handleSubmit: () => void;
 }
 
+/** Closes as soon as the user confirms, so show progress and errors on the page. */
 export default function ConfirmAlert({
   open,
+  title,
+  description,
+  actionLabel,
   handleClose,
   handleSubmit,
-  isPending,
 }: IProps) {
   return (
-    <div>
-      <AlertDialog open={open} onOpenChange={handleClose}>
-        <AlertDialogContent className="border-border text-foreground">
-          <AlertDialogHeader className="flex">
-            <AlertDialogTitle>Confirm Details</AlertDialogTitle>
-            <AlertDialogDescription className="flex flex-col space-y-2">
-              <span>Would you like to proceed with the shipment?</span>
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={isPending} onClick={handleClose}>
-              Cancel
-            </AlertDialogCancel>
-            <AlertDialogAction
-              disabled={isPending}
-              onClick={handleSubmit}
-              className="bg-green-800 text-white hover:bg-green-800"
-            >
-              {isPending ? (
-                <div className="flex items-center gap-2">
-                  <LoadingSpinner className="text-blue-brand" />
-                  <div className="flex items-center">
-                    <span className="capitalize">Processing</span>
-                    <MoreHorizontal size={25} className="animate-pulse" />
-                  </div>
-                </div>
-              ) : (
-                "Submit"
-              )}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </div>
+    <AlertDialog open={open} onOpenChange={handleClose}>
+      <AlertDialogContent className="border-border text-foreground">
+        <AlertDialogHeader>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          <AlertDialogDescription>{description}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction
+            onClick={handleSubmit}
+            className="bg-green-800 text-white hover:bg-green-800"
+          >
+            {actionLabel}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }

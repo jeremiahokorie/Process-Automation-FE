@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import http from "@/lib/http-client";
-import { ApplicationTracking, TrackingQueryParams } from "./types";
+import useRefetchOnFocus from "@/hooks/use-refetch-on-focus";
+import { TrackingQueryParams } from "./types";
 
 export const useGetMyApplications = (params: TrackingQueryParams) => {
-  return useQuery({
+  const query = useQuery({
     queryKey: ["tracking", "my-applications", params],
     queryFn: async () => {
       const response = await http.get("/api/tracking/my-applications", {
@@ -12,4 +13,7 @@ export const useGetMyApplications = (params: TrackingQueryParams) => {
       return response.data;
     },
   });
+  // So that an approval appears without signing in again.
+  useRefetchOnFocus(query.refetch);
+  return query;
 };

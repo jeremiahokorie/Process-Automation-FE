@@ -1,12 +1,17 @@
 import useGetPermissions from "@/api/roles/use-get-permissions";
 import useGetRoles from "@/api/roles/use-get-roles";
-import useMapPermissionToRole from "@/api/roles/use-map-permission-to-role";
 import useMutatePermission from "@/api/roles/use-mutate-permission";
 import useMutateRole from "@/api/roles/use-mutate-role";
 import { Button } from "@/components/ui/button";
-import { TextField } from "@/components/ui/forms";
+import ConfirmAlert from "@/components/ui/alert-dialog/confirm-alert";
+import { CheckboxGroup, TextField } from "@/components/ui/forms";
 import DataTableSSR from "@/components/ui/table/datatable-ssr";
+import { getErrorMessage } from "@/lib/api-error";
+import { refreshAccess } from "@/lib/http-client";
 import { RequestMethod } from "@/types/enum";
+import { RoleInputs, RoleSchema } from "@/validations/role-schema";
+import { BUILT_IN_ROLES, Role } from "@/api/roles/types";
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
   ColumnDef,
   PaginationState,
@@ -15,11 +20,13 @@ import {
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { groupPermissions } from "./permission-groups";
 
-type RoleForm = {
-  name: string;
-  value: string;
-  description: string;
+const emptyRole: RoleInputs = {
+  name: "",
+  value: "",
+  description: "",
+  permissions: [],
 };
 
 type PermissionForm = {
@@ -35,19 +42,16 @@ const Roles = () => {
     pageSize: 10,
   });
 
-  const [selectedRoleId, setSelectedRoleId] = useState<string>("");
-  const [selectedPermissionId, setSelectedPermissionId] = useState<string>("");
+  const [selectedRole, setSelectedRole] = useState<Role>();
+  const [roleError, setRoleError] = useState("");
 
   const {
-    data: rolesData,
+    data: roles = [],
     isLoading: rolesLoading,
     refetch: refetchRoles,
-  } = useGetRoles({
-    page: pageIndex,
-    size: pageSize,
-  });
+  } = useGetRoles();
   const {
-    data: permissionsData,
+    data: permissions,
     isLoading: permissionsLoading,
     refetch: refetchPermissions,
   } = useGetPermissions();
@@ -55,15 +59,9 @@ const Roles = () => {
   const { mutateAsync: mutateRole, isPending: rolePending } = useMutateRole();
   const { mutateAsync: mutatePermission, isPending: permissionPending } =
     useMutatePermission();
-  const { mutateAsync: mapPermission, isPending: mapPending } =
-    useMapPermissionToRole();
-
-  const roleForm = useForm<RoleForm>({
-    defaultValues: {
-      name: "",
-      value: "",
-      description: "",
-    },
+  const roleForm = useForm<RoleInputs>({
+    resolver: zodResolver(RoleSchema),
+    defaultValues: emptyRole,
   });
 
   const permissionForm = useForm<PermissionForm>({
@@ -74,17 +72,16 @@ const Roles = () => {
     },
   });
 
-  const roles = useMemo(() => {
-    if (Array.isArray(rolesData?.content)) return rolesData.content;
-    if (Array.isArray(rolesData)) return rolesData;
-    return [];
-  }, [rolesData]);
+  const permissionGroups = useMemo(
+    () => groupPermissions(permissions ?? []),
+    [permissions],
+  );
 
-  const permissions = useMemo(() => {
-    if (Array.isArray(permissionsData?.content)) return permissionsData.content;
-    if (Array.isArray(permissionsData)) return permissionsData;
-    return [];
-  }, [permissionsData]);
+  const closeEdit = () => {
+    setSelectedRole(undefined);
+    setRoleError("");
+    roleForm.reset(emptyRole);
+  };
 
   const pagination = useMemo(
     () => ({
@@ -94,7 +91,7 @@ const Roles = () => {
     [pageIndex, pageSize],
   );
 
-  const roleColumns = useMemo<ColumnDef<any>[]>(
+  const roleColumns = useMemo<ColumnDef<Role>[]>(
     () => [
       {
         accessorKey: "serialNumber",
@@ -107,16 +104,13 @@ const Roles = () => {
       { accessorKey: "value", header: "Role Value" },
       { accessorKey: "description", header: "Description" },
       {
-        accessorKey: "permissions",
+        accessorKey: "permissionIds",
         header: "Permissions",
-        cell: ({ row }: any) => {
-          const rolePermissions = row.original?.permissions || [];
-          if (!Array.isArray(rolePermissions) || rolePermissions.length === 0)
-            return "N/A";
-          return rolePermissions
-            .map((item: any) => item.name || item.value)
-            .join(", ");
-        },
+        cell: ({ row }) =>
+          (permissions ?? [])
+            .filter(({ id }) => row.original.permissionIds?.includes(id))
+            .map(({ name }) => name)
+            .join(", ") || "N/A",
       },
       {
         id: "action",
@@ -128,49 +122,58 @@ const Roles = () => {
             size="sm"
             label="Edit"
             onClick={() => {
+              const role = row.original;
+              setRoleError("");
+              setSelectedRole(role);
               roleForm.reset({
-                name: row.original?.name || "",
-                value: row.original?.value || "",
-                description: row.original?.description || "",
+                name: role.name ?? "",
+                value: role.value ?? "",
+                description: role.description ?? "",
+                permissions: (role.permissionIds ?? []).map(String),
               });
-              setSelectedRoleId(String(row.original?.id || ""));
+              window.scrollTo({ top: 0, behavior: "smooth" });
             }}
           />
         ),
       },
     ],
-    [roleForm],
+    [roleForm, permissions],
   );
 
-  const onCreateOrUpdateRole = roleForm.handleSubmit(async (values) => {
-    try {
-      const selectedPermissionIds = selectedPermissionId
-        ? [Number(selectedPermissionId)]
-        : [];
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
+  const saveRole = async (values: RoleInputs) => {
+    setRoleError("");
+    try {
       await mutateRole({
-        requestMethod: selectedRoleId ? RequestMethod.PUT : RequestMethod.POST,
-        id: selectedRoleId || undefined,
+        requestMethod: selectedRole ? RequestMethod.PUT : RequestMethod.POST,
+        id: selectedRole?.id,
         requestPayload: {
           name: values.name,
           value: values.value,
           description: values.description,
-          permissionIds: selectedPermissionIds,
+          // All of them: the API replaces the role's permissions with these.
+          permissionIds: values.permissions.map(Number),
         },
       });
 
       toast.success(
-        selectedRoleId
+        selectedRole
           ? "Role updated successfully"
           : "Role created successfully",
       );
-      setSelectedRoleId("");
-      roleForm.reset();
+      closeEdit();
       refetchRoles();
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || "Unable to save role");
+      // It may be one of their own roles.
+      refreshAccess().catch(() => undefined);
+    } catch (err) {
+      setRoleError(getErrorMessage(err, "Unable to save role"));
     }
-  });
+  };
+
+  const onCreateOrUpdateRole = roleForm.handleSubmit((values) =>
+    selectedRole?.value === "USER" ? setIsConfirmOpen(true) : saveRole(values),
+  );
 
   const onCreatePermission = permissionForm.handleSubmit(async (values) => {
     try {
@@ -185,26 +188,9 @@ const Roles = () => {
     }
   });
 
-  const onMapPermission = async () => {
-    try {
-      if (!selectedRoleId || !selectedPermissionId) {
-        toast.error("Please select both role and permission");
-        return;
-      }
-
-      await mapPermission({
-        roleId: selectedRoleId,
-        permissionId: selectedPermissionId,
-      });
-
-      toast.success("Permission mapped to role successfully");
-      refetchRoles();
-    } catch (err: any) {
-      toast.error(
-        err?.response?.data?.message || "Unable to map permission to role",
-      );
-    }
-  };
+  const permissionsError = roleForm.formState.errors.permissions;
+  const isBuiltIn =
+    !!selectedRole && BUILT_IN_ROLES.includes(selectedRole.value);
 
   return (
     <div className="space-y-6">
@@ -218,7 +204,7 @@ const Roles = () => {
           className="border rounded p-4 space-y-3 bg-white"
         >
           <h3 className="text-lg font-semibold">
-            {selectedRoleId ? "Update Role" : "Create New Role"}
+            {selectedRole ? "Update Role" : "Create New Role"}
           </h3>
           <TextField
             label="Name"
@@ -231,7 +217,14 @@ const Roles = () => {
             name="value"
             control={roleForm.control}
             placeholder="Role value"
+            readOnly={isBuiltIn}
+            className={isBuiltIn ? "bg-gray-100 text-gray-500" : undefined}
           />
+          <p className="text-xs text-slate-500">
+            {isBuiltIn
+              ? "The portal relies on this value, so it cannot be changed."
+              : "Saved in upper case with underscores, for example FIELD_OFFICER."}
+          </p>
           <TextField
             label="Description"
             name="description"
@@ -239,40 +232,59 @@ const Roles = () => {
             placeholder="Role description"
           />
 
-          <div>
-            <label className="text-sm font-medium">
-              Select Permission (optional for create/update)
-            </label>
-            <select
-              className="w-full border rounded px-3 py-2 mt-1"
-              value={selectedPermissionId}
-              onChange={(e) => setSelectedPermissionId(e.target.value)}
-            >
-              <option value="">-- Select permission --</option>
-              {permissions.map((permission: any) => (
-                <option key={permission.id} value={String(permission.id)}>
-                  {permission.name} ({permission.value})
-                </option>
+          <fieldset className="space-y-3">
+            <legend className="text-sm font-medium">Permissions</legend>
+            {selectedRole?.value === "SUPERADMIN" && (
+              <p className="text-xs text-slate-500">
+                A super admin always has every permission.
+              </p>
+            )}
+            {permissionsLoading && (
+              <p className="text-sm text-slate-500">Loading permissions...</p>
+            )}
+            <div className="grid gap-4 sm:grid-cols-2">
+              {permissionGroups.map(({ title, permissions: group }) => (
+                <CheckboxGroup
+                  key={title}
+                  title={title}
+                  name="permissions"
+                  control={roleForm.control}
+                  disabled={selectedRole?.value === "SUPERADMIN"}
+                  options={group.map(({ id, name, value }) => ({
+                    value: String(id),
+                    label: `${name} (${value})`,
+                  }))}
+                />
               ))}
-            </select>
-          </div>
+            </div>
+            {permissionsError && (
+              <p role="alert" className="text-sm text-red-600">
+                {permissionsError.message}
+              </p>
+            )}
+          </fieldset>
+
+          {roleError && (
+            <p role="alert" className="text-sm text-red-600">
+              {roleError}
+            </p>
+          )}
 
           <div className="flex items-center gap-2">
             <Button
               type="submit"
-              label={selectedRoleId ? "Update Role" : "Create Role"}
+              label={selectedRole ? "Update Role" : "Create Role"}
               isLoading={rolePending}
+              // Saving before the permissions arrive would remove them all.
+              disabled={rolePending || !permissions}
               className="bg-green-700 text-white hover:bg-green-700"
             />
-            {selectedRoleId && (
+            {selectedRole && (
               <Button
                 type="button"
                 variant="outline"
                 label="Clear Edit"
-                onClick={() => {
-                  setSelectedRoleId("");
-                  roleForm.reset();
-                }}
+                onClick={closeEdit}
               />
             )}
           </div>
@@ -310,56 +322,14 @@ const Roles = () => {
         </form>
       </div>
 
-      <div className="border rounded p-4 bg-white space-y-3">
-        <h3 className="text-lg font-semibold">Map Permission to Role</h3>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-          <div>
-            <label className="text-sm font-medium">Select Role</label>
-            <select
-              className="w-full border rounded px-3 py-2 mt-1"
-              value={selectedRoleId}
-              onChange={(e) => setSelectedRoleId(e.target.value)}
-            >
-              <option value="">-- Select role --</option>
-              {roles.map((role: any) => (
-                <option key={role.id} value={String(role.id)}>
-                  {role.name} ({role.value})
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="text-sm font-medium">Select Permission</label>
-            <select
-              className="w-full border rounded px-3 py-2 mt-1"
-              value={selectedPermissionId}
-              onChange={(e) => setSelectedPermissionId(e.target.value)}
-            >
-              <option value="">-- Select permission --</option>
-              {permissions.map((permission: any) => (
-                <option key={permission.id} value={String(permission.id)}>
-                  {permission.name} ({permission.value})
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-        <Button
-          type="button"
-          label="Add Permission To Role"
-          onClick={onMapPermission}
-          isLoading={mapPending}
-          className="bg-purple-700 text-white hover:bg-purple-700"
-        />
-      </div>
-
       <div>
         <DataTableSSR
-          data={roles || []}
-          pageCount={rolesData?.totalPages || 1}
-          totalRecords={rolesData?.totalElements || roles.length}
+          data={roles}
+          pageCount={1}
+          totalRecords={roles.length}
           columns={roleColumns}
           isLoading={rolesLoading || permissionsLoading}
+          isSearchable={false}
           pagination={pagination}
           setPagination={setPagination}
           pageSizeOptions={[5, 10, 20, 30, 50]}
@@ -367,6 +337,14 @@ const Roles = () => {
           setColumnVisibility={setColumnVisibility}
         />
       </div>
+      <ConfirmAlert
+        open={isConfirmOpen}
+        title="Change what every citizen can do?"
+        description="Everyone who registers on the portal has this role. The change applies to all of them immediately."
+        actionLabel="Save changes"
+        handleClose={() => setIsConfirmOpen(false)}
+        handleSubmit={() => saveRole(roleForm.getValues())}
+      />
     </div>
   );
 };

@@ -11,7 +11,7 @@ export default function useRejectGroundRent() {
     mutationFn: async ({ requestPayload, id }: IProps) => {
       try {
         const res = await AuthHTTP.put(
-          `/lands/ground-rent/${id}/reject`,
+          `/api/lands/ground-rent/${id}/reject`,
           requestPayload,
         );
         return res;

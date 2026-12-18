@@ -4,9 +4,9 @@ import AuthHTTP from "@/lib/http-client";
 import QueryKeys from "@/api/query-keys";
 import { Payment } from "./types";
 
-const RECHECK_INTERVAL = 3 * 1000;
-// The first check, then up to 5 more while the payment is pending.
-const CHECKS_PER_ROUND = 6;
+const RECHECK_INTERVAL = 5 * 1000;
+// The first check, then one every 5 seconds for about a minute while it is pending.
+const CHECKS_PER_ROUND = 13;
 
 const countChecks = (state?: {
   dataUpdateCount: number;
@@ -14,7 +14,7 @@ const countChecks = (state?: {
 }) => (state ? state.dataUpdateCount + state.errorUpdateCount : 0);
 
 /**
- * Asks the API whether a payment went through, checking again every 3 seconds
+ * Asks the API whether a payment went through, checking again every 5 seconds
  * while it is PENDING. `isUnconfirmed` is true once those checks run out;
  * `checkAgain` starts another round.
  */

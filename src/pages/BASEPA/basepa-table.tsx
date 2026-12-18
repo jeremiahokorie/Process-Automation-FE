@@ -1,9 +1,5 @@
 import DataTableSSR from "@/components/ui/table/datatable-ssr";
-import {
-  ColumnDef,
-  PaginationState,
-  VisibilityState,
-} from "@tanstack/react-table";
+import { ColumnDef, VisibilityState } from "@tanstack/react-table";
 import { useMemo, useState } from "react";
 import { FileText } from "lucide-react";
 import { ApprovalStatus } from "@/lib/constants";
@@ -11,9 +7,14 @@ import useGetBasepa from "@/api/basepa/use-get-basepa";
 import ReviewLink from "@/components/payment/review-link";
 import PaymentStatusBadge from "@/components/payment/payment-status-badge";
 import useViewPermit from "@/hooks/use-view-permit";
+import useFilteredList from "@/hooks/use-filtered-list";
+import useTableFilters from "@/hooks/use-table-filters";
+import StatusFilter from "@/components/ui/table/status-filter";
+import StatusText from "@/components/ui/table/status-text";
+import { REVIEW_STATUSES } from "@/lib/client-filter";
+import { ASEPA_SEARCH_FIELDS } from "./search-fields";
 
 const BasepaTable = () => {
-  //   const { onModalOpen } = useGlobalProvider();
   const { viewPermit } = useViewPermit();
 
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
@@ -21,28 +22,17 @@ const BasepaTable = () => {
     email: false,
     permitType: false,
   });
-  const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: 10,
+
+  const filters = useTableFilters({ fields: ASEPA_SEARCH_FIELDS });
+  const { pageIndex, pageSize, offset } = filters;
+
+  // The API cannot filter permits, so a filter loads every record once.
+  const { isLoading, ...table } = useFilteredList<any>(useGetBasepa, {
+    pageIndex,
+    pageSize,
+    keep: filters.keep,
+    isFiltering: filters.hasStatus || filters.hasSearch,
   });
-
-  const fetchDataOptions = useMemo(() => {
-    const params: any = {
-      page: pageIndex,
-      size: pageSize,
-    };
-
-    return params;
-  }, [pageIndex, pageSize]);
-
-  const pagination = useMemo(() => {
-    return {
-      pageIndex,
-      pageSize,
-    };
-  }, [pageIndex, pageSize]);
-
-  const { data, isLoading } = useGetBasepa(fetchDataOptions);
 
   const columns = useMemo<ColumnDef<any>[]>(
     () => [
@@ -50,7 +40,7 @@ const BasepaTable = () => {
         accessorKey: "serialNumber",
         header: "#",
         cell: ({ row }: any) => {
-          const serialNumber = row.index + 1;
+          const serialNumber = offset + row.index + 1;
           return <span className="font-bold uppercase">{serialNumber}</span>;
         },
         enableHiding: false,
@@ -102,24 +92,7 @@ const BasepaTable = () => {
       {
         accessorKey: "status",
         header: "Status",
-        cell: ({ row }) =>
-          row.original.status === ApprovalStatus.approved ? (
-            <span style={{ color: "#10B981" }}>APPROVED</span>
-          ) : row.original.status === ApprovalStatus.pending ? (
-            <span style={{ color: "#FFA500" }}>PENDING</span>
-          ) : row.original.status === ApprovalStatus.rejected ? (
-            <span style={{ color: "#EF4444" }}>REJECTED</span>
-          ) : row.original.status === ApprovalStatus.under_review ? (
-            <span style={{ color: "#3B82F6" }}>UNDER REVIEW</span>
-          ) : row.original.status === ApprovalStatus.cancelled ? (
-            <span style={{ color: "#6B7280" }}>CANCELLED</span>
-          ) : row.original.status === ApprovalStatus.reviewed ? (
-            <span style={{ color: "#7C3AED" }}>REVIEWED</span>
-          ) : row.original.status === ApprovalStatus.verified ? (
-            <span style={{ color: "#047857" }}>VERIFIED</span>
-          ) : (
-            ""
-          ),
+        cell: ({ row }) => <StatusText status={row.original.status} />,
       },
       {
         accessorKey: "payment",
@@ -136,24 +109,25 @@ const BasepaTable = () => {
             <div className="flex items-center justify-center gap-3">
               {row.original.status === ApprovalStatus.approved &&
                 row.original.payment?.trackingReference && (
-                <div title="View Permit" className="cursor-pointer">
-                  <FileText
-                    color="blue"
-                    size={20}
-                    onClick={() =>
-                      viewPermit(row.original.payment.trackingReference)
-                    }
-                  />
-                </div>
-              )}
+                  <div title="View Permit" className="cursor-pointer">
+                    <FileText
+                      color="blue"
+                      size={20}
+                      onClick={() =>
+                        viewPermit(row.original.payment.trackingReference)
+                      }
+                    />
+                  </div>
+                )}
               <ReviewLink payment={row.original.payment} />
             </div>
           );
         },
       },
     ],
+    // viewPermit is a new function on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
+    [offset],
   );
 
   return (
@@ -161,7 +135,7 @@ const BasepaTable = () => {
       <section>
         <section className="my-5 flex justify-between">
           <div>
-            <h2 className="text-2xl font-semibold">Manage BASEPA</h2>
+            <h2 className="text-2xl font-semibold">Manage ASEPA</h2>
           </div>
           {/* 
           <div className="flex gap-3">
@@ -177,17 +151,25 @@ const BasepaTable = () => {
           </div> */}
         </section>
         <DataTableSSR
-          data={data?.content || []}
-          // data={data || []}
-          pageCount={data?.totalPages}
-          totalRecords={data?.totalElements}
+          data={table.rows}
+          pageCount={table.pageCount}
+          totalRecords={table.totalRecords}
           columns={columns}
           isLoading={isLoading}
-          pagination={pagination}
-          setPagination={setPagination}
+          pagination={filters.pagination}
+          setPagination={filters.setPagination}
           pageSizeOptions={[5, 10, 20, 30, 50]}
           columnVisibility={columnVisibility}
           setColumnVisibility={setColumnVisibility}
+          setSearchText={filters.setSearch}
+          searchPlaceholder="Search applicant, facility, phone or reference"
+          toolbar={
+            <StatusFilter
+              value={filters.status}
+              onChange={filters.setStatus}
+              options={REVIEW_STATUSES}
+            />
+          }
         />
       </section>
     </div>

@@ -15,8 +15,9 @@ The code was adapted from a Bauchi State version, so names are mixed: the packag
 - `npm run lint`: ESLint on the whole repo; use `npx eslint <path>` for one file
 - `npx tsc -p tsconfig.app.json --noEmit --incremental false`: typecheck only. Avoid bare `tsc -b` for checks, because it rewrites the tracked `tsconfig.app.tsbuildinfo`.
 - `npx prettier --write <path>`: there is no `format` script
+- `npm test`: Vitest, for `src/**/*.test.ts`; use `npx vitest run <path>` for one file. There is no DOM environment, so test logic, not components.
 
-There is no test runner. Typecheck and lint both had many existing errors as of December 2026 (so `npm run build` fails at `tsc -b`); compare against the baseline and check that you add none.
+Typecheck and lint both had many existing errors as of December 2026 (so `npm run build` fails at `tsc -b`); compare against the baseline and check that you add none.
 
 The Husky pre-commit hook runs `lint-staged` (Prettier and ESLint on staged `src/**/*.tsx`), so ESLint errors in any staged `.tsx` file block the commit.
 
@@ -32,20 +33,24 @@ Code is organised by domain across parallel folders: `src/api/<domain>` (TanStac
 
 ### HTTP and auth
 
-- `src/lib/http-client.ts` exports two Axios clients: the default `AuthHTTP` (adds the bearer token; on a 401 refreshes and retries once) and the named `HTTP` (public endpoints such as login, register and verification).
+- `src/lib/http-client.ts` exports two Axios clients: the default `AuthHTTP` (adds the bearer token; on a 401 refreshes and retries once) and the named `HTTP`, only for login, registration, and the local government and ward lists.
 - `src/stores/user-store.ts` is the only Zustand store. It holds the session and persists it to localStorage. API data belongs in TanStack Query, not here.
-- `use-login-user.ts` and `use-login-absin.ts` contain the same login handling: decode the JWT, take the first role as `role`, and write profile fields to both the store and separate localStorage keys. Change both together.
-- The API answers 403, not 401, when a token has expired, so the interceptor checks the token's `exp` as well. Login returns no refresh token, so an expired session goes to `/login`. `getPostLoginPath` sends users back only to `/payment/*` URLs; everyone else goes to `/dashboard`.
-- For role checks use `useUserRoles()`, which reads every role in the token. The store's `role` is only the first one.
+- `use-login-user.ts` and `use-login-absin.ts` contain the same login handling: decode the JWT and write profile fields to both the store and separate localStorage keys. Change both together.
+- Some API builds answer 403, not 401, when a token has expired, so the interceptor checks the token's `exp` as well. Login returns no refresh token, so an expired session goes to `/login`. `getPostLoginPath` sends users back only to `/payment/*` and `/reports` URLs; everyone else goes to `/dashboard`.
+- `mustChangePassword` (from login, or a 403 with `code: "PASSWORD_CHANGE_REQUIRED"`) is kept in the store. While it is set, `ProtectedRoute` sends every page to `/new-password`, because the API refuses everything else.
+- Users edit their own profile on `/profile` (the same `UserForm` as Manage Users). A ward leader or representative who is not a super admin sees their local government and ward read-only, and the update still sends the current ids from the store; the API returns 403 if they change.
+- Access follows **permissions, not role names**: `useAccess()` gives `can('INSP_R', ...)` (any one of them; super admins hold all), `canOpen(path)` and `isSuperAdmin`, the latter only for every approval (Inspection and Certificate of Occupancy), fees (`/revenue`), and changing users and roles. Officers may still review and reject. The store's `roles` and `permissions` start from the token, then `useGetMe()` replaces them from `GET /auth/me` on page load and the interceptor does so after a 403. A 403 does not sign the user out.
 
 ### Routes and role access
 
 Adding a page can touch several places:
 
 1. `src/routes/route-config.tsx`: the route, under the `PublicRoute` or `ProtectedRoute` layout.
-2. `src/routes/protected-route.tsx`: role checks use hardcoded path prefixes. A new admin path is open to `USER` accounts until it is added here.
-3. `src/routes/menu-list.tsx`: the sidebar entry. `src/components/sidebar.tsx` shows `USER` only the group titled "Users", and has its own role filter for the ward pages.
+2. `src/routes/access.ts`: the rule that opens the page. The sidebar, `AccessGuard` (which shows the no-access page) and the service cards all use it. **A page not listed there is open to everyone signed in**, so add every admin page. Citizens hold the `_R` permissions for their own records, so pages listing everyone's records must also need `INSP_R` (`staffWith`).
+3. `src/routes/menu-list.tsx`: the sidebar entry. It shows to whoever may open the page; don't add role checks to `sidebar.tsx`.
 4. `src/pages/GovernmentServices/constants/services-config.ts`: the card on the services hub, for citizen-facing services.
+
+The `/auth/access/*` endpoints are for super admins, so do not call `useGetRoles()` or `useGetPermissions()` for others. Ward activity is the exception to permissions: the API checks the `WARD_LEADER`, `ADMIN` and `SUPERADMIN` roles.
 
 ### Management pages and the global modal
 
@@ -57,6 +62,11 @@ Admin CRUD pages typically use three files; `src/pages/mda` is the simplest exam
 
 The table and modal communicate through `GlobalProvider` (`useGlobalProvider()`), not props. The table calls `onModalOpen(EntityType.X)` or `onEdit({ data, entity })`; the modal opens when `isModalOpen && entity === EntityType.X` and reads `formData` and `isEdit`. A new modal needs its own `EntityType` value in `src/types/enum.ts`.
 
+Most list endpoints take only `page` and `size`, with no search or status filter; the land lists aren't paged at all, and only health and education accept `status`. Tables give `DataTableSSR` a `setSearchText` and a `StatusFilter` toolbar, with state from `useTableFilters`, and get their rows from one of these:
+
+- `useFilteredList` for paged APIs: while a filter is on, it loads every record once and filters in the browser.
+- `useListFilter` for plain lists.
+
 ### Payments and approval
 
 - Flow: submit a form, `/payment/:trackingReference` (summary), Paystack, `/payment/callback`. After a successful submission, forms call `useGoToPayment()` with the response body; `usePayNow()` starts or resumes a payment.
@@ -65,6 +75,15 @@ The table and modal communicate through `GlobalProvider` (`useGlobalProvider()`)
 - Every paid application type is reviewed and approved on `/inspection` with `PUT /inspection/{id}/status`. Other tables link there with `ReviewLink`. Only super admins may approve.
 - Permits for every type open through `useViewPermit()`.
 - Use `getErrorMessage()` from `src/lib/api-error.ts` to show API errors.
+
+### Files and reports
+
+- Fetch every PDF, spreadsheet or CSV with `openFile` / `downloadFile` from `src/lib/download-utils.ts`, run through `useFileAction()`. The API needs the auth header, so plain links and `window.open(apiUrl)` fail.
+- `permitAvailable` from the tracking endpoints decides whether a permit is offered (`PermitActions`), not the status.
+- `/permits` lists every issued permit from `GET /api/permits`. Officers (`INSP_W`/`INSP_A`) flag one; only super admins dismiss flags, suspend, reinstate or revoke, and revoking is final. Tracking responses carry `permitStatus` and `permitStatusReason` so applicants see why their permit was withdrawn.
+- `/reports` is one page for everyone. The API decides whose records are included; `can('REPORT_GEN')` only picks the menu entry, sources and filters. Sources and their statuses are in `src/pages/reporting/report-filters.ts`.
+- The report URL holds the last generated filters, and downloads use those, not the unsaved form.
+- The dashboard has no payments endpoint of its own. Its transaction totals (today, this month, all time) are the `PAYMENTS` report preview's "Total received" for each date range, shown only to super admins and admins with `REPORT_GEN`, because without it the API counts only the user's own payments. A citizen's application counts come from `GET /api/tracking/summary` (`statusCounts`).
 
 ### API hook conventions
 
@@ -76,3 +95,7 @@ The table and modal communicate through `GlobalProvider` (`useGlobalProvider()`)
 ### Forms
 
 Use the inputs in `src/components/ui/forms`, which take React Hook Form's `control` and `name`. Schemas use Zod; Yup is installed but unused.
+
+Business registration requires a local government area, a ward in it, and a category from `GET /business/categories`. Admins with `SYS_CFG` manage the categories on `/business-categories`, so never hardcode them. Businesses registered earlier have `null` for all three; show "Not recorded".
+
+The business, school, lesson centre and health facility forms require an LGA and ward; research approval takes them optionally (both or neither). All use `LocationFields` / `LocationSection` from `src/components/location`, with the rules and `formatLocation` in `src/lib/location.ts`. Education and health applications made earlier have `null` location fields; lists show "—".

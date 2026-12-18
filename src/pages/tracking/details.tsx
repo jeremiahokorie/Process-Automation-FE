@@ -1,20 +1,28 @@
-import React from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
-import { ArrowLeft, AlertCircle, CheckCircle2, FileCheck, Loader2, Download, CreditCard, Edit3, Printer } from "lucide-react";
+import {
+  ArrowLeft,
+  AlertCircle,
+  CheckCircle2,
+  FileCheck,
+  Loader2,
+  Download,
+  Edit3,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useGetTrackingDetails } from "@/api/tracking/use-get-tracking-details";
 import TrackingTimeline from "@/components/tracking/Timeline";
 import PaymentStatusBadge from "@/components/payment/payment-status-badge";
-import useViewPermit from "@/hooks/use-view-permit";
+import PermitActions from "@/components/tracking/permit-actions";
+import UnpaidActions from "@/components/payment/unpaid-actions";
+import useAutoConfirmPayment from "@/hooks/use-auto-confirm-payment";
 
 const TrackingDetailsPage = () => {
   const { trackingReference } = useParams();
   const navigate = useNavigate();
-  const { data, isLoading, isError } = useGetTrackingDetails(trackingReference);
-  const { viewPermit, loadingReference } = useViewPermit();
+  const { data, isLoading } = useGetTrackingDetails(trackingReference);
+  useAutoConfirmPayment(trackingReference, data?.paymentStatus === "UNPAID");
 
   if (isLoading) {
     return (
@@ -25,13 +33,18 @@ const TrackingDetailsPage = () => {
     );
   }
 
-  if (isError || !data) {
+  if (!data) {
     return (
       <div className="flex flex-col items-center justify-center py-20 space-y-4 text-center">
         <AlertCircle size={48} className="text-red-500" />
         <h2 className="text-2xl font-bold">Application Not Found</h2>
-        <p className="text-slate-500">We couldn't find any application with the reference {trackingReference}.</p>
-        <Button onClick={() => navigate("/tracking")}>Back to My Applications</Button>
+        <p className="text-slate-500">
+          We couldn't find any application with the reference{" "}
+          {trackingReference}.
+        </p>
+        <Button onClick={() => navigate("/tracking")}>
+          Back to My Applications
+        </Button>
       </div>
     );
   }
@@ -49,10 +62,25 @@ const TrackingDetailsPage = () => {
     actionType,
     actionMessage,
     paymentStatus,
-    permitAvailable
+    permitAvailable,
   } = data;
   const isUnpaid = paymentStatus === "UNPAID";
-  const unpaidMessage = "Pay the application fee so that your application can be reviewed.";
+  const unpaidMessage =
+    "Pay the application fee so that your application can be reviewed.";
+  const getNextStep = () => {
+    if (data.permitStatus === "REVOKED")
+      return `Your permit was revoked${data.permitStatusReason ? `: ${data.permitStatusReason}` : "."} It is no longer valid.`;
+    if (data.permitStatus === "SUSPENDED")
+      return `Your permit is suspended${data.permitStatusReason ? `: ${data.permitStatusReason}` : "."} It is not valid until it is reinstated.`;
+    if (permitAvailable)
+      return "Your application is approved. You can view, print or download your permit.";
+    if (isUnpaid) return actionMessage || unpaidMessage;
+    if (actionRequired)
+      return actionMessage || "Your application requires further attention.";
+    if (status === "REJECTED") return "Your application was rejected.";
+    return "Your application is currently being processed. No further action is required from you at this time.";
+  };
+  const nextStep = getNextStep();
 
   return (
     <div className="max-w-4xl mx-auto w-full space-y-8 p-6">
@@ -82,24 +110,36 @@ const TrackingDetailsPage = () => {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-1">
-                <span className="text-xs font-medium text-slate-400 uppercase">Service</span>
+                <span className="text-xs font-medium text-slate-400 uppercase">
+                  Service
+                </span>
                 <p className="font-bold text-slate-900">{serviceName}</p>
               </div>
               <div className="space-y-1">
-                <span className="text-xs font-medium text-slate-400 uppercase">Reference</span>
-                <p className="font-mono text-sm text-blue-600 font-bold">{ref}</p>
+                <span className="text-xs font-medium text-slate-400 uppercase">
+                  Reference
+                </span>
+                <p className="font-mono text-sm text-blue-600 font-bold">
+                  {ref}
+                </p>
               </div>
               <div className="space-y-1">
-                <span className="text-xs font-medium text-slate-400 uppercase">MDA</span>
+                <span className="text-xs font-medium text-slate-400 uppercase">
+                  MDA
+                </span>
                 <p className="text-sm text-slate-700">{mdaName}</p>
               </div>
               <div className="grid grid-cols-2 gap-4 pt-4 border-t">
                 <div className="space-y-1">
-                  <span className="text-xs font-medium text-slate-400 uppercase">Submitted</span>
+                  <span className="text-xs font-medium text-slate-400 uppercase">
+                    Submitted
+                  </span>
                   <p className="text-xs text-slate-700">{submittedAt}</p>
                 </div>
                 <div className="space-y-1">
-                  <span className="text-xs font-medium text-slate-400 uppercase">Last Update</span>
+                  <span className="text-xs font-medium text-slate-400 uppercase">
+                    Last Update
+                  </span>
                   <p className="text-xs text-slate-700">{lastUpdatedAt}</p>
                 </div>
               </div>
@@ -114,16 +154,13 @@ const TrackingDetailsPage = () => {
                   <span>Action Required</span>
                 </div>
                 <p className="text-sm text-red-700 leading-relaxed">
-                  {actionMessage || (isUnpaid ? unpaidMessage : "Your application requires further attention.")}
+                  {actionMessage ||
+                    (isUnpaid
+                      ? unpaidMessage
+                      : "Your application requires further attention.")}
                 </p>
                 {isUnpaid ? (
-                  <Button
-                    onClick={() => navigate(`/payment/${ref}`)}
-                    className="w-full gap-2 bg-red-600 hover:bg-red-700 text-white"
-                  >
-                    <CreditCard size={16} />
-                    Pay now
-                  </Button>
+                  <UnpaidActions trackingReference={ref} layout="stack" />
                 ) : (
                   <ActionButton type={actionType} />
                 )}
@@ -154,31 +191,24 @@ const TrackingDetailsPage = () => {
               <div className="space-y-2">
                 <h3 className="text-xl font-bold">Current Status: {status}</h3>
                 <p className="text-blue-100 text-lg">
-                  Stage: <span className="font-bold text-white">{currentStage}</span>
+                  Stage:{" "}
+                  <span className="font-bold text-white">{currentStage}</span>
                 </p>
               </div>
               <div className="bg-blue-700/50 p-4 rounded-xl border border-blue-400/30">
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="text-xs font-bold uppercase text-blue-200">Next Step</span>
+                  <span className="text-xs font-bold uppercase text-blue-200">
+                    Next Step
+                  </span>
                 </div>
                 <p className="text-sm text-blue-50 leading-relaxed">
-                  {actionRequired || isUnpaid ? actionMessage || (isUnpaid ? unpaidMessage : "Your application requires further attention.") : "Your application is currently being processed. No further action is required from you at this time."}
+                  {nextStep}
                 </p>
-                {permitAvailable && (
-                  <div className="mt-4 pt-4 border-t border-blue-400/30">
-                    <Button
-                      variant="secondary"
-                      className="w-full gap-2 bg-white text-blue-600 hover:bg-blue-50"
-                      onClick={() => viewPermit(ref)}
-                      disabled={loadingReference === ref}
-                    >
-                      <Printer size={16} />
-                      View / print permit
-                    </Button>
-                  </div>
-                )}
+                <div className="mt-4 flex flex-wrap items-center gap-2 pt-4 border-t border-blue-400/30">
+                  <span className="mr-auto text-sm font-bold">Permit</span>
+                  <PermitActions application={data} />
+                </div>
               </div>
-
             </CardContent>
           </Card>
         </div>

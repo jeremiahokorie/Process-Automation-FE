@@ -3,7 +3,7 @@ import axios from "axios";
 import { jwtDecode } from "jwt-decode";
 import { toast } from "sonner";
 import config from "@/@config";
-import { getTokenRoles, isTokenExpired } from "@/lib/auth-token";
+import { isTokenExpired } from "@/lib/auth-token";
 import useAuthStore from "@/stores/user-store";
 
 // const token = localStorage.getItem("shw_id");
@@ -42,7 +42,6 @@ export const refreshAccessToken = async () => {
       ...session,
       ...rest,
       ...decodedToken,
-      role: getTokenRoles(newToken)[0] ?? session.role,
       token: newToken,
       refreshToken: newRefresh ?? refreshToken,
     } as any);
@@ -56,6 +55,56 @@ export const refreshAccessToken = async () => {
     );
     return Promise.reject(err);
   }
+};
+
+const ME_URL = "/auth/me";
+let accessRequest: { token: string; promise: Promise<void> } | undefined;
+
+/** Gets the current roles and permissions; calls made at the same time share one request. */
+export const refreshAccess = () => {
+  const { token } = useAuthStore.getState();
+  if (accessRequest?.token === token) return accessRequest.promise;
+  const promise = AuthHTTP.get(ME_URL)
+    .then(({ data }) => {
+      const session = useAuthStore.getState();
+      // Someone else may have signed in meanwhile.
+      if (session.token !== token) return;
+      const { roles, permissions } = data.data;
+      session.setAccess({ roles: roles ?? [], permissions: permissions ?? [] });
+    })
+    .finally(() => {
+      if (accessRequest?.promise === promise) accessRequest = undefined;
+    });
+  accessRequest = { token, promise };
+  return promise;
+};
+
+/** An admin may have just changed what this user can do, so find out, and stay signed in. */
+const handleNoAccess = async (error: any) => {
+  const { method, responseType } = error.config;
+  await refreshAccess().catch(() => undefined);
+  const { data } = error.response;
+  // "Access Denied" is all the API says when a permission is missing.
+  if (/^access (is )?denied$/i.test(data?.message ?? "")) {
+    data.message = "You do not have access";
+  }
+  // Other requests show their own error.
+  if (method === "get" && responseType !== "blob") {
+    toast.error("You do not have access", { id: "no-access" });
+  }
+};
+
+/** The API refuses everything but a password change while the password is a default one. */
+const isPasswordChangeRequired = async (error: any) => {
+  let data = error.response?.data;
+  if (data instanceof Blob) {
+    // A file was asked for, so the error is a blob too.
+    data = await data
+      .text()
+      .then(JSON.parse)
+      .catch(() => undefined);
+  }
+  return data?.code === "PASSWORD_CHANGE_REQUIRED";
 };
 
 AuthHTTP.interceptors.request.use(
@@ -80,6 +129,13 @@ AuthHTTP.interceptors.response.use(
     const logout = useAuthStore.getState().reset;
     const originalRequest = error.config;
     const status = error.response?.status;
+
+    if (status === 403 && (await isPasswordChangeRequired(error))) {
+      // ProtectedRoute then shows the new-password screen.
+      useAuthStore.getState().setMustChangePassword(true);
+      return Promise.reject(error);
+    }
+
     // The API answers 403, not 401, when the token has expired.
     const isSessionExpired =
       status === 401 ||
@@ -97,6 +153,10 @@ AuthHTTP.interceptors.response.use(
         logout();
         return Promise.reject(refreshError);
       }
+    }
+
+    if (status === 403 && originalRequest.url !== ME_URL) {
+      await handleNoAccess(error);
     }
 
     return Promise.reject(error);

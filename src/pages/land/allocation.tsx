@@ -1,156 +1,76 @@
 import DataTableSSR from "@/components/ui/table/datatable-ssr";
-import {
-  ColumnDef,
-  PaginationState,
-  VisibilityState,
-} from "@tanstack/react-table";
-import { useMemo, useState } from "react";
+import { ColumnDef } from "@tanstack/react-table";
+import { useMemo } from "react";
+import { format } from "date-fns";
 import useGetAllocations from "@/api/land/use-get-allocations";
-import { ApprovalStatus } from "@/lib/constants";
-// import AllocationModal from "./allocation-modal";
+import { useListFilter } from "@/hooks/use-client-filter";
+import useTableFilters from "@/hooks/use-table-filters";
+import StatusFilter from "@/components/ui/table/status-filter";
+import StatusText from "@/components/ui/table/status-text";
+import { REVIEW_STATUSES, SearchField } from "@/lib/client-filter";
 
-const StatutoryTable = () => {
-  // const [reject, setReject] = useState(false);
-  // const [approvalModal, setApprovalModal] = useState(false);
-  // const [selectedStatutory, setSelectedStatutory] = useState({});
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
-    homeAddress: false,
-    maritalStatus: false,
-    communityConsentDate: false,
-    nationality: false,
-    plotType: false,
-    isLandDeveloped: false,
-    townOrArea: false,
-  });
-  const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: 10,
-  });
+const SEARCH_FIELDS: SearchField<any>[] = [
+  (row) => row.applicantName,
+  (row) => row.applicantEmail,
+  (row) => row.status,
+];
+
+interface IProps {
+  title?: string;
+}
+
+/**
+ * Statutory allocations. The API returns one list (everyone's for staff, the
+ * applicant's own otherwise), so search, status and paging happen here.
+ */
+const StatutoryTable = ({
+  title = "Manage all Statutory Allocation",
+}: IProps) => {
+  const filters = useTableFilters({ fields: SEARCH_FIELDS });
+  const { pageIndex, pageSize, offset } = filters;
 
   const { data, isLoading } = useGetAllocations();
-
-  const pagination = useMemo(() => {
-    return {
-      pageIndex,
-      pageSize,
-    };
-  }, [pageIndex, pageSize]);
-
-  // const handleApprovalModal = useCallback(
-  //   (data: any) => {
-  //     setApprovalModal(!approvalModal);
-  //     setSelectedStatutory(data);
-  //     setReject(false);
-  //   },
-  //   [approvalModal]
-  // );
-
-  // const handleRejectModal = useCallback(
-  //   (data: any) => {
-  //     setReject(true);
-  //     setApprovalModal(!approvalModal);
-  //     setSelectedStatutory(data);
-  //   },
-  //   [approvalModal]
-  // );
-
-  //   const processApproval = () => {};
+  const table = useListFilter<any>(data, {
+    keep: filters.keep,
+    pageIndex,
+    pageSize,
+  });
 
   const columns = useMemo<ColumnDef<any>[]>(
     () => [
       {
         accessorKey: "serialNumber",
         header: "#",
-        cell: ({ row }: any) => {
-          const serialNumber = row.index + 1;
-          return <span className="font-bold uppercase">{serialNumber}</span>;
-        },
+        cell: ({ row }) => (
+          <span className="font-bold uppercase">{offset + row.index + 1}</span>
+        ),
         enableHiding: false,
       },
       {
         accessorKey: "applicantName",
-        header: "Applicant Name ",
+        header: "Applicant Name",
+        cell: ({ row }) => row.original.applicantName || "N/A",
       },
       {
-        accessorKey: "applicationDate",
-        header: "Applicant Date",
-        cell: ({ row }) => row.original.applicationDate || "N/A",
-      },
-      {
-        accessorKey: "applicationFeeAmount",
-        header: "Applicant Fee Amount",
-      },
-      {
-        accessorKey: "phoneNumber",
-        header: "Phone Number",
-      },
-      {
-        accessorKey: "email",
+        accessorKey: "applicantEmail",
         header: "Email",
-      },
-      {
-        accessorKey: "homeAddress",
-        header: "Home Address",
-      },
-      {
-        accessorKey: "townOrArea",
-        header: "Town Or Area",
-      },
-      {
-        accessorKey: "stateOfOrigin",
-        header: "State of Origin",
-      },
-      {
-        accessorKey: "nationality",
-        header: "Nationality",
-      },
-      {
-        accessorKey: "plotType",
-        header: "Plot Type",
-      },
-      {
-        accessorKey: "ownsStateLand",
-        header: "Owns State Land",
-        cell: ({ row }) => (row.original.ownsStateLand === true ? "Yes" : "No"),
-      },
-      {
-        accessorKey: "isLandDeveloped",
-        header: "Is Land Developed",
-        cell: ({ row }) =>
-          row.original.isLandDeveloped === true ? "Yes" : "No",
+        cell: ({ row }) => row.original.applicantEmail || "N/A",
       },
       {
         accessorKey: "status",
         header: "Status",
-        cell: ({ row }) =>
-          row.original.status === ApprovalStatus.approved ? (
-            <span style={{ color: "#10B981" }}>APPROVED</span>
-          ) : row.original.status === ApprovalStatus.pending ? (
-            <span style={{ color: "#FFA500" }}>PENDING</span>
-          ) : row.original.status === ApprovalStatus.rejected ? (
-            <span style={{ color: "#EF4444" }}>REJECTED</span>
-          ) : row.original.status === ApprovalStatus.under_review ? (
-            <span style={{ color: "#3B82F6" }}>UNDER REVIEW</span>
-          ) : row.original.status === ApprovalStatus.cancelled ? (
-            <span style={{ color: "#6B7280" }}>CANCELLED</span>
-          ) : row.original.status === ApprovalStatus.reviewed ? (
-            <span style={{ color: "#7C3AED" }}>REVIEWED</span>
-          ) : row.original.status === ApprovalStatus.verified ? (
-            <span style={{ color: "#047857" }}>VERIFIED</span>
-          ) : (
-            ""
-          ),
+        cell: ({ row }) => <StatusText status={row.original.status} />,
       },
-      // {
-      //   accessorKey: "createdAt",
-      //   header: "Created Date",
-      //   cell: ({ row }) => {
-      //     const { createdAt } = row?.original as any;
-      //     return format(createdAt, "do MMMM, yyyy");
-      //   },
-      // },
+      {
+        accessorKey: "createdAt",
+        header: "Application Date",
+        cell: ({ row }) =>
+          row.original.createdAt
+            ? format(row.original.createdAt, "do MMMM, yyyy")
+            : "N/A",
+      },
     ],
-    [],
+    [offset],
   );
 
   return (
@@ -158,33 +78,29 @@ const StatutoryTable = () => {
       <section>
         <section className="my-5 flex justify-between">
           <div>
-            <h2 className="text-2xl font-semibold">
-              Manage all Statutory Allocation
-            </h2>
+            <h2 className="text-2xl font-semibold">{title}</h2>
           </div>
         </section>
         <DataTableSSR
-          data={data || []}
-          pageCount={data?.totalPages}
-          totalRecords={data?.totalElements}
+          data={table.rows}
+          pageCount={table.pageCount}
+          totalRecords={table.totalRecords}
           columns={columns}
           isLoading={isLoading}
-          pagination={pagination}
-          setPagination={setPagination}
+          pagination={filters.pagination}
+          setPagination={filters.setPagination}
           pageSizeOptions={[5, 10, 20, 30, 50]}
-          columnVisibility={columnVisibility}
-          setColumnVisibility={setColumnVisibility}
+          setSearchText={filters.setSearch}
+          searchPlaceholder="Search name or email"
+          toolbar={
+            <StatusFilter
+              value={filters.status}
+              onChange={filters.setStatus}
+              options={REVIEW_STATUSES}
+            />
+          }
         />
       </section>
-      {/* <AllocationModal
-        reject={reject}
-        open={approvalModal}
-        message="Please add comment"
-        selectedStatutory={selectedStatutory}
-        // handleSubmit={processApproval}
-        handleClose={() => setApprovalModal(false)}
-        // isPending={isHOM ? isPending : isPendingAHOM}
-      /> */}
     </div>
   );
 };

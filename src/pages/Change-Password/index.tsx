@@ -1,10 +1,13 @@
+import { useNavigate } from "react-router-dom";
 import PasswordForm from "./password-form";
 
 function ChangePassword() {
+  const navigate = useNavigate();
   return (
-    <div>
-      <PasswordForm />
-    </div>
+    <PasswordForm
+      onSuccess={() => navigate("/dashboard")}
+      onCancel={() => navigate(-1)}
+    />
   );
 }
 

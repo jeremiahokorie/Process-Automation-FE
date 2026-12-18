@@ -1,36 +1,32 @@
-import { toast } from "sonner";
-import useGetPermit from "@/api/tracking/use-get-permit";
-import { getBlobErrorMessage } from "@/lib/api-error";
+import useFileAction from "@/hooks/use-file-action";
+import { downloadFile, openFile } from "@/lib/download-utils";
 
-const REVOKE_DELAY = 60 * 1000;
+const permitUrl = (trackingReference: string) =>
+  `/api/tracking/${encodeURIComponent(trackingReference)}/permit`;
 
-/** Opens an application's permit PDF in a new tab, ready to print. */
+/** Opens or saves an application's permit PDF, whatever the application type. */
 export default function useViewPermit() {
-  const { mutateAsync, isPending, variables } = useGetPermit();
+  const { runFileAction, pendingKey } = useFileAction();
 
-  const viewPermit = async (trackingReference: string) => {
-    // Opened before the request: browsers block tabs that open after a wait.
-    const tab = window.open("", "_blank");
-    try {
-      const permit = await mutateAsync(trackingReference);
-      const url = URL.createObjectURL(permit);
-      if (!tab) {
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = `Permit_${trackingReference}.pdf`;
-        link.click();
-      } else if (!tab.closed) {
-        tab.location.href = url;
-      }
-      // The tab needs time to load the PDF before its URL goes away.
-      setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY);
-    } catch (error) {
-      tab?.close();
-      toast.error(
-        await getBlobErrorMessage(error, "Could not open the permit."),
-      );
-    }
-  };
+  const viewPermit = (trackingReference: string) =>
+    runFileAction(
+      trackingReference,
+      () =>
+        openFile(permitUrl(trackingReference), {
+          fileName: `${trackingReference}.pdf`,
+        }),
+      "Could not open the permit.",
+    );
 
-  return { viewPermit, loadingReference: isPending ? variables : undefined };
+  const downloadPermit = (trackingReference: string) =>
+    runFileAction(
+      trackingReference,
+      () =>
+        downloadFile(permitUrl(trackingReference), {
+          fileName: `${trackingReference}.pdf`,
+        }),
+      "Could not download the permit.",
+    );
+
+  return { viewPermit, downloadPermit, loadingReference: pendingKey };
 }

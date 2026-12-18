@@ -14,13 +14,14 @@ import { useQueryClient } from "@tanstack/react-query";
 import { TextArea, TextField } from "@/components/ui/forms";
 import { Button } from "@/components/ui/button";
 import FloatingSelectField from "@/components/ui/forms/floating-select-field";
-import { ApprovalStatus, ReviewStatusOptions } from "@/lib/constants";
+import { ApprovalStatus } from "@/lib/constants";
 import { getErrorMessage } from "@/lib/api-error";
 import useMutateInspection from "@/api/inspection/use-mutate-inspection";
 import { Inspection, InspectionStatusPayload } from "@/api/inspection/types";
 import QueryKeys from "@/api/query-keys";
 import PaymentStatusBadge from "@/components/payment/payment-status-badge";
-import useUserRoles from "@/hooks/use-user-roles";
+import useAccess from "@/hooks/use-access";
+import { getReviewOptions } from "./review-options";
 import {
   InspectionInputs,
   InspectionSchema,
@@ -43,7 +44,8 @@ export default function InspectionModal({
   selectedInspection,
 }: IProps) {
   const queryClient = useQueryClient();
-  const { isSuperAdmin } = useUserRoles();
+  const { can, isSuperAdmin } = useAccess();
+  const canReview = can("INSP_W", "INSP_A");
   const { control, handleSubmit, reset, trigger, getValues } =
     useForm<InspectionInputs>({
       resolver: zodResolver(InspectionSchema),
@@ -133,47 +135,54 @@ export default function InspectionModal({
             </p>
           )}
           <form onSubmit={handleSubmit(updateStatus)}>
-            <fieldset disabled={isUnpaid || isPending}>
-              <div className="col-span-2 py-2">
-                <TextField
-                  label="Name"
-                  name="updatedBy"
-                  control={control}
-                  iconPosition="left"
-                  placeholder="Enter your name"
-                  className="text-black"
-                />
-              </div>
-              <div className="mt-1">
-                <span>Select Status</span>
-                <FloatingSelectField
-                  label="Status"
-                  control={control}
-                  options={ReviewStatusOptions}
-                  name="newStatus"
-                />
-              </div>
-              <div className="mb-4">
-                <TextArea
-                  label="Notes"
-                  name="notes"
-                  control={control}
-                  placeholder="Input comment"
-                  rows={2}
-                />
-              </div>
-            </fieldset>
+            {canReview && (
+              <fieldset disabled={isUnpaid || isPending}>
+                <div className="col-span-2 py-2">
+                  <TextField
+                    label="Name"
+                    name="updatedBy"
+                    control={control}
+                    iconPosition="left"
+                    placeholder="Enter your name"
+                    className="text-black"
+                  />
+                </div>
+                <div className="mt-1">
+                  <span>Select Status</span>
+                  <FloatingSelectField
+                    label="Status"
+                    control={control}
+                    options={getReviewOptions(
+                      selectedInspection?.sourceService,
+                      (permission) => can(permission),
+                    )}
+                    name="newStatus"
+                  />
+                </div>
+                <div className="mb-4">
+                  <TextArea
+                    label="Notes"
+                    name="notes"
+                    control={control}
+                    placeholder="Input comment"
+                    rows={2}
+                  />
+                </div>
+              </fieldset>
+            )}
             <AlertDialogFooter>
               <AlertDialogCancel disabled={isPending} onClick={handleClose}>
-                Cancel
+                {canReview ? "Cancel" : "Close"}
               </AlertDialogCancel>
-              <Button
-                variant="outline"
-                type="submit"
-                label="Update Status"
-                isLoading={isPending}
-                disabled={isUnpaid || isPending}
-              />
+              {canReview && (
+                <Button
+                  variant="outline"
+                  type="submit"
+                  label="Update Status"
+                  isLoading={isPending}
+                  disabled={isUnpaid || isPending}
+                />
+              )}
               {canApprove && (
                 <Button
                   className="bg-green-600 text-white hover:bg-green-700"

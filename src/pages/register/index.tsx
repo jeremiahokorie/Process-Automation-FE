@@ -1,7 +1,11 @@
 import { useState, useEffect } from "react";
 import { ArrowLeft, Mail, User2, PhoneCall } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { PasswordField, TextField, FloatingSelectField } from "@/components/ui/forms";
+import {
+  PasswordField,
+  TextField,
+  FloatingSelectField,
+} from "@/components/ui/forms";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
@@ -9,15 +13,17 @@ import { RegisterInputs, RegisterSchema } from "@/validations/register-schema";
 import useRegisterUser from "@/api/authentication/use-register-user";
 import useGetLocalGovernments from "@/api/lga/use-get-local-governments";
 import useGetLgaWards from "@/api/lga/use-get-lga-wards";
+import { getErrorMessage } from "@/lib/api-error";
 import { toast } from "sonner";
 
 export default function RegistrationPage() {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
 
-  const { control, handleSubmit, reset, watch, setValue } = useForm<RegisterInputs>({
-    resolver: zodResolver(RegisterSchema),
-  });
+  const { control, handleSubmit, reset, watch, setValue } =
+    useForm<RegisterInputs>({
+      resolver: zodResolver(RegisterSchema),
+    });
 
   const selectedLgaId = watch("localGovernmentId");
   const { data: lgas = [] } = useGetLocalGovernments();
@@ -34,24 +40,15 @@ export default function RegistrationPage() {
     setShowPassword(!showPassword);
   };
 
-  const { mutateAsync: registerUser, isPending } = useRegisterUser();
+  const { mutate: registerUser, isPending, error } = useRegisterUser();
+  const isEmailTaken = (error as any)?.response?.status === 409;
 
-  const processForm: SubmitHandler<RegisterInputs> = async (data: any) => {
-    const payload = {
-      ...data,
-      roleId: 1, // Default role ID for public registration
-    };
-    registerUser(payload, {
+  const processForm: SubmitHandler<RegisterInputs> = (data) => {
+    registerUser(data, {
       onSuccess: (res) => {
-        console.log({ res });
         toast.success("Register User", { description: res?.data?.message });
         reset();
         navigate("/");
-      },
-      onError: (err: any) => {
-        console.log({ err });
-        const message = err.response?.data?.message || "An error occurred during registration";
-        toast.error(message);
       },
     });
   };
@@ -240,11 +237,23 @@ export default function RegistrationPage() {
                 />
               </div>
             </div>
-            <div>
-              
-            </div>
+            <div></div>
           </div>
           <div className="pt-4">
+            {error && (
+              <p role="alert" className="mb-3 text-sm text-red-600">
+                {isEmailTaken ? (
+                  <>
+                    An account with this email already exists.{" "}
+                    <Link to="/login" className="font-medium underline">
+                      Sign in
+                    </Link>
+                  </>
+                ) : (
+                  getErrorMessage(error)
+                )}
+              </p>
+            )}
             <Button
               className="w-full text-white bg-green-600 hover:bg-green-700"
               type="submit"

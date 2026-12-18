@@ -1,32 +1,46 @@
-import React from 'react';
-import { useForm, FormProvider } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import ApplicationFee from '@/components/payment/application-fee';
-import useGoToPayment from '@/hooks/use-go-to-payment';
-import { toast } from 'sonner';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { TextField } from '@/components/ui/forms';
-import { LessonCentreSchema, type LessonCentreInputs } from '@/validations/government-services';
-import { useRegisterLessonCentre } from '@/api/education/hooks';
-import { Loader2, BookOpen, User, Mail, Phone, MapPin } from 'lucide-react';
+import { useForm, FormProvider } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import ApplicationFee from "@/components/payment/application-fee";
+import useGoToPayment from "@/hooks/use-go-to-payment";
+import useSubmitError from "@/hooks/use-submit-error";
+import LocationSection from "@/components/location/location-section";
+import { toast } from "sonner";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { TextField } from "@/components/ui/forms";
+import {
+  LessonCentreSchema,
+  type LessonCentreInputs,
+} from "@/validations/government-services";
+import { useRegisterLessonCentre } from "@/api/education/hooks";
+import { Loader2, BookOpen, User, Mail, Phone, MapPin } from "lucide-react";
 
 const LessonCentreReg = () => {
   const goToPayment = useGoToPayment();
   const { mutateAsync: register, isPending } = useRegisterLessonCentre();
 
+  const submitError = useSubmitError();
+
   const methods = useForm<LessonCentreInputs>({
     resolver: zodResolver(LessonCentreSchema),
+    defaultValues: { localGovernmentId: "", wardId: "" },
   });
 
   const onSubmit = async (data: LessonCentreInputs) => {
+    submitError.clear();
     try {
       const result = await register(data);
-      toast.success('Lesson centre registration submitted successfully!');
+      toast.success("Lesson centre registration submitted successfully!");
       goToPayment(result);
-    } catch (error: any) {
-      const errorMessage = error.response?.data?.message || error.message || 'Submission failed. Please check your inputs.';
-      toast.error(errorMessage);
+    } catch (error) {
+      // The form keeps what was entered.
+      submitError.show(error);
     }
   };
 
@@ -34,14 +48,19 @@ const LessonCentreReg = () => {
     <div className="max-w-4xl mx-auto py-12 px-6">
       <Card className="shadow-xl border-t-4 border-t-blue-600">
         <CardHeader className="pb-8 text-center">
-          <CardTitle className="text-3xl font-bold text-slate-900">Lesson Centre Registration</CardTitle>
+          <CardTitle className="text-3xl font-bold text-slate-900">
+            Lesson Centre Registration
+          </CardTitle>
           <CardDescription className="text-lg text-slate-500">
             Register your lesson centre to obtain an operational permit.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <FormProvider {...methods}>
-            <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-10">
+            <form
+              onSubmit={methods.handleSubmit(onSubmit)}
+              className="space-y-10"
+            >
               <div className="space-y-6">
                 <div className="flex items-center gap-2 text-blue-600 font-bold text-lg border-b pb-2">
                   <BookOpen size={20} />
@@ -61,7 +80,7 @@ const LessonCentreReg = () => {
                     placeholder="e.g. Mathematics, English"
                     icon={<BookOpen size={18} />}
                   />
-                  <br/>
+                  <br />
                   <TextField
                     name="ownerName"
                     control={methods.control}
@@ -92,6 +111,12 @@ const LessonCentreReg = () => {
                   />
                 </div>
               </div>
+
+              <LocationSection
+                control={methods.control}
+                headingClassName="text-blue-600"
+                serverError={submitError.locationError}
+              />
 
               <ApplicationFee serviceType="LESSON_CENTRE_REG" />
 

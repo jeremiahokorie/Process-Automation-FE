@@ -11,7 +11,7 @@ export default function useRejectCOC() {
     mutationFn: async ({ requestPayload, id }: IProps) => {
       try {
         const res = await AuthHTTP.put(
-          `/lands/certificate-of-occupancy/${id}/reject`,
+          `/api/lands/certificate-of-occupancy/${id}/reject`,
           requestPayload,
         );
         return res;

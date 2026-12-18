@@ -9,10 +9,12 @@ interface IParameters {
 const url = `/dashboard/summary`;
 
 export default function useGetDashboardSummary(
-  requestParams: IParameters = {}
+  requestParams: IParameters = {},
+  enabled = true,
 ) {
   return useQuery({
     queryKey: [QueryKeys.GET_DASHBOARD_SUMMARY, requestParams],
+    enabled,
     queryFn: async () => {
       try {
         const res = await AuthHTTP.get(url, {

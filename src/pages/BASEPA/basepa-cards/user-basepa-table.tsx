@@ -1,13 +1,14 @@
 import DataTableSSR from "@/components/ui/table/datatable-ssr";
-import {
-  ColumnDef,
-  PaginationState,
-  VisibilityState,
-} from "@tanstack/react-table";
+import { ColumnDef, VisibilityState } from "@tanstack/react-table";
 import { useMemo, useState } from "react";
-import { ApprovalStatus } from "@/lib/constants";
 import useGetBasepa from "@/api/basepa/use-get-basepa";
+import useFilteredList from "@/hooks/use-filtered-list";
+import useTableFilters from "@/hooks/use-table-filters";
+import StatusFilter from "@/components/ui/table/status-filter";
+import StatusText from "@/components/ui/table/status-text";
 import ApplicationActions from "@/components/payment/application-actions";
+import { REVIEW_STATUSES } from "@/lib/client-filter";
+import { ASEPA_SEARCH_FIELDS } from "../search-fields";
 
 const UserBasepaTable = () => {
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
@@ -17,28 +18,17 @@ const UserBasepaTable = () => {
     phone: false,
     isPayed: false,
   });
-  const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: 100,
+
+  const filters = useTableFilters({ fields: ASEPA_SEARCH_FIELDS });
+  const { pageIndex, pageSize, offset } = filters;
+
+  // The API cannot filter permits, so a filter loads every record once.
+  const { isLoading, ...table } = useFilteredList<any>(useGetBasepa, {
+    pageIndex,
+    pageSize,
+    keep: filters.keep,
+    isFiltering: filters.hasStatus || filters.hasSearch,
   });
-
-  const fetchDataOptions = useMemo(() => {
-    const params: any = {
-      page: pageIndex,
-      size: pageSize,
-    };
-
-    return params;
-  }, [pageIndex, pageSize]);
-
-  const pagination = useMemo(() => {
-    return {
-      pageIndex,
-      pageSize,
-    };
-  }, [pageIndex, pageSize]);
-
-  const { data, isLoading } = useGetBasepa(fetchDataOptions);
 
   const columns = useMemo<ColumnDef<any>[]>(
     () => [
@@ -46,7 +36,7 @@ const UserBasepaTable = () => {
         accessorKey: "serialNumber",
         header: "#",
         cell: ({ row }: any) => {
-          const serialNumber = row.index + 1;
+          const serialNumber = offset + row.index + 1;
           return <span className="font-bold uppercase">{serialNumber}</span>;
         },
         enableHiding: false,
@@ -102,24 +92,7 @@ const UserBasepaTable = () => {
       {
         accessorKey: "status",
         header: "Status",
-        cell: ({ row }) =>
-          row.original.status === ApprovalStatus.approved ? (
-            <span style={{ color: "#10B981" }}>APPROVED</span>
-          ) : row.original.status === ApprovalStatus.pending ? (
-            <span style={{ color: "#FFA500" }}>PENDING</span>
-          ) : row.original.status === ApprovalStatus.rejected ? (
-            <span style={{ color: "#EF4444" }}>REJECTED</span>
-          ) : row.original.status === ApprovalStatus.under_review ? (
-            <span style={{ color: "#3B82F6" }}>UNDER REVIEW</span>
-          ) : row.original.status === ApprovalStatus.cancelled ? (
-            <span style={{ color: "#6B7280" }}>CANCELLED</span>
-          ) : row.original.status === ApprovalStatus.reviewed ? (
-            <span style={{ color: "#7C3AED" }}>REVIEWED</span>
-          ) : row.original.status === ApprovalStatus.verified ? (
-            <span style={{ color: "#047857" }}>VERIFIED</span>
-          ) : (
-            ""
-          ),
+        cell: ({ row }) => <StatusText status={row.original.status} />,
       },
       {
         header: "...",
@@ -132,7 +105,7 @@ const UserBasepaTable = () => {
         ),
       },
     ],
-    [],
+    [offset],
   );
 
   return (
@@ -156,16 +129,25 @@ const UserBasepaTable = () => {
           </div> */}
         </section>
         <DataTableSSR
-          data={data?.content || []}
-          pageCount={data?.totalPages}
-          totalRecords={data?.totalElements}
+          data={table.rows}
+          pageCount={table.pageCount}
+          totalRecords={table.totalRecords}
           columns={columns}
           isLoading={isLoading}
-          pagination={pagination}
-          setPagination={setPagination}
+          pagination={filters.pagination}
+          setPagination={filters.setPagination}
           pageSizeOptions={[5, 10, 20, 30, 50]}
           columnVisibility={columnVisibility}
           setColumnVisibility={setColumnVisibility}
+          setSearchText={filters.setSearch}
+          searchPlaceholder="Search applicant, facility or reference"
+          toolbar={
+            <StatusFilter
+              value={filters.status}
+              onChange={filters.setStatus}
+              options={REVIEW_STATUSES}
+            />
+          }
         />
       </section>
     </div>

@@ -38,7 +38,7 @@ import { RequestMethod } from "@/types/enum";
 import { toast } from "sonner";
 import CustomaryFile from "./customary-file";
 import { useState } from "react";
-import AuthHTTP from "@/lib/http-client";
+import { getBlobErrorMessage } from "@/lib/api-error";
 import { downloadFile } from "@/lib/download-utils";
 import ApplicationFee from "@/components/payment/application-fee";
 import useGoToPayment from "@/hooks/use-go-to-payment";
@@ -53,24 +53,28 @@ const Customary = () => {
     ...CustomaryFileSchema.shape,
   });
 
-  const { control, handleSubmit, reset, formState: { errors } } = useForm<CustomaryAllocationFormData & CustomaryFileInputs>(
-    {
-      resolver: zodResolver(combinedSchema),
-    },
-  );
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<CustomaryAllocationFormData & CustomaryFileInputs>({
+    resolver: zodResolver(combinedSchema),
+  });
 
   const { mutateAsync: mutateRegCustomary, isPending } = useMutateCustomary();
 
   const handleDownloadCofO = async (id: string) => {
     try {
-      await downloadFile(
-        AuthHTTP,
-        `/api/lands/certificate-of-occupancy/${id}/download`,
-        `CofO_Certificate_${id}.pdf`
-      );
+      await downloadFile(`/api/lands/certificate-of-occupancy/${id}/download`, {
+        fileName: `CofO_Certificate_${id}.pdf`,
+      });
     } catch (error) {
       toast.error("Download failed", {
-        description: "Certificate has not been issued yet or an error occurred.",
+        description: await getBlobErrorMessage(
+          error,
+          "Certificate has not been issued yet or an error occurred.",
+        ),
       });
     }
   };
@@ -87,7 +91,7 @@ const Customary = () => {
     };
 
     // Remove files from the data object to avoid sending them as JSON
-    
+
     const {
       passportPhoto,
       taxClearance,
@@ -99,9 +103,9 @@ const Customary = () => {
 
     const unifiedFormData = new FormData();
     const jsonBlob = new Blob([JSON.stringify(jsonPayload)], {
-      type: 'application/json'
+      type: "application/json",
     });
-    unifiedFormData.append('data', jsonBlob);
+    unifiedFormData.append("data", jsonBlob);
 
     // Append files
     const filesMap = {
@@ -366,12 +370,12 @@ const Customary = () => {
                 <div>
                   <TextField
                     label="Email Address"
-                      name="email"
-                      control={control}
+                    name="email"
+                    control={control}
                     icon={<Mail size={18} />}
                     iconPosition="left"
                     placeholder="Enter your email"
-                      className="text-black"
+                    className="text-black"
                   />
                 </div>
               </CardContent>
@@ -644,7 +648,7 @@ const Customary = () => {
                       placeholder="Area Office No"
                       className="text-black"
                     />
-                    </div>
+                  </div>
                   <div className="">
                     <TextField
                       label="Area Size"

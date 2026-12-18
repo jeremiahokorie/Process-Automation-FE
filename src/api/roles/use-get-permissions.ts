@@ -1,27 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 import AuthHTTP from "@/lib/http-client";
 import QueryKeys from "@/api/query-keys";
-
-interface IParameters {
-  [key: string]: any;
-}
+import { Permission } from "./types";
 
 const url = `/auth/access/permissions`;
 
-export default function useGetPermissions(requestParams: IParameters = {}) {
-  return useQuery({
-    queryKey: [QueryKeys.GET_PERMISSIONS, requestParams],
+/** Super admins only; the API refuses everyone else. */
+export default function useGetPermissions() {
+  return useQuery<Permission[]>({
+    queryKey: [QueryKeys.GET_PERMISSIONS],
     queryFn: async () => {
-      try {
-        const res = await AuthHTTP.get(url, {
-          params: {
-            ...requestParams,
-          },
-        });
-        return res?.data?.data;
-      } catch (error) {
-        return Promise.reject(error);
-      }
+      const res = await AuthHTTP.get(url);
+      return res.data.data;
     },
   });
 }

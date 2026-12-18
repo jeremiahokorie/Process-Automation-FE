@@ -237,26 +237,6 @@ export const WasteSource = [
   },
 ];
 
-export const applicationTypes = [
-  { value: "BASEPA", label: "BasePA" },
-  { value: "COMMERCE", label: "Ministry of Commerce" },
-  { value: "LANDS", label: "Ministry of Lands" },
-  { value: "WARD_ACTIVITY", label: "Ward Activity Reports" },
-];
-
-export const reportExportFormats = [
-  { value: "PDF", label: "PDF Document" },
-  { value: "CSV", label: "CSV File" },
-  // { value: "JSON", label: "JSON File" },
-];
-
-export const reportStatuses = [
-  { label: "All", value: "ALL" },
-  { label: "Pending", value: "PENDING" },
-  { label: "Approved", value: "APPROVED" },
-  { label: "Rejected", value: "REJECTED" },
-];
-
 // The statuses an officer may set on an inspection. Approval is separate.
 export const ReviewStatusOptions = [
   { label: "UNDER REVIEW", value: "UNDER_REVIEW" },

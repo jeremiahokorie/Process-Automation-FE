@@ -1,30 +1,23 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import {LayoutGrid, CreditCard,
-  Search,
-  FileText,
-  CheckCircle2,
-  ArrowRight
-} from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { LayoutGrid, Search, FileText, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ServiceCard from "./components/ServiceCard";
 import { GOVERNMENT_SERVICES } from "./constants/services-config";
 import { cn } from "@/lib/utils";
+import useAccess from "@/hooks/use-access";
 import VerificationService from "./components/VerificationService";
-
 
 // type HubTab = "Apply" | "Pay" | "Track" | "Report" | "Verify";
 type HubTab = "Apply" | "Pay" | "Track" | "Report" | "Verify";
 
-
 const HubNavigation = ({
   activeTab,
-  setActiveTab
+  setActiveTab,
 }: {
   activeTab: HubTab;
-  setActiveTab: (tab: HubTab) => void
+  setActiveTab: (tab: HubTab) => void;
 }) => {
   const tabs: { id: HubTab; label: string; icon: any }[] = [
     { id: "Apply", label: "Apply", icon: LayoutGrid },
@@ -44,7 +37,7 @@ const HubNavigation = ({
             "flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold transition-all duration-200",
             activeTab === tab.id
               ? "bg-white text-blue-600 shadow-sm scale-105"
-              : "text-slate-500 hover:text-slate-700 hover:bg-slate-200"
+              : "text-slate-500 hover:text-slate-700 hover:bg-slate-200",
           )}
         >
           <tab.icon size={18} />
@@ -55,7 +48,12 @@ const HubNavigation = ({
   );
 };
 
-const HubPlaceholder = ({ title, description, actionText, onAction }: {
+const HubPlaceholder = ({
+  title,
+  description,
+  actionText,
+  onAction,
+}: {
   title: string;
   description: string;
   actionText?: string;
@@ -81,6 +79,7 @@ const HubPlaceholder = ({ title, description, actionText, onAction }: {
 const GovernmentServicesHub = () => {
   const [activeTab, setActiveTab] = useState<HubTab>("Apply");
   const navigate = useNavigate();
+  const { canOpen } = useAccess();
 
   return (
     <div className="min-h-screen bg-slate-50 p-6 lg:p-10">
@@ -100,8 +99,8 @@ const GovernmentServicesHub = () => {
             transition={{ delay: 0.1 }}
             className="text-slate-500 text-lg max-w-2xl mx-auto"
           >
-            Access all state government services in one place. Apply for permits,
-            track your applications, and make secure payments.
+            Access all state government services in one place. Apply for
+            permits, track your applications, and make secure payments.
           </motion.p>
         </div>
 
@@ -120,9 +119,11 @@ const GovernmentServicesHub = () => {
                 transition={{ duration: 0.2 }}
                 className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"
               >
-                {GOVERNMENT_SERVICES.map((service) => (
-                  <ServiceCard key={service.id} service={service} />
-                ))}
+                {GOVERNMENT_SERVICES.filter(({ path }) => canOpen(path)).map(
+                  (service) => (
+                    <ServiceCard key={service.id} service={service} />
+                  ),
+                )}
               </motion.div>
             )}
 
@@ -172,7 +173,7 @@ const GovernmentServicesHub = () => {
                   title="Reporting & Complaints"
                   description="Submit activity reports, feedback, or lodge complaints regarding government services."
                   actionText="Open Reporting Center"
-                  onAction={() => navigate("/reporting")}
+                  onAction={() => navigate("/reports")}
                 />
               </motion.div>
             )}

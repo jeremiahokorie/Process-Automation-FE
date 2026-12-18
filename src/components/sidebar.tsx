@@ -4,15 +4,14 @@ import SideBarMenuGroup from "./sidebar-menu-group";
 // import SIDENAV_ITEMS from "@/routes/menu-constant";
 import { cn } from "@/lib/utils";
 import SIDENAV_ITEMS from "@/routes/menu-list";
+import { getVisibleMenu } from "@/routes/access";
 import IdleTimerModal from "./idle-timer-modal";
-import useAuthStore from "@/stores/user-store";
-import useUserRoles from "@/hooks/use-user-roles";
+import useAccess from "@/hooks/use-access";
 
 function SideBar() {
   // const { modalIsOpen } = useGlobalProvider();
   const { toggleCollapse } = useSideBarToggle();
-  const role = useAuthStore((state) => state.role);
-  const { canManageFees } = useUserRoles();
+  const { access } = useAccess();
   // const userEmail = localStorage.getItem("email");
   // const firstName = localStorage.getItem("firstName")!;
   // const lastName = localStorage.getItem("lastName")!;
@@ -33,14 +32,16 @@ function SideBar() {
           "w-[15rem]": !toggleCollapse,
           "left-[-100%] sm:left-0 sm:w-[5.4rem]": toggleCollapse,
           // "bg-black/80": modalIsOpen,
-        })}>
+        })}
+      >
         {/* {mounted && <h2>LOGO</h2>} */}
         <div className="flex items-center gap-2">
           <img src="/abia_logo.png" alt="logo" className="h-8 w-8" />
           <div
             className={cn("min-w-max text-sidebar-foreground", {
               hidden: toggleCollapse,
-            })}>
+            })}
+          >
             <h3 className="text-2xl font-thin leading-5">
               Abia<span className="font-extrabold">State </span>
             </h3>
@@ -56,31 +57,9 @@ function SideBar() {
         )}
       >
         <div className="flex flex-col gap-2 px-4">
-          {SIDENAV_ITEMS.filter((item: any) => {
-            if (role === "USER") {
-              return item.title === "Users";
-            }
-            return true;
-          })
-            .map((item: any) => {
-              const allowedWardRoles = ["WARD_LEADER", "ADMIN", "SUPERADMIN"];
-
-              return {
-                ...item,
-                menuList: item.menuList.filter((menu: any) => {
-                  if (menu.path === "/wards/submit" || menu.path === "/wards/dashboard") {
-                    return allowedWardRoles.includes(role);
-                  }
-                  if (menu.path === "/revenue") {
-                    return canManageFees;
-                  }
-                  return true;
-                }),
-              };
-            })
-            .map((item: any) => {
-              return <SideBarMenuGroup key={item.title} menuGroup={item} />;
-            })}
+          {getVisibleMenu(SIDENAV_ITEMS, access).map((group) => (
+            <SideBarMenuGroup key={group.title} menuGroup={group} />
+          ))}
         </div>
       </nav>
       <IdleTimerModal />

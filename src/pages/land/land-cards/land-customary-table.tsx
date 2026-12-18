@@ -1,16 +1,30 @@
 import DataTableSSR from "@/components/ui/table/datatable-ssr";
-import {
-  ColumnDef,
-  PaginationState,
-  VisibilityState,
-} from "@tanstack/react-table";
+import { ColumnDef, VisibilityState } from "@tanstack/react-table";
 import { useMemo, useState } from "react";
 import useGetCustomary from "@/api/land/use-get-customary";
 import { nairaFormat } from "@/lib/helpers";
 import { ApprovalStatus } from "@/lib/constants";
-import AuthHTTP from "@/lib/http-client";
+import { getBlobErrorMessage } from "@/lib/api-error";
 import { downloadFile } from "@/lib/download-utils";
 import { toast } from "sonner";
+import { useListFilter } from "@/hooks/use-client-filter";
+import useTableFilters from "@/hooks/use-table-filters";
+import StatusFilter from "@/components/ui/table/status-filter";
+import StatusText from "@/components/ui/table/status-text";
+import { REVIEW_STATUSES, SearchField } from "@/lib/client-filter";
+
+const SEARCH_FIELDS: SearchField<any>[] = [
+  (row) => row.applicantTitle,
+  (row) => row.firstName,
+  (row) => row.lastName,
+  (row) => row.email,
+  (row) => row.phoneNumber,
+  (row) => row.occupation,
+  (row) => row.landPurpose,
+  (row) => row.townOrArea,
+  (row) => row.lga,
+  (row) => row.status,
+];
 
 const LandCustomaryTable = () => {
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
@@ -21,35 +35,31 @@ const LandCustomaryTable = () => {
     townOrArea: false,
     applicationFeeAmount: false,
   });
-  const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: 10,
-  });
+  const filters = useTableFilters({ fields: SEARCH_FIELDS });
+  const { pageIndex, pageSize, offset } = filters;
 
+  // The API returns one list, so search, status and paging happen here.
   const { data, isLoading } = useGetCustomary();
+  const table = useListFilter<any>(data, {
+    keep: filters.keep,
+    pageIndex,
+    pageSize,
+  });
 
   const handleDownloadCofO = async (id: string) => {
     try {
-      await downloadFile(
-        AuthHTTP,
-        `/api/lands/certificate-of-occupancy/${id}/download`,
-        `CofO_Certificate_${id}.pdf`
-      );
+      await downloadFile(`/api/lands/certificate-of-occupancy/${id}/download`, {
+        fileName: `CofO_Certificate_${id}.pdf`,
+      });
     } catch (error) {
       toast.error("Download failed", {
-        description: "Certificate has not been issued yet or an error occurred.",
+        description: await getBlobErrorMessage(
+          error,
+          "Certificate has not been issued yet or an error occurred.",
+        ),
       });
     }
   };
-
-  console.log({ data });
-
-  const pagination = useMemo(() => {
-    return {
-      pageIndex,
-      pageSize,
-    };
-  }, [pageIndex, pageSize]);
 
   const columns = useMemo<ColumnDef<any>[]>(
     () => [
@@ -57,7 +67,7 @@ const LandCustomaryTable = () => {
         accessorKey: "serialNumber",
         header: "#",
         cell: ({ row }: any) => {
-          const serialNumber = row.index + 1;
+          const serialNumber = offset + row.index + 1;
           return <span className="font-bold uppercase">{serialNumber}</span>;
         },
         enableHiding: false,
@@ -102,7 +112,7 @@ const LandCustomaryTable = () => {
       {
         accessorKey: "stateOfOrigin",
         header: "State Of Origin",
-        cell: ({ row }) => row.original.townOrArea || "N/A",
+        cell: ({ row }) => row.original.stateOfOrigin || "N/A",
       },
       {
         accessorKey: "homeAddress",
@@ -132,30 +142,19 @@ const LandCustomaryTable = () => {
         accessorKey: "status",
         header: "Status",
         cell: ({ row }) =>
-          row.original.status === ApprovalStatus.approved ? (
+          row.original.status === ApprovalStatus.approved && row.original.id ? (
             <div className="flex flex-col gap-1">
-              <span style={{ color: "#10B981" }}>APPROVED</span>
-              <span
+              <StatusText status={row.original.status} />
+              <button
+                type="button"
                 onClick={() => handleDownloadCofO(row.original.id)}
-                className="text-xs text-blue-600 underline cursor-pointer font-medium"
+                className="text-left text-xs font-medium text-blue-600 underline"
               >
                 Download Certificate
-              </span>
+              </button>
             </div>
-          ) : row.original.status === ApprovalStatus.pending ? (
-            <span style={{ color: "#FFA500" }}>PENDING</span>
-          ) : row.original.status === ApprovalStatus.rejected ? (
-            <span style={{ color: "#EF4444" }}>REJECTED</span>
-          ) : row.original.status === ApprovalStatus.under_review ? (
-            <span style={{ color: "#3B82F6" }}>UNDER REVIEW</span>
-          ) : row.original.status === ApprovalStatus.cancelled ? (
-            <span style={{ color: "#6B7280" }}>CANCELLED</span>
-          ) : row.original.status === ApprovalStatus.reviewed ? (
-            <span style={{ color: "#7C3AED" }}>REVIEWED</span>
-          ) : row.original.status === ApprovalStatus.verified ? (
-            <span style={{ color: "#047857" }}>VERIFIED</span>
           ) : (
-            ""
+            <StatusText status={row.original.status} />
           ),
       },
       // {
@@ -167,7 +166,7 @@ const LandCustomaryTable = () => {
       //   },
       // },
     ],
-    [],
+    [offset],
   );
 
   return (
@@ -181,16 +180,25 @@ const LandCustomaryTable = () => {
           </div>
         </section>
         <DataTableSSR
-          data={data || []}
-          pageCount={data?.totalPages}
-          totalRecords={data?.totalElements}
+          data={table.rows}
+          pageCount={table.pageCount}
+          totalRecords={table.totalRecords}
           columns={columns}
           isLoading={isLoading}
-          pagination={pagination}
-          setPagination={setPagination}
+          pagination={filters.pagination}
+          setPagination={filters.setPagination}
           pageSizeOptions={[5, 10, 20, 30, 50]}
           columnVisibility={columnVisibility}
           setColumnVisibility={setColumnVisibility}
+          setSearchText={filters.setSearch}
+          searchPlaceholder="Search name, email, phone or town"
+          toolbar={
+            <StatusFilter
+              value={filters.status}
+              onChange={filters.setStatus}
+              options={REVIEW_STATUSES}
+            />
+          }
         />
       </section>
     </div>

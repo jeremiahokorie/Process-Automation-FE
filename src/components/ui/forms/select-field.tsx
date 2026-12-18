@@ -42,6 +42,7 @@ export default function SelectField(props: InputProps) {
     options,
     control,
     placeholder = "",
+    disabled = false,
   } = props;
 
   return (
@@ -78,8 +79,12 @@ export default function SelectField(props: InputProps) {
                   <span className="pr-[12px]">{icon}</span>
                 </div>
               )}
-              <Select value={value} onValueChange={onChange}>
-                <SelectTrigger className={baseClass}>
+              <Select
+                value={value}
+                onValueChange={onChange}
+                disabled={disabled}
+              >
+                <SelectTrigger id={name} className={baseClass}>
                   <SelectValue placeholder={placeholder} />
                 </SelectTrigger>
                 <SelectContent>

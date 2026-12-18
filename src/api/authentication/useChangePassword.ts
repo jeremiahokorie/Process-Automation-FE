@@ -8,6 +8,8 @@ type RequestPayload = {
 
 const useChangePassword = () => {
   const mutation = useMutation({
+    // The payload holds passwords, so do not keep it in the cache.
+    gcTime: 0,
     mutationFn: async (requestPayload: RequestPayload) => {
       try {
         const res = await AuthHTTP.post("/auth/users/change-password", requestPayload);

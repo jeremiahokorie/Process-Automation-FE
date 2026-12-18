@@ -1,10 +1,12 @@
 import { Button } from "@/components/ui/button";
 import { Building2, FileText, Menu, RotateCcw } from "lucide-react";
 import { Link } from "react-router-dom";
+import useAccess from "@/hooks/use-access";
 import StatsCards from "./business-cards/StatsCards";
 import UserRegisteredTable from "./business-cards/user-business-table";
 
 const RegisteredBusiness = () => {
+  const { can, canOpen } = useAccess();
   return (
     <>
       <header className="bg-white border-b border-gray-200 shadow-sm">
@@ -27,24 +29,28 @@ const RegisteredBusiness = () => {
 
             {/* Navigation Links */}
             <nav className="hidden md:flex items-center space-x-4">
-              <Link to="/registered-business/registration">
-                <Button
-                  variant="outline"
-                  className="flex items-center space-x-2 border-green-600 text-green-600 hover:bg-green-50"
-                >
-                  <FileText className="h-4 w-4" />
-                  <span>Business Registration</span>
-                </Button>
-              </Link>
-              <Link to="/registered-business/renewal">
-                <Button
-                  variant="outline"
-                  className="flex items-center space-x-2 border-blue-600 text-blue-600 hover:bg-blue-50"
-                >
-                  <RotateCcw className="h-4 w-4" />
-                  <span>Business Renewal</span>
-                </Button>
-              </Link>
+              {canOpen("/registered-business/registration") && (
+                <Link to="/registered-business/registration">
+                  <Button
+                    variant="outline"
+                    className="flex items-center space-x-2 border-green-600 text-green-600 hover:bg-green-50"
+                  >
+                    <FileText className="h-4 w-4" />
+                    <span>Business Registration</span>
+                  </Button>
+                </Link>
+              )}
+              {canOpen("/registered-business/renewal") && (
+                <Link to="/registered-business/renewal">
+                  <Button
+                    variant="outline"
+                    className="flex items-center space-x-2 border-blue-600 text-blue-600 hover:bg-blue-50"
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                    <span>Business Renewal</span>
+                  </Button>
+                </Link>
+              )}
             </nav>
 
             {/* Mobile Menu Button */}
@@ -66,7 +72,7 @@ const RegisteredBusiness = () => {
         </div>
         <StatsCards />
         <div className="md:mt-4">
-          <UserRegisteredTable />
+          {can("BUS_REG_R") && <UserRegisteredTable />}
         </div>
       </main>
     </>

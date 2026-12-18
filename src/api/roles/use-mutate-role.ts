@@ -19,7 +19,8 @@ export default function useMutateRole() {
         }
 
         if (requestMethod === RequestMethod.PUT && id) {
-          return await AuthHTTP.put(`${url}/${id}`, requestPayload);
+          // Not under /roles, unlike creating one.
+          return await AuthHTTP.put(`/auth/access/${id}`, requestPayload);
         }
 
         return Promise.reject(new Error("Invalid role mutation request"));

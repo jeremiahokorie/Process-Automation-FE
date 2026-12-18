@@ -1,39 +1,37 @@
 import DataTableSSR from "@/components/ui/table/datatable-ssr";
-import {
-  ColumnDef,
-  PaginationState,
-  VisibilityState,
-} from "@tanstack/react-table";
+import { ColumnDef, VisibilityState } from "@tanstack/react-table";
 import { useMemo, useState } from "react";
 import useGetBusiness from "@/api/business/use-get-business";
-import { ApprovalStatus } from "@/lib/constants";
+import useFilteredList from "@/hooks/use-filtered-list";
+import useTableFilters from "@/hooks/use-table-filters";
+import StatusText from "@/components/ui/table/status-text";
 import ApplicationActions from "@/components/payment/application-actions";
+import BusinessFilters from "../business-filters";
+import {
+  BUSINESS_FILTER_BY,
+  BUSINESS_SEARCH_FIELDS,
+  formatCategory,
+  formatLocation,
+} from "../business-location";
 
 const UserRegisteredTable = () => {
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
     businessNumber: false,
   });
-  const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: 10,
+
+  const filters = useTableFilters({
+    fields: BUSINESS_SEARCH_FIELDS,
+    filterBy: BUSINESS_FILTER_BY,
   });
-  const fetchDataOptions = useMemo(() => {
-    const params: any = {
-      page: pageIndex,
-      size: pageSize,
-    };
+  const { pageIndex, pageSize, offset } = filters;
 
-    return params;
-  }, [pageIndex, pageSize]);
-
-  const { data, isLoading } = useGetBusiness(fetchDataOptions);
-
-  const pagination = useMemo(() => {
-    return {
-      pageIndex,
-      pageSize,
-    };
-  }, [pageIndex, pageSize]);
+  // The API cannot filter businesses, so a filter loads every record once.
+  const { isLoading, ...table } = useFilteredList<any>(useGetBusiness, {
+    pageIndex,
+    pageSize,
+    keep: filters.keep,
+    isFiltering: filters.hasStatus || filters.hasFilter || filters.hasSearch,
+  });
 
   const columns = useMemo<ColumnDef<any>[]>(
     () => [
@@ -41,7 +39,7 @@ const UserRegisteredTable = () => {
         accessorKey: "serialNumber",
         header: "#",
         cell: ({ row }: any) => {
-          const serialNumber = row.index + 1;
+          const serialNumber = offset + row.index + 1;
           return <span className="font-bold uppercase">{serialNumber}</span>;
         },
         enableHiding: false,
@@ -53,6 +51,16 @@ const UserRegisteredTable = () => {
       {
         accessorKey: "ownerName",
         header: "Owner Name",
+      },
+      {
+        id: "category",
+        header: "Category",
+        cell: ({ row }) => formatCategory(row.original),
+      },
+      {
+        id: "location",
+        header: "Location",
+        cell: ({ row }) => formatLocation(row.original),
       },
       {
         accessorKey: "address",
@@ -69,24 +77,7 @@ const UserRegisteredTable = () => {
       {
         accessorKey: "status",
         header: "Status",
-        cell: ({ row }) =>
-          row.original.status === ApprovalStatus.approved ? (
-            <span style={{ color: "#10B981" }}>APPROVED</span>
-          ) : row.original.status === ApprovalStatus.pending ? (
-            <span style={{ color: "#FFA500" }}>PENDING</span>
-          ) : row.original.status === ApprovalStatus.rejected ? (
-            <span style={{ color: "#EF4444" }}>REJECTED</span>
-          ) : row.original.status === ApprovalStatus.under_review ? (
-            <span style={{ color: "#3B82F6" }}>UNDER REVIEW</span>
-          ) : row.original.status === ApprovalStatus.cancelled ? (
-            <span style={{ color: "#6B7280" }}>CANCELLED</span>
-          ) : row.original.status === ApprovalStatus.reviewed ? (
-            <span style={{ color: "#7C3AED" }}>REVIEWED</span>
-          ) : row.original.status === ApprovalStatus.verified ? (
-            <span style={{ color: "#047857" }}>VERIFIED</span>
-          ) : (
-            ""
-          ),
+        cell: ({ row }) => <StatusText status={row.original.status} />,
       },
       {
         accessorKey: "dateRegistered",
@@ -107,7 +98,7 @@ const UserRegisteredTable = () => {
         ),
       },
     ],
-    [],
+    [offset],
   );
 
   return (
@@ -119,17 +110,26 @@ const UserRegisteredTable = () => {
           </div>
         </section>
         <DataTableSSR
-          data={data?.content || []}
-          // data={data || []}
-          pageCount={data?.totalPages}
-          totalRecords={data?.totalElements}
+          data={table.rows}
+          pageCount={table.pageCount}
+          totalRecords={table.totalRecords}
           columns={columns}
           isLoading={isLoading}
-          pagination={pagination}
-          setPagination={setPagination}
+          pagination={filters.pagination}
+          setPagination={filters.setPagination}
           pageSizeOptions={[5, 10, 20, 30, 50]}
           columnVisibility={columnVisibility}
           setColumnVisibility={setColumnVisibility}
+          setSearchText={filters.setSearch}
+          searchPlaceholder="Search name, owner, category, place or number"
+          toolbar={
+            <BusinessFilters
+              filter={filters.filter}
+              setFilter={filters.setFilter}
+              status={filters.status}
+              setStatus={filters.setStatus}
+            />
+          }
         />
       </section>
     </div>

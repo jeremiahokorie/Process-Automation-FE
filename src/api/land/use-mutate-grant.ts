@@ -7,7 +7,7 @@ interface IProps {
   requestMethod: RequestMethod;
 }
 
-const url = `/lands/ground-rent/upload`;
+const url = `/api/lands/ground-rent/upload`;
 
 export default function useMutateGrants() {
   return useMutation({

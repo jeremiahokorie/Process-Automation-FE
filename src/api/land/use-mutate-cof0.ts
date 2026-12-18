@@ -7,7 +7,7 @@ interface IProps {
   requestMethod: RequestMethod;
 }
 
-const url = `/lands/certificate-of-occupancy/upload`;
+const url = `/api/lands/certificate-of-occupancy/upload`;
 
 export default function useMutateOccupancy() {
   return useMutation({

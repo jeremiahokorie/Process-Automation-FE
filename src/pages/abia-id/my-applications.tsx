@@ -1,7 +1,6 @@
 import { format } from "date-fns";
 import { ArrowLeft, FileText } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
-import { toast } from "sonner";
+import { Link } from "react-router-dom";
 import useGetMyAbiaIdApplications from "@/api/abia-id/use-get-my-abia-id-applications";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -12,8 +11,7 @@ const maskNin = (nin?: string) => {
 };
 
 const MyAbiaIdApplicationsPage = () => {
-  const navigate = useNavigate();
-  const { data, isLoading, isError, error } = useGetMyAbiaIdApplications();
+  const { data, isLoading, isError } = useGetMyAbiaIdApplications();
 
   if (isLoading) {
     return (
@@ -26,12 +24,6 @@ const MyAbiaIdApplicationsPage = () => {
   }
 
   if (isError) {
-    const status = (error as any)?.response?.status;
-    if (status === 401 || status === 403) {
-      toast.error("Unauthorized. Please login again.");
-      navigate("/login", { replace: true });
-    }
-
     return (
       <div className="min-h-screen bg-gray-50 py-8 px-4">
         <div className="max-w-6xl mx-auto text-sm text-red-600">

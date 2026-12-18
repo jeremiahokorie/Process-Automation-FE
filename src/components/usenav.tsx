@@ -20,8 +20,7 @@ export default function UserNav() {
   const navigate = useNavigate();
   const firstName = localStorage.getItem("firstName")!;
   const lastName = localStorage.getItem("lastName")!;
-  const role =
-    useAuthStore((state) => state.role) || localStorage.getItem("role") || "";
+  const roles = useAuthStore((state) => state.roles);
 
   return (
     <DropdownMenu>
@@ -47,7 +46,7 @@ export default function UserNav() {
               {email}
             </p> */}
             <p className="text-xs leading-none text-muted-foreground">
-              Role: {role}
+              {roles.length > 1 ? "Roles" : "Role"}: {roles.join(", ")}
             </p>
           </div>
         </DropdownMenuLabel>
@@ -58,6 +57,9 @@ export default function UserNav() {
             <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
           </DropdownMenuItem>
         </DropdownMenuGroup> */}
+        <DropdownMenuItem onClick={() => navigate("/profile")}>
+          My profile
+        </DropdownMenuItem>
         <DropdownMenuItem onClick={() => navigate("/change-password")}>
           Change Password
           <DropdownMenuShortcut>⌘C</DropdownMenuShortcut>

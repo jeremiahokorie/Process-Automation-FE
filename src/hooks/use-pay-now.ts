@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import QueryKeys from "@/api/query-keys";
 import { Payment } from "@/api/payment/types";
 import useInitializePayment from "@/api/payment/use-initialize-payment";
+import useRefreshPaymentStatus from "@/hooks/use-refresh-payment-status";
 import { getErrorMessage, isPaystackUnavailable } from "@/lib/api-error";
 
 /**
@@ -11,7 +10,7 @@ import { getErrorMessage, isPaystackUnavailable } from "@/lib/api-error";
  * Paystack. `paidPayment` is set instead when the API says it is already paid.
  */
 export default function usePayNow() {
-  const queryClient = useQueryClient();
+  const refresh = useRefreshPaymentStatus();
   const { mutate, isPending } = useInitializePayment();
   const [isRedirecting, setIsRedirecting] = useState(false);
   const [paidPayment, setPaidPayment] = useState<Payment | null>(null);
@@ -28,15 +27,15 @@ export default function usePayNow() {
   const payNow = (trackingReference: string) => {
     mutate(trackingReference, {
       onSuccess: (payment) => {
-        queryClient.invalidateQueries({
-          queryKey: [QueryKeys.GET_MY_PAYMENTS],
-        });
         if (payment.status === "SUCCESS") {
-          queryClient.invalidateQueries({ queryKey: ["tracking"] });
+          // An earlier attempt was paid: no need to go to Paystack.
+          toast.success("Payment received");
+          refresh();
           setPaidPayment(payment);
         } else if (payment.status === "PENDING" && payment.authorizationUrl) {
+          // Same tab, so that Paystack can bring the applicant back.
           setIsRedirecting(true);
-          window.location.assign(payment.authorizationUrl);
+          window.location.href = payment.authorizationUrl;
         } else {
           toast.error(
             payment.message ||
@@ -46,9 +45,7 @@ export default function usePayNow() {
       },
       onError: (error: any) => {
         // 409 can mean it was paid elsewhere, so reload what the page shows.
-        if (error?.response?.status === 409) {
-          queryClient.invalidateQueries({ queryKey: ["tracking"] });
-        }
+        if (error?.response?.status === 409) refresh();
         toast.error(
           getErrorMessage(error),
           isPaystackUnavailable(error)

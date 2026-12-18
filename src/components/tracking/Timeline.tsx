@@ -17,18 +17,18 @@ const TrackingTimeline: React.FC<TimelineProps> = ({ events = [] }) => {
             <div
               className={cn(
                 "absolute left-4 top-8 w-0.5 h-full",
-                event.status === 'COMPLETED' ? "bg-green-500" : "bg-slate-200"
+                event.status === "COMPLETED" ? "bg-green-500" : "bg-slate-200",
               )}
             />
           )}
 
           {/* Stage Icon */}
           <div className="relative z-10">
-            {event.status === 'COMPLETED' ? (
+            {event.status === "COMPLETED" ? (
               <div className="bg-green-500 p-1 rounded-full text-white shadow-sm">
                 <CheckCircle2 size={20} />
               </div>
-            ) : event.status === 'CURRENT' ? (
+            ) : event.status === "CURRENT" ? (
               <div className="bg-blue-500 p-1 rounded-full text-white shadow-lg animate-pulse">
                 <Loader2 size={20} className="animate-spin" />
               </div>
@@ -41,11 +41,16 @@ const TrackingTimeline: React.FC<TimelineProps> = ({ events = [] }) => {
 
           {/* Stage Content */}
           <div className="flex-1">
-            <div className={cn(
-              "font-bold text-sm transition-colors duration-200",
-              event.status === 'CURRENT' ? "text-blue-600" :
-              event.status === 'COMPLETED' ? "text-slate-900" : "text-slate-400"
-            )}>
+            <div
+              className={cn(
+                "font-bold text-sm transition-colors duration-200",
+                event.status === "CURRENT"
+                  ? "text-blue-600"
+                  : event.status === "COMPLETED"
+                    ? "text-slate-900"
+                    : "text-slate-400",
+              )}
+            >
               {event.stageName}
             </div>
             {event.completionDate && (

@@ -1,13 +1,12 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
-import { ArrowLeft, IdCard, CheckCircle2, Search, Loader2 } from "lucide-react";
+import { ArrowLeft, IdCard, CheckCircle2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import useMutateApplyAbiaId from "@/api/abia-id/use-mutate-apply-abia-id";
 import useGetMyAbiaIdApplications from "@/api/abia-id/use-get-my-abia-id-applications";
-import { useVerifyAbsin } from "@/api/abia-id/use-verify-absin";
 import AbsinVerification from "./components/AbsinVerification";
 import { AbiaStateIdentificationApplyRequest } from "@/api/abia-id/types";
 import useGetLocalGovernments from "@/api/lga/use-get-local-governments";
@@ -23,7 +22,6 @@ import {
 } from "@/validations/abia-id-schema";
 
 const ApplyAbiaIdPage = () => {
-  const navigate = useNavigate();
   const { mutateAsync, isPending } = useMutateApplyAbiaId();
   const [generatedAbiaId, setGeneratedAbiaId] = useState("");
   const { data: applications = [] } = useGetMyAbiaIdApplications();
@@ -78,12 +76,6 @@ const ApplyAbiaIdPage = () => {
       setGeneratedAbiaId(abiaIdNumber);
       toast.success("Application submitted successfully");
     } catch (err: any) {
-      const status = err?.response?.status;
-      if (status === 401 || status === 403) {
-        toast.error("Unauthorized. Please login again.");
-        navigate("/login", { replace: true });
-        return;
-      }
       const message =
         err?.response?.data?.message || "Failed to submit Abia ID application";
       toast.error(message);
@@ -119,9 +111,12 @@ const ApplyAbiaIdPage = () => {
                   <CheckCircle2 className="h-12 w-12 text-green-600" />
                 </div>
                 <div>
-                  <h3 className="text-xl font-bold text-gray-900">Identification Number Issued</h3>
+                  <h3 className="text-xl font-bold text-gray-900">
+                    Identification Number Issued
+                  </h3>
                   <p className="text-sm text-gray-600 mt-1">
-                    You have already applied and been issued an Abia State Identification Number.
+                    You have already applied and been issued an Abia State
+                    Identification Number.
                   </p>
                 </div>
                 <div className="px-6 py-3 bg-green-600 text-white text-2xl font-mono font-bold rounded-lg shadow-md">
@@ -161,7 +156,9 @@ const ApplyAbiaIdPage = () => {
                     </div>
                     <div>
                       <span className="text-gray-500">State of Origin:</span>{" "}
-                      <span className="text-gray-800">{profile.stateOfOrigin}</span>
+                      <span className="text-gray-800">
+                        {profile.stateOfOrigin}
+                      </span>
                     </div>
                   </div>
                 </div>

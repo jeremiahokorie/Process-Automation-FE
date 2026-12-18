@@ -1,6 +1,6 @@
 import { SubmitHandler, useForm } from "react-hook-form";
 import { Building2, MapPin, Mail, ArrowLeft } from "lucide-react";
-import { DatePickerField, TextField } from "@/components/ui/forms";
+import { DatePickerField, ReactSelect, TextField } from "@/components/ui/forms";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   BusinessRegisterInputs,
@@ -11,11 +11,14 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import { RequestMethod } from "@/types/enum";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import EventFileUpload from "@/components/upload/batch-file-upload";
 import ApplicationFee from "@/components/payment/application-fee";
 import useGoToPayment from "@/hooks/use-go-to-payment";
 import { getErrorMessage } from "@/lib/api-error";
+import useGetLgaWards from "@/api/lga/use-get-lga-wards";
+import useGetBusinessCategories from "@/api/business/use-get-business-categories";
+import LocationFields from "@/components/location/location-fields";
 
 const initialState = {
   result: {},
@@ -27,32 +30,51 @@ const initialState = {
 const BusinessRegistrationForm = () => {
   // const isEdit = false;
   const goToPayment = useGoToPayment();
-  const { mutateAsync: mutateRegBusiness, isPending } = useMutateBusiness();
-  const { control, handleSubmit, reset } = useForm<BusinessRegisterInputs>({
-    resolver: zodResolver(BusinessRegisterSchema),
-  });
+  const { mutate: mutateRegBusiness, isPending } = useMutateBusiness();
+  const { control, handleSubmit, reset, watch, setValue, setError } =
+    useForm<BusinessRegisterInputs>({
+      resolver: zodResolver(BusinessRegisterSchema),
+      defaultValues: { localGovernmentId: "", wardId: "", businessTypeId: "" },
+    });
+  const [serverError, setServerError] = useState("");
 
   const [file, setFile] = useState<any>(initialState);
   const resetFile = () => setFile(initialState);
 
-  console.log({ file });
+  const lgaId = watch("localGovernmentId");
+  const categoryId = watch("businessTypeId");
+  // The same request as the ward dropdown's, to block submitting when an LGA has no wards.
+  const { data: wards, isLoading: isWardLoading } = useGetLgaWards(
+    lgaId || undefined,
+  );
+  const {
+    data: categories,
+    isLoading: isCategoryLoading,
+    refetch: reloadCategories,
+  } = useGetBusinessCategories();
+
+  const categoryOptions = useMemo(
+    () =>
+      (categories ?? []).map(({ id, name }) => ({
+        value: String(id),
+        label: name,
+      })),
+    [categories],
+  );
+  const category = categories?.find(({ id }) => String(id) === categoryId);
+  const hasNoWards = !!lgaId && !isWardLoading && wards?.length === 0;
+
+  useEffect(() => {
+    // A category deactivated meanwhile is no longer in the reloaded list.
+    if (categories && categoryId && !category) setValue("businessTypeId", "");
+  }, [categories, category, categoryId, setValue]);
 
   const processForm: SubmitHandler<BusinessRegisterInputs> = async (data) => {
+    setServerError("");
     const requestPayload = {
       ...data,
+      businessTypeId: Number(data.businessTypeId),
     };
-
-    const formData: any = new FormData();
-    formData.append("address", requestPayload.address);
-    formData.append("businessName", requestPayload.businessName);
-    formData.append("businessNumber", requestPayload.businessNumber);
-    formData.append("dateRegistered", requestPayload.dateRegistered);
-    formData.append("email", requestPayload.email);
-    formData.append("ownerName", requestPayload.ownerName);
-    formData.append("phone", requestPayload.phone);
-    if (file.result?.path) {
-      formData.append("optionalFile", file.result);
-    }
 
     mutateRegBusiness(
       {
@@ -61,7 +83,6 @@ const BusinessRegistrationForm = () => {
       },
       {
         onSuccess: (res) => {
-          console.log({ res });
           toast.success("Business Registration", {
             description: res?.data?.message,
           });
@@ -69,9 +90,18 @@ const BusinessRegistrationForm = () => {
           goToPayment(res?.data);
         },
         onError: (err: any) => {
-          console.log({ err });
-
-          toast.error(getErrorMessage(err));
+          const message = getErrorMessage(err);
+          const status = err?.response?.status;
+          if (status === 409) {
+            // The business number is already registered.
+            setError("businessNumber", { message }, { shouldFocus: true });
+            return;
+          }
+          if (status === 400) {
+            // For example, the category is no longer offered.
+            reloadCategories();
+          }
+          setServerError(message);
         },
       },
     );
@@ -79,15 +109,14 @@ const BusinessRegistrationForm = () => {
 
   return (
     <div>
-      
       <div className="p-6 max-w-4xl mx-auto">
-         <Link
-                to="/registered-business"
-                className="flex items-center text-blue-600 hover:text-blue-800 mb-4"
-              >
-                <ArrowLeft className="h-4 w-4 mr-2" />
-                Back
-              </Link>
+        <Link
+          to="/registered-business"
+          className="flex items-center text-blue-600 hover:text-blue-800 mb-4"
+        >
+          <ArrowLeft className="h-4 w-4 mr-2" />
+          Back
+        </Link>
         <div className="mb-8">
           <h1
             className="text-2xl font-bold mb-2"
@@ -122,6 +151,32 @@ const BusinessRegistrationForm = () => {
                   placeholder="Enter your business name"
                   className="text-black"
                 />
+              </div>
+
+              <div className="col-span-2 pt-5">
+                <ReactSelect
+                  name="businessTypeId"
+                  label="Business category"
+                  control={control}
+                  options={categoryOptions}
+                  isLoading={isCategoryLoading}
+                  placeholder="Search or choose a category"
+                  inputId="businessTypeId"
+                  value={
+                    categoryOptions.find(({ value }) => value === categoryId) ??
+                    null
+                  }
+                  onChange={(option: any) =>
+                    setValue("businessTypeId", option?.value ?? "", {
+                      shouldValidate: true,
+                    })
+                  }
+                />
+                {category?.description && (
+                  <p className="mt-1 text-sm text-gray-600">
+                    {category.description}
+                  </p>
+                )}
               </div>
 
               <div className="grid md:grid-cols-2 grid-cols-1 gap-5 py-5">
@@ -174,28 +229,29 @@ const BusinessRegistrationForm = () => {
               </div>
             </div>
           </div>
-          {/* Business Address Section */}
+          {/* Location Section */}
           <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
             <h2
               className="text-lg font-semibold mb-4 flex items-center gap-2"
               style={{ color: "hsl(150, 70%, 25%)" }}
             >
               <MapPin size={18} />
-              Business Address
+              Location
             </h2>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="col-span-2">
+              <LocationFields control={control} />
+              <div className="md:col-span-2">
                 <TextField
-                  label="Address"
+                  label="Street address"
                   name="address"
                   control={control}
                   iconPosition="left"
-                  placeholder="Enter your business address"
+                  placeholder="Enter the street address"
                   className="text-black"
                 />
               </div>
-              <div className="col-span-2">
+              <div className="md:col-span-2">
                 <TextField
                   label="Email"
                   name="email"
@@ -206,17 +262,6 @@ const BusinessRegistrationForm = () => {
                   className="text-black"
                 />
               </div>
-              {/* 
-            <div>
-              <TextField
-                label="City/Town"
-                name="city"
-                control={control}
-                iconPosition="left"
-                placeholder="Enter city"
-                className="text-black"
-              />
-            </div> */}
             </div>
             <p className="mt-4 font-bold">Additional Files</p>
             <div className="col-span-2">
@@ -230,6 +275,15 @@ const BusinessRegistrationForm = () => {
 
           <ApplicationFee serviceType="COMMERCE_BUSINESS" />
 
+          {serverError && (
+            <p
+              role="alert"
+              className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+            >
+              {serverError}
+            </p>
+          )}
+
           {/* Submit Button */}
           <div className="flex justify-end">
             <Button
@@ -238,7 +292,7 @@ const BusinessRegistrationForm = () => {
               label="Submit Registration"
               onClick={handleSubmit(processForm)}
               isLoading={isPending}
-              disabled={isPending}
+              disabled={isPending || hasNoWards}
             />
             {/* <button
             type="submit"

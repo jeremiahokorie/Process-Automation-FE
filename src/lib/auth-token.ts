@@ -13,6 +13,24 @@ export function getTokenRoles(token: string): string[] {
   }
 }
 
+/** Whose token this is: the login response has no user id. */
+export function getTokenEmail(token: string): string {
+  try {
+    return (jwtDecode(token) as any).email?.toLowerCase() ?? "";
+  } catch {
+    return "";
+  }
+}
+
+/** The permissions held at sign-in; `GET /auth/me` has the current ones. */
+export function getTokenPermissions(token: string): string[] {
+  try {
+    return (jwtDecode(token) as any).permissions ?? [];
+  } catch {
+    return [];
+  }
+}
+
 export function isTokenExpired(token: string): boolean {
   try {
     const { exp } = jwtDecode(token);

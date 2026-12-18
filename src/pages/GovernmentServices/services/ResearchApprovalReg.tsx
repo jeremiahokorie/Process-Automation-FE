@@ -1,32 +1,47 @@
-import React from 'react';
-import { useForm, FormProvider } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import ApplicationFee from '@/components/payment/application-fee';
-import useGoToPayment from '@/hooks/use-go-to-payment';
-import { toast } from 'sonner';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { TextField } from '@/components/ui/forms';
-import { ResearchSchema, type ResearchInputs } from '@/validations/government-services';
-import { useRegisterResearch } from '@/api/health/hooks';
-import { Loader2, FileText, User, Building2 } from 'lucide-react';
+import { useForm, FormProvider } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import ApplicationFee from "@/components/payment/application-fee";
+import useGoToPayment from "@/hooks/use-go-to-payment";
+import useSubmitError from "@/hooks/use-submit-error";
+import LocationSection from "@/components/location/location-section";
+import { withOptionalLocation } from "@/lib/location";
+import { toast } from "sonner";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { TextField } from "@/components/ui/forms";
+import {
+  ResearchSchema,
+  type ResearchInputs,
+} from "@/validations/government-services";
+import { useRegisterResearch } from "@/api/health/hooks";
+import { Loader2, FileText, User, Building2 } from "lucide-react";
 
 const ResearchApprovalReg = () => {
   const goToPayment = useGoToPayment();
   const { mutateAsync: register, isPending } = useRegisterResearch();
 
+  const submitError = useSubmitError();
+
   const methods = useForm<ResearchInputs>({
     resolver: zodResolver(ResearchSchema),
+    defaultValues: { localGovernmentId: "", wardId: "" },
   });
 
   const onSubmit = async (data: ResearchInputs) => {
+    submitError.clear();
     try {
-      const result = await register(data);
-      toast.success('Research application submitted successfully!');
+      const result = await register(withOptionalLocation(data));
+      toast.success("Research application submitted successfully!");
       goToPayment(result);
-    } catch (error: any) {
-      const errorMessage = error.response?.data?.message || error.message || 'Submission failed. Please check your inputs.';
-      toast.error(errorMessage);
+    } catch (error) {
+      // The form keeps what was entered.
+      submitError.show(error);
     }
   };
 
@@ -34,14 +49,19 @@ const ResearchApprovalReg = () => {
     <div className="max-w-4xl mx-auto py-12 px-6">
       <Card className="shadow-xl border-t-4 border-t-purple-600">
         <CardHeader className="pb-8 text-center">
-          <CardTitle className="text-3xl font-bold text-slate-900">Research Ethical Approval</CardTitle>
+          <CardTitle className="text-3xl font-bold text-slate-900">
+            Research Ethical Approval
+          </CardTitle>
           <CardDescription className="text-lg text-slate-500">
             Submit your research project for ethical review and approval.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <FormProvider {...methods}>
-            <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-10">
+            <form
+              onSubmit={methods.handleSubmit(onSubmit)}
+              className="space-y-10"
+            >
               <div className="space-y-6">
                 <div className="flex items-center gap-2 text-purple-600 font-bold text-lg border-b pb-2">
                   <FileText size={20} />
@@ -70,6 +90,14 @@ const ResearchApprovalReg = () => {
                   />
                 </div>
               </div>
+
+              <LocationSection
+                control={methods.control}
+                headingClassName="text-purple-600"
+                description="Where the research takes place (optional)"
+                optional
+                serverError={submitError.locationError}
+              />
 
               <ApplicationFee serviceType="RESEARCH_ETHICS" />
 

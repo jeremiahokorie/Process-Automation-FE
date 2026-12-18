@@ -11,8 +11,9 @@ export const useGetEducationSummary = () => {
   });
 };
 
-export const useGetEducationRecords = (params: any) => {
+export const useGetEducationRecords = (params: any, enabled = true) => {
   return useQuery({
+    enabled,
     queryKey: ['education-records', params],
     queryFn: async () => {
       const response = await AuthHTTP.get('/api/education/schools', { params });

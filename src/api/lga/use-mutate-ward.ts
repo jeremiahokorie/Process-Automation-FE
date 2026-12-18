@@ -16,11 +16,11 @@ const useMutateWard = () => {
   return useMutation({
     mutationFn: async ({ wardId, requestMethod, requestPayload }: Props) => {
       if (requestMethod === RequestMethod.PUT) {
-        return await AuthHTTP.put(`/wards/${wardId}`, requestPayload);
+        return await AuthHTTP.put(`/wards/wards/${wardId}`, requestPayload);
       }
 
       if (requestMethod === RequestMethod.PATCH) {
-        return await AuthHTTP.delete(`/wards/${wardId}`);
+        return await AuthHTTP.delete(`/wards/wards/${wardId}`);
       }
 
       return Promise.reject(new Error("Unsupported request method"));

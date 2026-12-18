@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { HTTP } from "@/lib/http-client";
+import AuthHTTP from "@/lib/http-client";
 import { VerificationApiResponse } from "./types";
 
 export const useVerifyGlobal = (documentNumber: string) => {
@@ -7,7 +7,7 @@ export const useVerifyGlobal = (documentNumber: string) => {
     queryKey: ["verify-global", documentNumber],
     queryFn: async () => {
       if (!documentNumber) return null;
-      const res = await HTTP.get<VerificationApiResponse>(`/api/global/verify/${documentNumber}`);
+      const res = await AuthHTTP.get<VerificationApiResponse>(`/api/global/verify/${documentNumber}`);
       return res.data.data;
     },
     enabled: !!documentNumber,

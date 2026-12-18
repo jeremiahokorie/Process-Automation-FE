@@ -1,6 +1,6 @@
 const STATUS_MESSAGES: Record<number, string> = {
   402: "This application has not been paid for yet, so it cannot be reviewed.",
-  403: "Your role does not allow this action.",
+  403: "You do not have access",
   404: "Not found, or it belongs to someone else.",
   409: "This action is not possible right now.",
   502: "Paystack is unavailable right now. Please try again.",

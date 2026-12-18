@@ -11,8 +11,9 @@ export const useGetHealthSummary = () => {
   });
 };
 
-export const useGetHealthRecords = (params: any) => {
+export const useGetHealthRecords = (params: any, enabled = true) => {
   return useQuery({
+    enabled,
     queryKey: ['health-records', params],
     queryFn: async () => {
       const response = await AuthHTTP.get('/api/health/facilities', { params });

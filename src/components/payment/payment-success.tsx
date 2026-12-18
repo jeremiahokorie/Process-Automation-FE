@@ -11,11 +11,12 @@ export default function PaymentSuccess({ payment }: { payment: Payment }) {
   return (
     <PaymentPanel
       icon={<CheckCircle2 size={48} className="text-green-600" />}
-      title="Payment confirmed"
+      title="Payment received"
       description="Your application will now be reviewed."
       details={[
         { label: "Service", value: payment.serviceName },
         { label: "Amount", value: nairaFormat.format(payment.amount) },
+        { label: "Application reference", value: payment.trackingReference },
         { label: "Payment reference", value: payment.reference },
         {
           label: "Date",

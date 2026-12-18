@@ -3,20 +3,19 @@ import {
   LucideLayoutDashboard,
   Building2,
   BriefcaseBusiness,
-  Users,
   BookOpenCheck,
   Factory,
   InspectionPanel,
   ShieldCheck,
   DollarSign,
   LayoutGrid,
-  Settings,
-  Cog,
-  Briefcase,
   UserCog,
   Receipt,
+  FileText,
+  ScrollText,
+  Tags,
+  BadgeCheck,
 } from "lucide-react";
-import { BsKanban } from "react-icons/bs";
 
 const SIDENAV_ITEMS: SideNavItemGroup[] = [
   {
@@ -37,6 +36,11 @@ const SIDENAV_ITEMS: SideNavItemGroup[] = [
         path: "/payments",
         icon: <Receipt size={20} />,
       },
+      {
+        title: "My reports",
+        path: "/reports",
+        icon: <FileText size={20} />,
+      },
     ],
   },
   {
@@ -53,14 +57,29 @@ const SIDENAV_ITEMS: SideNavItemGroup[] = [
         icon: <Factory size={20} />,
       },
       {
+        title: "C of O",
+        path: "/ministries/cof0",
+        icon: <ScrollText size={20} />,
+      },
+      {
         title: "Inspection",
         path: "/inspection",
         icon: <InspectionPanel size={20} />,
       },
       {
+        title: "Permits & Licences",
+        path: "/permits",
+        icon: <BadgeCheck size={20} />,
+      },
+      {
         title: "Ward Dashboard",
         path: "/wards/dashboard",
         icon: <Building2 size={20} />,
+      },
+      {
+        title: "Reports",
+        path: "/reports",
+        icon: <FileText size={20} />,
       },
     ],
   },
@@ -81,6 +100,11 @@ const SIDENAV_ITEMS: SideNavItemGroup[] = [
         title: "LGA and Wards",
         path: "/lga-wards",
         icon: <Building2 size={20} />,
+      },
+      {
+        title: "Business Categories",
+        path: "/business-categories",
+        icon: <Tags size={20} />,
       },
       {
         title: "Revenue Management",

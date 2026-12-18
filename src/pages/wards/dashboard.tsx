@@ -1,11 +1,14 @@
 import { format } from "date-fns";
-import { useMemo, useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import useGetWardActivityReports from "@/api/ward-activity/use-get-reports";
 import useGetWardActivitySummary from "@/api/ward-activity/use-get-dashboard-summary";
 import useGetWards from "@/api/ward-activity/use-get-wards";
 import useMutateWardActivityReport from "@/api/ward-activity/use-mutate-report";
+import useGetLgaWards from "@/api/lga/use-get-lga-wards";
+import useGetLocalGovernments from "@/api/lga/use-get-local-governments";
 import useAuthStore from "@/stores/user-store";
+import { getWardFilter, getWardScope } from "./ward-scope";
 import {
   WardActivityCategory,
   WardActivityStatus,
@@ -37,49 +40,86 @@ const categoryOptions = [
   })),
 ];
 
+const PAGE_SIZE = 20;
+
 export default function WardsDashboardPage() {
-  const { role, wardId: userWardId } = useAuthStore();
+  const roles = useAuthStore((state) => state.roles);
+  const ownWardId = useAuthStore((state) => state.wardId);
+  const ownWardName = useAuthStore((state) => state.wardName);
+  const scope = getWardScope(roles, ownWardId);
+  const seesAllWards = scope.kind === "all";
+
   const [selectedWardId, setSelectedWardId] = useState("");
+  const [page, setPage] = useState(0);
   const { updateReport } = useMutateWardActivityReport();
-  const { data: summary = [], isLoading: isSummaryLoading } =
+  const { data: allSummary = [], isLoading: isSummaryLoading } =
     useGetWardActivitySummary();
   const { data: wards = [] } = useGetWards();
 
-  useEffect(() => {
-    if (role === "USER" && userWardId) {
-      setSelectedWardId(userWardId);
-    }
-  }, [role, userWardId]);
-
-  const filterForm = useForm<{ status: string; category: string }>({
-    defaultValues: {
-      status: "",
-      category: "",
-    },
+  const filterForm = useForm<{
+    status: string;
+    category: string;
+    localGovernmentId: string;
+  }>({
+    defaultValues: { status: "", category: "", localGovernmentId: "" },
   });
 
   const status = filterForm.watch("status");
   const category = filterForm.watch("category");
+  const localGovernmentId = filterForm.watch("localGovernmentId");
+  const { data: lgas = [] } = useGetLocalGovernments();
+  const { data: lgaWards = [] } = useGetLgaWards(
+    seesAllWards && localGovernmentId !== "ALL" ? localGovernmentId : undefined,
+  );
+
+  // A new local government's wards do not include the chosen one.
+  useEffect(() => setSelectedWardId(""), [localGovernmentId]);
+  const wardId = getWardFilter(scope, selectedWardId);
+  useEffect(() => setPage(0), [wardId, status, category]);
 
   const {
-    data: reports = [],
+    data,
     isLoading: isReportsLoading,
+    isFetching,
     refetch,
-  } = useGetWardActivityReports({
-    wardId: selectedWardId || undefined,
-    status: (status === "ALL" ? undefined : (status as WardActivityStatus)) || undefined,
-    category: (category === "ALL" ? undefined : (category as WardActivityCategory)) || undefined,
-  });
+  } = useGetWardActivityReports(
+    {
+      wardId,
+      status:
+        (status === "ALL" ? undefined : (status as WardActivityStatus)) ||
+        undefined,
+      category:
+        (category === "ALL" ? undefined : (category as WardActivityCategory)) ||
+        undefined,
+      page,
+      size: PAGE_SIZE,
+    },
+    scope.kind !== "unlinked",
+  );
+  const safeReports = data?.content ?? [];
+  const totalPages = Math.max(data?.totalPages ?? 1, 1);
 
-  const safeReports = Array.isArray(reports) ? reports : [];
+  const summary = useMemo(() => {
+    if (scope.kind === "ward") {
+      return allSummary.filter((item) => item.wardId === scope.wardId);
+    }
+    if (!localGovernmentId || localGovernmentId === "ALL") return allSummary;
+    const inLga = new Set(lgaWards.map((ward: any) => String(ward.id)));
+    return allSummary.filter((item) => inLga.has(item.wardId));
+  }, [allSummary, scope, localGovernmentId, lgaWards]);
 
   const wardNameMap = useMemo(() => {
     const map: Record<string, string> = {};
-    wards.forEach((w) => {
+    [...wards, ...lgaWards].forEach((w: any) => {
       map[String(w.id)] = w.name;
     });
     return map;
-  }, [wards]);
+  }, [wards, lgaWards]);
+
+  const wardOptions = [
+    { id: "", name: "All wards" },
+    ...lgaWards.map((ward: any) => ({ id: String(ward.id), name: ward.name })),
+  ];
 
   const handleStatusUpdate = async (
     id: number,
@@ -97,8 +137,17 @@ export default function WardsDashboardPage() {
     }
   };
 
-  if (role === "Representative") {
-    return null;
+  if (scope.kind === "unlinked") {
+    return (
+      <div className="p-4 md:p-6">
+        <Card>
+          <CardContent className="p-6 text-sm text-gray-600">
+            Your account is not linked to a ward, so there is no activity to
+            show. Ask a super admin to set your ward.
+          </CardContent>
+        </Card>
+      </div>
+    );
   }
 
   return (
@@ -106,22 +155,27 @@ export default function WardsDashboardPage() {
       <Card>
         <CardHeader>
           <CardTitle>Ward Activity Summary</CardTitle>
+          <p className="text-sm text-gray-500">
+            {seesAllWards
+              ? "Every ward in every local government."
+              : `Your ward only: ${ownWardName || wardNameMap[ownWardId] || ownWardId}.`}
+          </p>
         </CardHeader>
         <CardContent>
           {isSummaryLoading ? (
             <p className="text-sm text-gray-500">Loading ward summary...</p>
           ) : summary.length === 0 ? (
-            <p className="text-sm text-gray-500">No summary data available.</p>
+            <p className="text-sm text-gray-500">
+              No activity has been reported yet.
+            </p>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {summary.map((item, idx) => (
                 <button
                   key={`${item.wardId}-${idx}`}
                   type="button"
-                  onClick={() => {
-                    if (role === "USER") return;
-                    setSelectedWardId(item.wardId);
-                  }}
+                  disabled={!seesAllWards}
+                  onClick={() => setSelectedWardId(item.wardId)}
                   className={`rounded-md border p-4 text-left transition ${
                     selectedWardId === item.wardId
                       ? "border-green-600 bg-green-50"
@@ -140,7 +194,7 @@ export default function WardsDashboardPage() {
             </div>
           )}
 
-          {selectedWardId && role !== "USER" ? (
+          {seesAllWards && selectedWardId ? (
             <div className="mt-3">
               <Button
                 type="button"
@@ -158,7 +212,46 @@ export default function WardsDashboardPage() {
           <CardTitle>Activity Ledger</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:grid-cols-4">
+            {seesAllWards && (
+              <>
+                <FloatingSelectField
+                  name="localGovernmentId"
+                  label="Local Government"
+                  control={filterForm.control}
+                  options={[
+                    { id: "ALL", name: "All local governments" },
+                    ...lgas.map((lga: any) => ({ id: lga.id, name: lga.name })),
+                  ]}
+                  optionLabel="name"
+                  optionValue="id"
+                />
+                <div>
+                  <label className="mb-1 block text-sm" htmlFor="ward-filter">
+                    Ward
+                  </label>
+                  <select
+                    id="ward-filter"
+                    className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                    value={selectedWardId}
+                    disabled={!localGovernmentId || localGovernmentId === "ALL"}
+                    onChange={(e) => setSelectedWardId(e.target.value)}
+                  >
+                    {selectedWardId &&
+                      !wardOptions.some(({ id }) => id === selectedWardId) && (
+                        <option value={selectedWardId}>
+                          {wardNameMap[selectedWardId] || selectedWardId}
+                        </option>
+                      )}
+                    {wardOptions.map(({ id, name }) => (
+                      <option key={id} value={id}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </>
+            )}
             <FloatingSelectField
               name="status"
               label="Filter by Status"
@@ -181,7 +274,9 @@ export default function WardsDashboardPage() {
             <p className="text-sm text-gray-500">Loading reports...</p>
           ) : safeReports.length === 0 ? (
             <p className="text-sm text-gray-500">
-              No reports found for selected filters.
+              {status || category || wardId
+                ? "No reports match these filters."
+                : "No ward activity has been reported yet."}
             </p>
           ) : (
             <div className="overflow-x-auto">
@@ -254,6 +349,31 @@ export default function WardsDashboardPage() {
                   ))}
                 </tbody>
               </table>
+            </div>
+          )}
+          {safeReports.length > 0 && (
+            <div className="flex items-center justify-between text-sm text-gray-600">
+              <span>
+                {data?.totalElements} report
+                {data?.totalElements === 1 ? "" : "s"}. Page {page + 1} of{" "}
+                {totalPages}
+              </span>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  label="Previous"
+                  disabled={page === 0 || isFetching}
+                  onClick={() => setPage(page - 1)}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  label="Next"
+                  disabled={page + 1 >= totalPages || isFetching}
+                  onClick={() => setPage(page + 1)}
+                />
+              </div>
             </div>
           )}
         </CardContent>

@@ -3,6 +3,8 @@ import { format } from "date-fns";
 import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import useAuthStore from "@/stores/user-store";
+import { getWardFilter, getWardScope } from "./ward-scope";
 import useGetWardActivityReports from "@/api/ward-activity/use-get-reports";
 import useMutateWardActivityReport from "@/api/ward-activity/use-mutate-report";
 import {
@@ -15,7 +17,13 @@ import { DatePickerField, TextArea } from "@/components/ui/forms";
 import TextField from "@/components/ui/forms/floating-input";
 import FloatingSelectField from "@/components/ui/forms/floating-select-field";
 import { z } from "zod";
-import { Calendar, FileText, CheckCircle2, Clock, AlertCircle } from "lucide-react";
+import {
+  Calendar,
+  FileText,
+  CheckCircle2,
+  Clock,
+  AlertCircle,
+} from "lucide-react";
 
 const WardLeaderReportSchema = z.object({
   date: z.union([z.string(), z.date()]).refine((value) => {
@@ -37,10 +45,19 @@ const WardLeaderReportSchema = z.object({
 
 type WardLeaderReportInput = z.infer<typeof WardLeaderReportSchema>;
 
-const statusConfig: Record<WardActivityStatus, { className: string; icon: any }> = {
-  COMPLETED: { className: "bg-emerald-100 text-emerald-800", icon: CheckCircle2 },
+const statusConfig: Record<
+  WardActivityStatus,
+  { className: string; icon: any }
+> = {
+  COMPLETED: {
+    className: "bg-emerald-100 text-emerald-800",
+    icon: CheckCircle2,
+  },
   ONGOING: { className: "bg-blue-100 text-blue-800", icon: Clock },
-  NEEDS_ATTENTION: { className: "bg-rose-100 text-rose-800", icon: AlertCircle },
+  NEEDS_ATTENTION: {
+    className: "bg-rose-100 text-rose-800",
+    icon: AlertCircle,
+  },
 };
 
 const categoryOptions = Object.values(WardActivityCategory).map((item) => ({
@@ -55,11 +72,14 @@ const statusOptions = Object.values(WardActivityStatus).map((item) => ({
 
 export default function WardSubmitPage() {
   const { createReport } = useMutateWardActivityReport();
-  const {
-    data: reports = [],
-    isLoading,
-    refetch,
-  } = useGetWardActivityReports();
+  const scope = getWardScope(
+    useAuthStore((state) => state.roles),
+    useAuthStore((state) => state.wardId),
+  );
+  const { data, isLoading, refetch } = useGetWardActivityReports({
+    wardId: getWardFilter(scope, ""),
+    size: 50,
+  });
 
   const { control, handleSubmit, reset } = useForm<WardLeaderReportInput>({
     resolver: zodResolver(WardLeaderReportSchema),
@@ -75,10 +95,10 @@ export default function WardSubmitPage() {
 
   const sortedReports = useMemo(
     () =>
-      [...reports].sort(
+      [...(data?.content ?? [])].sort(
         (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
       ),
-    [reports],
+    [data],
   );
 
   const onSubmit = async (values: WardLeaderReportInput) => {
@@ -115,7 +135,8 @@ export default function WardSubmitPage() {
             Submit Ward Activity
           </CardTitle>
           <p className="text-slate-500 text-lg">
-            Provide a detailed report of activities, security updates, and progress within your ward.
+            Provide a detailed report of activities, security updates, and
+            progress within your ward.
           </p>
         </CardHeader>
         <CardContent>
@@ -134,7 +155,8 @@ export default function WardSubmitPage() {
                 control={control}
                 options={categoryOptions}
                 optionLabel="name"
-                optionValue="id"/>
+                optionValue="id"
+              />
               <TextField
                 name="title"
                 label="Title"
@@ -150,7 +172,7 @@ export default function WardSubmitPage() {
                 optionLabel="name"
                 optionValue="id"
               />
-            </div >
+            </div>
             <div className="space-y-4">
               <TextArea
                 name="description"
@@ -168,7 +190,7 @@ export default function WardSubmitPage() {
                 isLoading={createReport.isPending}
                 className="w-full md:w-auto px-12 py-6 text-lg font-bold bg-blue-600 hover:bg-blue-700 transition-all rounded-xl shadow-lg gap-2"
               />
-            </div >
+            </div>
           </form>
         </CardContent>
       </Card>
@@ -183,9 +205,13 @@ export default function WardSubmitPage() {
           </CardHeader>
           <CardContent className="p-0">
             {isLoading ? (
-              <div className="p-8 text-center text-sm text-gray-500">Loading reports...</div>
+              <div className="p-8 text-center text-sm text-gray-500">
+                Loading reports...
+              </div>
             ) : sortedReports.length === 0 ? (
-              <div className="p-8 text-center text-sm text-gray-500">No reports submitted yet.</div>
+              <div className="p-8 text-center text-sm text-gray-500">
+                No reports submitted yet.
+              </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm text-left">
@@ -199,20 +225,30 @@ export default function WardSubmitPage() {
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {sortedReports.map((item) => {
-                      const config = statusConfig[item.status as WardActivityStatus] || {
+                      const config = statusConfig[
+                        item.status as WardActivityStatus
+                      ] || {
                         className: "bg-slate-100 text-slate-600",
                         icon: Clock,
                       };
                       return (
-                        <tr key={item.id} className="hover:bg-slate-50/50 transition-colors">
+                        <tr
+                          key={item.id}
+                          className="hover:bg-slate-50/50 transition-colors"
+                        >
                           <td className="px-6 py-4 whitespace-nowrap text-slate-600">
-                            {item.date && !Number.isNaN(new Date(item.date).getTime())
+                            {item.date &&
+                            !Number.isNaN(new Date(item.date).getTime())
                               ? format(new Date(item.date), "dd MMM yyyy")
                               : "-"}
                           </td>
                           <td className="px-6 py-4">
-                            <div className="font-semibold text-slate-900">{item.title}</div>
-                            <div className="text-xs text-slate-500 line-clamp-1">{item.description}</div>
+                            <div className="font-semibold text-slate-900">
+                              {item.title}
+                            </div>
+                            <div className="text-xs text-slate-500 line-clamp-1">
+                              {item.description}
+                            </div>
                           </td>
                           <td className="px-6 py-4">
                             <span className="px-2 py-1 rounded-md bg-slate-100 text-slate-600 text-xs font-medium">
@@ -220,7 +256,9 @@ export default function WardSubmitPage() {
                             </span>
                           </td>
                           <td className="px-6 py-4">
-                            <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold ${config.className}`}>
+                            <div
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold ${config.className}`}
+                            >
                               <config.icon className="w-3 h-3" />
                               {item.status.replace(/_/g, " ")}
                             </div>
@@ -230,11 +268,11 @@ export default function WardSubmitPage() {
                     })}
                   </tbody>
                 </table>
-              </div >
+              </div>
             )}
           </CardContent>
         </Card>
-      </div >
-    </div >
+      </div>
+    </div>
   );
 }

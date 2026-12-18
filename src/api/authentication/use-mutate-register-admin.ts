@@ -1,30 +1,24 @@
 import { useMutation } from "@tanstack/react-query";
 import { RequestMethod } from "@/types/enum";
 import AuthHTTP from "@/lib/http-client";
+import { UserPayload } from "@/api/users/types";
 
 interface IProps {
-  requestPayload: any;
+  requestPayload: UserPayload;
   requestMethod: RequestMethod;
-  id: string;
+  id?: number;
 }
 
-const url = `/auth/register/admin`;
-
+/** Creates an admin or staff account, or edits any user's profile. */
 export default function useMutateRegisterByAmdin() {
   return useMutation({
     mutationFn: async ({ requestPayload, id, requestMethod }: IProps) => {
-      try {
-        let res: any;
-        if (requestMethod === RequestMethod.POST) {
-          res = await AuthHTTP.post(url, requestPayload);
-        }
-        if (requestMethod === RequestMethod.PUT) {
-          res = await AuthHTTP.put(`${url}/${id}`, requestPayload);
-        }
-        return res;
-      } catch (error) {
-        return Promise.reject(error);
+      if (requestMethod === RequestMethod.PUT) {
+        return AuthHTTP.put(`/auth/users/${id}`, requestPayload);
       }
+      return AuthHTTP.post(`/auth/register/admin`, requestPayload);
     },
+    // The payload holds a password, so do not keep it in the cache.
+    gcTime: 0,
   });
 }

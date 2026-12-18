@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { HTTP } from "@/lib/http-client";
+import AuthHTTP from "@/lib/http-client";
 import { VerificationApiResponse } from "./types";
 
 export const useVerifyAbsin = (abiaIdNumber: string) => {
@@ -7,7 +7,7 @@ export const useVerifyAbsin = (abiaIdNumber: string) => {
     queryKey: ["verify-absin", abiaIdNumber],
     queryFn: async () => {
       if (!abiaIdNumber) return null;
-      const res = await HTTP.get<VerificationApiResponse>(`/api/abia-id/verify/${abiaIdNumber}`);
+      const res = await AuthHTTP.get<VerificationApiResponse>(`/abia-id/verify/${abiaIdNumber}`);
       return res.data.data;
     },
     enabled: !!abiaIdNumber,

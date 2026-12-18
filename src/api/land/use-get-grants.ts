@@ -6,7 +6,7 @@ interface IParameters {
   [key: string]: any;
 }
 
-const url = `/lands/ground-rent/all`;
+const url = `/api/lands/ground-rent/all`;
 
 export default function useGetGrantRent(requestParams: IParameters = {}) {
   return useQuery({

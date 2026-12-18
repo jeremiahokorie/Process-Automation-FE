@@ -1,28 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
 import AuthHTTP from "@/lib/http-client";
 import QueryKeys from "@/api/query-keys";
+import { UsersPage } from "./types";
+
+const url = `/auth/paginated/users`;
 
 interface IParameters {
-  [key: string]: any;
+  /** Starts at 0, like the table; this endpoint counts from 1. */
+  page: number;
+  size: number;
 }
 
-//const url = `/auth/users`;
- const url = `/auth/paginated/users`;
-
-export default function useGetUsers(requestParams: IParameters = {}) {
-  return useQuery({
-    queryKey: [QueryKeys.GET_USERS, requestParams],
+export default function useGetUsers({ page, size }: IParameters) {
+  return useQuery<UsersPage>({
+    queryKey: [QueryKeys.GET_USERS, page, size],
     queryFn: async () => {
-      try {
-        const res = await AuthHTTP.get(url, {
-          params: {
-            ...requestParams,
-          },
-        });
-        return res?.data?.data;
-      } catch (error) {
-        return Promise.reject(error);
-      }
+      const res = await AuthHTTP.get(`${url}/${page + 1}/${size}`);
+      return res.data.data;
     },
   });
 }
