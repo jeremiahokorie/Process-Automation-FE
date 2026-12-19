@@ -14,6 +14,8 @@ import useRegisterUser from "@/api/authentication/use-register-user";
 import useGetLocalGovernments from "@/api/lga/use-get-local-governments";
 import useGetLgaWards from "@/api/lga/use-get-lga-wards";
 import { getErrorMessage } from "@/lib/api-error";
+import useBranding from "@/hooks/use-branding";
+import { cssUrl } from "@/lib/branding";
 import { toast } from "sonner";
 
 export default function RegistrationPage() {
@@ -33,8 +35,7 @@ export default function RegistrationPage() {
     setValue("wardId", "");
   }, [selectedLgaId, setValue]);
 
-  // State name - replace with actual state name
-  const stateName = "Abia State";
+  const { appName, tagline, logoUrl } = useBranding();
 
   const handleShowPassword = () => {
     setShowPassword(!showPassword);
@@ -61,7 +62,7 @@ export default function RegistrationPage() {
       <div className="absolute opacity-5 w-full h-full flex items-center justify-center pointer-events-none z-0">
         <div
           className="w-3/4 h-3/4 bg-contain bg-center bg-no-repeat"
-          style={{ backgroundImage: "url('/abia_logo.png')" }}
+          style={{ backgroundImage: cssUrl(logoUrl) }}
         ></div>
       </div>
 
@@ -71,13 +72,11 @@ export default function RegistrationPage() {
           <div className="flex items-center space-x-3">
             <div
               className="h-12 w-12 bg-contain bg-center bg-no-repeat"
-              style={{ backgroundImage: "url('/abia_logo.png')" }}
+              style={{ backgroundImage: cssUrl(logoUrl) }}
             ></div>
             <div>
-              <h1 className="text-xl font-bold text-white">{stateName}</h1>
-              <p className="text-green-100 text-sm">
-                Workflow Automation Portal
-              </p>
+              <h1 className="text-xl font-bold text-white">{appName}</h1>
+              <p className="text-green-100 text-sm">{tagline}</p>
             </div>
           </div>
         </div>
@@ -275,7 +274,7 @@ export default function RegistrationPage() {
               Back to login
             </Link>
             <span className="text-xs text-gray-500">
-              © {new Date().getFullYear()} {stateName}
+              © {new Date().getFullYear()} {appName}
             </span>
           </div>
         </div>

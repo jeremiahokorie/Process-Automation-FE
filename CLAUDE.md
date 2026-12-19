@@ -99,3 +99,7 @@ Use the inputs in `src/components/ui/forms`, which take React Hook Form's `contr
 Business registration requires a local government area, a ward in it, and a category from `GET /business/categories`. Admins with `SYS_CFG` manage the categories on `/business-categories`, so never hardcode them. Businesses registered earlier have `null` for all three; show "Not recorded".
 
 The business, school, lesson centre and health facility forms require an LGA and ward; research approval takes them optionally (both or neither). All use `LocationFields` / `LocationSection` from `src/components/location`, with the rules and `formatLocation` in `src/lib/location.ts`. Education and health applications made earlier have `null` location fields; lists show "—".
+
+### Branding and system settings
+
+The application name, tagline, logo and favicon come from `GET /api/settings/branding` (public), through `useBranding()`, which fills in defaults from `src/lib/branding.ts`. Don't hardcode the name or `/abia_logo.png` in pages. `BrandingEffects` keeps the tab title and favicon in step. Super admins change branding and the Paystack keys and URLs on `/system-settings`. The API never returns the saved secret key, only `secretKeySet` and `secretKeyHint`.

@@ -59,10 +59,19 @@ it("offers one kind of report", () => {
 
 it("does not decide by role name, except for super admins", () => {
   expect(menu([], "ADMIN")).toEqual([...CITIZEN_MENU, "Ward Dashboard"]);
-  expect(menu([], "SUPERADMIN")).toHaveLength(16);
+  expect(menu([], "SUPERADMIN")).toHaveLength(17);
   expect(canOpen(user(["USER_R", "ROLE_R"], "ADMIN"), "/roles")).toBe(false);
   expect(canOpen(user(["SYS_CFG"], "ADMIN"), "/revenue")).toBe(false);
   expect(canOpen(user([], "SUPERADMIN"), "/revenue")).toBe(true);
+});
+
+it("opens system settings to super admins only", () => {
+  const everything = ["SYS_CFG", "USER_R", "USER_W", "ROLE_R", "INSP_A"];
+  expect(canOpen(user(everything, "ADMIN"), "/system-settings")).toBe(false);
+  expect(canOpen(user([]), "/System-Settings")).toBe(false);
+  expect(canOpen(user([], "SUPERADMIN"), "/system-settings")).toBe(true);
+  expect(menu(everything, "ADMIN")).not.toContain("System Settings");
+  expect(menu([], "SUPERADMIN")).toContain("System Settings");
 });
 
 it("uses the rule of the most specific page", () => {

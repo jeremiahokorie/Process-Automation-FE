@@ -15,6 +15,7 @@ import {
   ScrollText,
   Tags,
   BadgeCheck,
+  Settings,
 } from "lucide-react";
 
 const SIDENAV_ITEMS: SideNavItemGroup[] = [
@@ -115,6 +116,11 @@ const SIDENAV_ITEMS: SideNavItemGroup[] = [
         title: "Roles and Permission",
         path: "/roles",
         icon: <ShieldCheck size={20} />,
+      },
+      {
+        title: "System Settings",
+        path: "/system-settings",
+        icon: <Settings size={20} />,
       },
     ],
   },

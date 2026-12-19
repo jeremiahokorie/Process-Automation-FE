@@ -20,6 +20,7 @@ import RegistrationPage from "@/pages/register";
 import Land from "@/pages/land";
 import GrandRent from "@/pages/land/GrandRent";
 import RevenueManagement from "@/pages/revenue";
+import SystemSettingsPage from "@/pages/system-settings";
 import Dashboard from "@/pages/Home";
 import StatutoryTable from "@/pages/land/allocation";
 import CertificateOfOccupancy from "@/pages/land/cof0";
@@ -173,6 +174,10 @@ const routeConfig = [
           {
             path: "/revenue",
             element: <RevenueManagement />,
+          },
+          {
+            path: "/system-settings",
+            element: <SystemSettingsPage />,
           },
           {
             path: "/apply-land/grand-rent",

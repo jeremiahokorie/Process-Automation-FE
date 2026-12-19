@@ -3,7 +3,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { PasswordField, TextField } from "@/components/ui/forms";
-import { LoginInputs, LoginSchema, LoginWithAbsinInputs, LoginWithAbsinSchema } from "@/validations/login-schema";
+import {
+  LoginInputs,
+  LoginSchema,
+  LoginWithAbsinInputs,
+  LoginWithAbsinSchema,
+} from "@/validations/login-schema";
 import { ArrowLeft, Mail, Fingerprint } from "lucide-react";
 
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -11,35 +16,33 @@ import { getPostLoginPath } from "@/lib/post-login-path";
 import useLoginUser from "@/api/authentication/use-login-user";
 import useLoginAbsin from "@/api/authentication/use-login-absin";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import useBranding from "@/hooks/use-branding";
+import { cssUrl } from "@/lib/branding";
 
 export default function Login() {
-  const stateName = "Abia State";
+  const { appName, tagline, logoUrl } = useBranding();
   const navigate = useNavigate();
   const location = useLocation();
   const [showPassword, setShowPassword] = useState(false);
 
   // Form for Email Login
-  const {
-    control: emailControl,
-    handleSubmit: emailHandleSubmit
-  } = useForm<LoginInputs>({
-    resolver: zodResolver(LoginSchema),
-    defaultValues: {
-      email: "",
-      password: "",
-    },
-  });
+  const { control: emailControl, handleSubmit: emailHandleSubmit } =
+    useForm<LoginInputs>({
+      resolver: zodResolver(LoginSchema),
+      defaultValues: {
+        email: "",
+        password: "",
+      },
+    });
 
   // Form for ABSIN Login
-  const {
-    control: absinControl,
-    handleSubmit: absinHandleSubmit
-  } = useForm<LoginWithAbsinInputs>({
-    resolver: zodResolver(LoginWithAbsinSchema),
-    defaultValues: {
-      absin: "",
-    },
-  });
+  const { control: absinControl, handleSubmit: absinHandleSubmit } =
+    useForm<LoginWithAbsinInputs>({
+      resolver: zodResolver(LoginWithAbsinSchema),
+      defaultValues: {
+        absin: "",
+      },
+    });
 
   const { mutate: loginUser, isPending: isEmailPending } = useLoginUser();
   const { mutate: loginAbsin, isPending: isAbsinPending } = useLoginAbsin();
@@ -56,7 +59,9 @@ export default function Login() {
     });
   };
 
-  const processAbsinForm: SubmitHandler<LoginWithAbsinInputs> = async (data) => {
+  const processAbsinForm: SubmitHandler<LoginWithAbsinInputs> = async (
+    data,
+  ) => {
     loginAbsin(data, {
       onSuccess: () => {
         navigate(getPostLoginPath(location), { replace: true });
@@ -72,7 +77,7 @@ export default function Login() {
       <div className="absolute opacity-5 w-full h-full flex items-center justify-center pointer-events-none z-0">
         <div
           className="w-3/4 h-3/4 bg-contain bg-center bg-no-repeat"
-          style={{ backgroundImage: "url('/abia_logo.png')" }}
+          style={{ backgroundImage: cssUrl(logoUrl) }}
         ></div>
       </div>
 
@@ -82,13 +87,11 @@ export default function Login() {
           <div className="flex items-center space-x-3">
             <div
               className="h-12 w-12 bg-contain bg-center bg-no-repeat"
-              style={{ backgroundImage: "url('/abia_logo.png')" }}
+              style={{ backgroundImage: cssUrl(logoUrl) }}
             ></div>
             <div>
-              <h1 className="text-xl font-bold text-white">{stateName}</h1>
-              <p className="text-green-100 text-sm">
-                Process Automation Portal
-              </p>
+              <h1 className="text-xl font-bold text-white">{appName}</h1>
+              <p className="text-green-100 text-sm">{tagline}</p>
             </div>
           </div>
         </div>
@@ -187,7 +190,7 @@ export default function Login() {
               Back to home
             </Link>
             <span className="text-xs text-gray-500">
-              © {new Date().getFullYear()} {stateName}
+              © {new Date().getFullYear()} {appName}
             </span>
           </div>
         </div>

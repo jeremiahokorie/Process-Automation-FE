@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { LogIn, UserPlus, ChevronRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import useBranding from "@/hooks/use-branding";
+import { cssUrl } from "@/lib/branding";
 
 export default function LandingPage() {
   const navigate = useNavigate();
   const [hoveredButton, setHoveredButton] = useState(null);
 
-  const stateName = "Abia State";
+  const { appName, tagline, logoUrl } = useBranding();
 
   return (
     <div className="relative min-h-screen flex flex-col overflow-hidden bg-gradient-to-br">
@@ -17,7 +19,7 @@ export default function LandingPage() {
       <div className="absolute opacity-5 w-full h-full flex items-center justify-center pointer-events-none z-0">
         <div
           className="w-3/4 h-3/4 bg-contain bg-center bg-no-repeat"
-          style={{ backgroundImage: "url('/abia_logo.png')" }}
+          style={{ backgroundImage: cssUrl(logoUrl) }}
         ></div>
       </div>
 
@@ -28,11 +30,11 @@ export default function LandingPage() {
           <div className="flex items-center space-x-4">
             <div
               className="h-16 w-16 bg-contain bg-center bg-no-repeat"
-              style={{ backgroundImage: "url('/abia_logo.png')" }}
+              style={{ backgroundImage: cssUrl(logoUrl) }}
             ></div>
             <div>
               <h2 className="text-lg font-semibold text-green-800">
-                {stateName}
+                {appName}
               </h2>
               <p className="text-sm text-green-600">
                 Official Government Portal
@@ -75,8 +77,7 @@ export default function LandingPage() {
             {/* Left side - welcome message */}
             <div className="w-full md:w-1/2 p-12 flex flex-col justify-center">
               <h1 className="text-4xl md:text-5xl font-bold text-green-900 mb-4">
-                Welcome to {stateName} Workflow Automation Portal(WAP)
-                
+                Welcome to {appName} {tagline}
               </h1>
               <p className="text-xl text-green-700 mb-8 max-w-lg">
                 Streamlining government services for citizens and businesses
@@ -170,8 +171,7 @@ export default function LandingPage() {
         {/* Footer */}
         <footer className="p-4 text-center text-sm text-green-700">
           <p>
-            © {new Date().getFullYear()} {stateName} Government • All Rights
-            Reserved
+            © {new Date().getFullYear()} {appName} • All Rights Reserved
           </p>
         </footer>
       </div>

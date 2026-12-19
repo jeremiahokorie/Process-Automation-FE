@@ -59,6 +59,8 @@ const PAGE_ACCESS: Record<string, Rule> = {
   "/revenue": isSuperAdmin,
   "/users": anyOf("USER_R"),
   "/roles": isSuperAdmin,
+  // Branding and the payment provider's keys.
+  "/system-settings": isSuperAdmin,
 };
 
 export function canOpen(access: Access, pathname: string): boolean {

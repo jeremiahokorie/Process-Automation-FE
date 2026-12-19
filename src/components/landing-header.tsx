@@ -1,5 +1,4 @@
 import { useState } from "react";
-import logo from "../../public/abia_logo.png";
 import { HiOutlineMenuAlt3 } from "react-icons/hi";
 import { Link, useNavigate } from "react-router-dom";
 import { Mail } from "lucide-react";
@@ -10,10 +9,12 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
+import useBranding from "@/hooks/use-branding";
 
 const LandingHeader = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const navigate = useNavigate();
+  const { logoUrl } = useBranding();
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
@@ -28,7 +29,11 @@ const LandingHeader = () => {
       <div className="lg:mt-10 md:mt-4 mt-10">
         <div className="container border rounded-3xl py-4 px-14 bg-gray-50">
           <div className="flex items-center justify-between">
-            <img src={logo} alt="logo" className="h-16 w-24" />
+            <img
+              src={logoUrl}
+              alt="logo"
+              className="h-16 w-24 object-contain"
+            />
 
             {/* Mobile Menu Icon */}
             <div

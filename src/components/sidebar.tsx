@@ -7,11 +7,15 @@ import SIDENAV_ITEMS from "@/routes/menu-list";
 import { getVisibleMenu } from "@/routes/access";
 import IdleTimerModal from "./idle-timer-modal";
 import useAccess from "@/hooks/use-access";
+import useBranding from "@/hooks/use-branding";
+import { splitAppName } from "@/lib/branding";
 
 function SideBar() {
   // const { modalIsOpen } = useGlobalProvider();
   const { toggleCollapse } = useSideBarToggle();
   const { access } = useAccess();
+  const { appName, logoUrl } = useBranding();
+  const [nameStart, nameRest] = splitAppName(appName);
   // const userEmail = localStorage.getItem("email");
   // const firstName = localStorage.getItem("firstName")!;
   // const lastName = localStorage.getItem("lastName")!;
@@ -36,14 +40,15 @@ function SideBar() {
       >
         {/* {mounted && <h2>LOGO</h2>} */}
         <div className="flex items-center gap-2">
-          <img src="/abia_logo.png" alt="logo" className="h-8 w-8" />
+          <img src={logoUrl} alt="" className="h-8 w-8 object-contain" />
           <div
             className={cn("min-w-max text-sidebar-foreground", {
               hidden: toggleCollapse,
             })}
           >
             <h3 className="text-2xl font-thin leading-5">
-              Abia<span className="font-extrabold">State </span>
+              {nameStart}
+              <span className="font-extrabold">{nameRest}</span>
             </h3>
           </div>
         </div>

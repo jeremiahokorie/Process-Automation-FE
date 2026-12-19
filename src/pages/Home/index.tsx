@@ -29,6 +29,7 @@ import {
 import useGetDashboardSummary from "@/api/dashboard/use-get-dashboard";
 import { useNavigate } from "react-router-dom";
 import useAccess from "@/hooks/use-access";
+import useBranding from "@/hooks/use-branding";
 import { motion } from "framer-motion";
 import ProcessBanner from "@/components/dashboard/ProcessBanner";
 import {
@@ -84,6 +85,7 @@ const QuickAction: React.FC<QuickActionProps> = ({
 
 export default function GovernmentDashboard() {
   const { access, isSuperAdmin, can, canOpen } = useAccess();
+  const { appName, tagline } = useBranding();
   const canViewSummary = can("DASH_ACCESS");
   // The payments report covers everyone's payments only with REPORT_GEN.
   const canViewTransactions =
@@ -173,7 +175,7 @@ export default function GovernmentDashboard() {
           >
             <DialogHeader className="p-8 pb-4 text-center">
               <DialogTitle className="text-2xl font-extrabold text-slate-900 leading-tight">
-                Welcome to Abia state Workflow automation Portal <br />
+                Welcome to {appName} {tagline} <br />
                 <span className="text-blue-600">
                   how can we help you today?
                 </span>
