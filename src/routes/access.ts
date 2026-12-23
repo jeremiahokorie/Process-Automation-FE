@@ -1,4 +1,4 @@
-import { Access, can, isSuperAdmin } from "@/lib/access";
+import { Access, can, isGlobalAdmin, isSuperAdmin } from "@/lib/access";
 import { SideNavItemGroup } from "@/types/type";
 
 type Rule = (access: Access) => boolean;
@@ -58,9 +58,16 @@ const PAGE_ACCESS: Record<string, Rule> = {
   // Fees decide what applicants pay, so only super admins change them.
   "/revenue": isSuperAdmin,
   "/users": anyOf("USER_R"),
-  "/roles": isSuperAdmin,
-  // Branding and the payment provider's keys.
-  "/system-settings": isSuperAdmin,
+  // Demand notices: staff read with DN_R and prepare, issue and serve with DN_W.
+  // Payers see their own on /my-demand-notices, which is open to everyone.
+  "/demand-notices": anyOf("DN_R", "DN_W"),
+  "/demand-notices/new": anyOf("DN_W"),
+  // Approving notices, reductions and enforcement, and deciding objections.
+  "/approvals": isSuperAdmin,
+  // Creating and changing roles and permissions, and branding and the payment
+  // provider's keys, are for global admins only.
+  "/roles": isGlobalAdmin,
+  "/system-settings": isGlobalAdmin,
 };
 
 export function canOpen(access: Access, pathname: string): boolean {
@@ -72,20 +79,43 @@ export function canOpen(access: Access, pathname: string): boolean {
   return !page || PAGE_ACCESS[page](access);
 }
 
-/** The menu groups with only the pages this user may open. */
+/**
+ * The menu groups with only the pages this user may open. `hide` leaves out
+ * pages that are open but not worth showing, such as an empty list.
+ */
 export function getVisibleMenu(
   groups: SideNavItemGroup[],
   access: Access,
+  hide: string[] = [],
 ): SideNavItemGroup[] {
   return groups
     .map((group) => ({
       ...group,
       menuList: group.menuList.filter(({ path }) =>
-        path === "/reports"
-          ? // "My reports" for applicants, "Reports" for those who see everyone's.
-            (group.title === "Users") !== can(access, "REPORT_GEN")
-          : canOpen(access, path),
+        hide.includes(path)
+          ? false
+          : path === "/reports"
+            ? // "My reports" for applicants, "Reports" for those who see everyone's.
+              (group.title === "Users") !== can(access, "REPORT_GEN")
+            : canOpen(access, path),
       ),
     }))
     .filter(({ menuList }) => menuList.length > 0);
+}
+
+/**
+ * The menu path to highlight: the longest one that is the page or a folder
+ * above it, so "/demand-notices/new" lights "New Notice", not "All Notices".
+ */
+export function findActivePath(
+  pathname: string,
+  paths: string[],
+): string | undefined {
+  const path = pathname.toLowerCase();
+  return paths
+    .filter((menuPath) => {
+      const key = menuPath.toLowerCase();
+      return path === key || path.startsWith(`${key}/`);
+    })
+    .sort((a, b) => b.length - a.length)[0];
 }

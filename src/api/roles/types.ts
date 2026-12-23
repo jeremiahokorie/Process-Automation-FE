@@ -15,6 +15,7 @@ export interface Permission {
 
 /** Roles the API refers to by value. */
 export const BUILT_IN_ROLES = [
+  "GLOBALADMIN",
   "SUPERADMIN",
   "SUPER_USER",
   "ADMIN",

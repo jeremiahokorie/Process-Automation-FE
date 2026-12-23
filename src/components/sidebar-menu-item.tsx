@@ -6,7 +6,13 @@ import { useSideBarToggle } from "@/hooks/use-sidebar-toggle";
 import { cn } from "@/lib/utils";
 import { MenuList } from "@/types/sidenav-item";
 
-export default function SideBarMenuItem({ item }: { item: MenuList }) {
+export default function SideBarMenuItem({
+  item,
+  isActive,
+}: {
+  item: MenuList & { badge?: number };
+  isActive?: boolean;
+}) {
   const { toggleCollapse, invokeToggleCollapse } = useSideBarToggle();
 
   const location = useLocation();
@@ -119,12 +125,26 @@ export default function SideBarMenuItem({ item }: { item: MenuList }) {
         <Link
           to={item.path}
           onClick={handleNavigation}
-          className={`${inactiveLink} ${pathname.includes(item.path) ? activeLink : ""}`}
+          className={`${inactiveLink} ${isActive ? activeLink : ""}`}
+          aria-current={isActive ? "page" : undefined}
         >
-          <div className="min-w-[20px]">{item.icon}</div>
+          <div className="relative min-w-[20px]">
+            {item.icon}
+            {toggleCollapse && !!item.badge && (
+              <span className="absolute -right-2 -top-2 h-2.5 w-2.5 rounded-full bg-amber-400" />
+            )}
+          </div>
           {!toggleCollapse && (
-            <span className="ml-3 font-normal leading-6 text-sm">
+            <span className="ml-3 flex-1 text-sm font-normal leading-6">
               {item.title}
+            </span>
+          )}
+          {!toggleCollapse && !!item.badge && (
+            <span
+              className="ml-2 rounded-full bg-amber-400 px-2 text-xs font-bold text-black"
+              aria-label={`${item.badge} waiting`}
+            >
+              {item.badge}
             </span>
           )}
         </Link>

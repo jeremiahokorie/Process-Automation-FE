@@ -26,6 +26,7 @@ import {
   UserInputs,
 } from "@/validations/user-schema";
 import { NewAccount } from "./account-created";
+import { TOP_ROLE_CONFIRMATIONS } from "./top-roles";
 import {
   getUserFormValues,
   toCreatePayload,
@@ -50,7 +51,7 @@ export default function UserForm({ user, onCreated, onClose }: IProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [isConfirming, setIsConfirming] = useState(false);
   const [error, setError] = useState("");
-  const { access, isSuperAdmin } = useAccess();
+  const { access, isSuperAdmin, canManageRole } = useAccess();
   const ownWard = {
     localGovernmentId: useAuthStore((state) => state.localGovernmentId),
     localGovernmentName: useAuthStore((state) => state.localGovernmentName),
@@ -74,9 +75,18 @@ export default function UserForm({ user, onCreated, onClose }: IProps) {
   };
   const roleOptions = useMemo(
     // Citizens register themselves.
-    () => toOptions(roles?.filter(({ value }) => value !== "USER")),
-    [roles],
+    // Super admins and global admins are created only by a global admin.
+    () =>
+      toOptions(
+        roles?.filter(({ value }) => value !== "USER" && canManageRole(value)),
+      ),
+    [roles, canManageRole],
   );
+
+  const confirmationFor = (roleId?: string) => {
+    const value = roles?.find(({ id }) => String(id) === roleId)?.value;
+    return value ? TOP_ROLE_CONFIRMATIONS[value] : undefined;
+  };
 
   const { control, handleSubmit, watch, setValue, getValues } =
     useForm<UserInputs>({
@@ -87,6 +97,7 @@ export default function UserForm({ user, onCreated, onClose }: IProps) {
     });
 
   const lgaId = watch("localGovernmentId");
+  const confirmation = confirmationFor(watch("roleId"));
   const hasLga = lgaId !== NO_LGA;
   const { data: lgas } = useGetLocalGovernments();
   const { data: wards } = useGetLgaWards(hasLga ? lgaId : undefined);
@@ -157,7 +168,7 @@ export default function UserForm({ user, onCreated, onClose }: IProps) {
     setError("");
     if (user) {
       update(user.id, data);
-    } else if (data.roleId === findRoleId("SUPERADMIN") && !isConfirming) {
+    } else if (confirmationFor(data.roleId) && !isConfirming) {
       setIsConfirming(true);
     } else {
       create(data);
@@ -279,13 +290,12 @@ export default function UserForm({ user, onCreated, onClose }: IProps) {
         {textField("address", "Address (optional)")}
       </div>
 
-      {isConfirming && (
+      {isConfirming && confirmation && (
         <div role="alert" className="space-y-2">
-          <p className="font-medium">Create a super admin?</p>
+          <p className="font-medium">Create a {confirmation.title}?</p>
           <p className="text-sm text-slate-600">
             {getValues("firstName")} {getValues("lastName")} (
-            {getValues("email")}) will have full control of the portal,
-            including every user, role and approval.
+            {getValues("email")}): {confirmation.detail}
           </p>
         </div>
       )}
@@ -308,8 +318,8 @@ export default function UserForm({ user, onCreated, onClose }: IProps) {
         <Button
           type="submit"
           label={
-            isConfirming
-              ? "Create super admin"
+            isConfirming && confirmation
+              ? `Create ${confirmation.title}`
               : user
                 ? "Save changes"
                 : "Create account"

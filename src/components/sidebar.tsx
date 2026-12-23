@@ -4,7 +4,10 @@ import SideBarMenuGroup from "./sidebar-menu-group";
 // import SIDENAV_ITEMS from "@/routes/menu-constant";
 import { cn } from "@/lib/utils";
 import SIDENAV_ITEMS from "@/routes/menu-list";
-import { getVisibleMenu } from "@/routes/access";
+import { findActivePath, getVisibleMenu } from "@/routes/access";
+import { useLocation } from "react-router-dom";
+import useGetDemandNoticeDashboard from "@/api/demand-notices/use-get-demand-notice-dashboard";
+import useGetMyDemandNotices from "@/api/demand-notices/use-get-my-demand-notices";
 import IdleTimerModal from "./idle-timer-modal";
 import useAccess from "@/hooks/use-access";
 import useBranding from "@/hooks/use-branding";
@@ -13,7 +16,32 @@ import { splitAppName } from "@/lib/branding";
 function SideBar() {
   // const { modalIsOpen } = useGlobalProvider();
   const { toggleCollapse } = useSideBarToggle();
-  const { access } = useAccess();
+  const { access, isSuperAdmin } = useAccess();
+  const { pathname } = useLocation();
+  // "My Demand Notices" shows only to payers who have one.
+  const { data: myNotices } = useGetMyDemandNotices({ page: 0, size: 1 });
+  const { data: noticeDashboard } = useGetDemandNoticeDashboard(isSuperAdmin);
+  const waitingDecisions = noticeDashboard
+    ? noticeDashboard.pendingApprovals +
+      noticeDashboard.pendingAdjustments +
+      noticeDashboard.pendingObjections
+    : 0;
+  const menu = getVisibleMenu(
+    SIDENAV_ITEMS,
+    access,
+    myNotices?.totalElements ? [] : ["/my-demand-notices"],
+  ).map((group) => ({
+    ...group,
+    menuList: group.menuList.map((item) =>
+      item.path === "/approvals/demand-notices"
+        ? { ...item, badge: waitingDecisions }
+        : item,
+    ),
+  }));
+  const activePath = findActivePath(
+    pathname,
+    menu.flatMap(({ menuList }) => menuList.map(({ path }) => path)),
+  );
   const { appName, logoUrl } = useBranding();
   const [nameStart, nameRest] = splitAppName(appName);
   // const userEmail = localStorage.getItem("email");
@@ -62,8 +90,12 @@ function SideBar() {
         )}
       >
         <div className="flex flex-col gap-2 px-4">
-          {getVisibleMenu(SIDENAV_ITEMS, access).map((group) => (
-            <SideBarMenuGroup key={group.title} menuGroup={group} />
+          {menu.map((group) => (
+            <SideBarMenuGroup
+              key={group.title}
+              menuGroup={group}
+              activePath={activePath}
+            />
           ))}
         </div>
       </nav>

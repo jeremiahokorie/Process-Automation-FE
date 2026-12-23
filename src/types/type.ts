@@ -8,6 +8,8 @@ export type SideNavItem = {
     icon?: JSX.Element;
     submenu?: boolean;
     subMenuItems?: SideNavItem[];
+    /** A count shown beside the title, such as decisions waiting. */
+    badge?: number;
   };
   
   export type SideNavItemGroup = {

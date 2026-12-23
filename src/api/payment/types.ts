@@ -8,7 +8,9 @@ export type ServiceType =
   | "HEALTH_FACILITY_REG"
   | "RESEARCH_ETHICS"
   | "LANDS_CUSTOMARY"
-  | "LANDS_STATUTORY";
+  | "LANDS_STATUTORY"
+  /** A demand notice payment: not an application, and it has no fee. `trackingReference` is the notice number. */
+  | "DEMAND_NOTICE";
 
 export type PaymentStatus = "UNPAID" | "PAID";
 
@@ -50,3 +52,12 @@ export interface PaymentPage {
   totalElements: number;
   number: number;
 }
+
+/** Where a payment's reference opens: the notice for demand notices, otherwise the application. */
+export const paymentTargetPath = ({
+  serviceType,
+  trackingReference,
+}: Pick<Payment, "serviceType" | "trackingReference">) =>
+  serviceType === "DEMAND_NOTICE"
+    ? `/my-demand-notices/${encodeURIComponent(trackingReference)}`
+    : `/tracking/${trackingReference}`;

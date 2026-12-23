@@ -41,7 +41,7 @@ const textColumn = (
 const UsersTable = () => {
   const queryClient = useQueryClient();
   const { onModalOpen, onEdit } = useGlobalProvider();
-  const { isSuperAdmin } = useAccess();
+  const { isSuperAdmin, canManageRole, canManageAccount } = useAccess();
   const { data: allRoles } = useGetRoles(isSuperAdmin);
   const ownEmail = getTokenEmail(useAuthStore((state) => state.token));
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>();
@@ -142,6 +142,7 @@ const UsersTable = () => {
             user={row.original}
             roles={allRoles}
             isOwnAccount={row.original.email?.toLowerCase() === ownEmail}
+            canManageRole={canManageRole}
             onRemove={(role) => setRoleToRemove({ user: row.original, role })}
           />
         ),
@@ -156,6 +157,9 @@ const UsersTable = () => {
               cell: ({ row }) => {
                 const user = row.original;
                 const name = getName(user);
+                const isOwn = user.email?.toLowerCase() === ownEmail;
+                // Only a global admin changes a super admin's or global admin's account.
+                const canManage = canManageAccount(user, isOwn);
                 const buttonProps = {
                   type: "button" as const,
                   variant: "ghost" as const,
@@ -164,16 +168,18 @@ const UsersTable = () => {
                 };
                 return (
                   <div className="flex gap-1">
-                    <Button
-                      {...buttonProps}
-                      title="Edit"
-                      aria-label={`Edit ${name}`}
-                      onClick={() =>
-                        onEdit({ data: user, entity: EntityType.USERS })
-                      }
-                    >
-                      <SquarePen size={18} className="text-blue-600" />
-                    </Button>
+                    {canManage && (
+                      <Button
+                        {...buttonProps}
+                        title="Edit"
+                        aria-label={`Edit ${name}`}
+                        onClick={() =>
+                          onEdit({ data: user, entity: EntityType.USERS })
+                        }
+                      >
+                        <SquarePen size={18} className="text-blue-600" />
+                      </Button>
+                    )}
                     <Button
                       {...buttonProps}
                       title="Assign role"
@@ -184,7 +190,7 @@ const UsersTable = () => {
                     >
                       <UserCog size={18} className="text-green-700" />
                     </Button>
-                    {user.email?.toLowerCase() !== ownEmail && (
+                    {!isOwn && canManage && (
                       <Button
                         {...buttonProps}
                         title="Delete"
@@ -201,7 +207,16 @@ const UsersTable = () => {
           ]
         : []),
     ],
-    [allRoles, isSuperAdmin, onEdit, ownEmail, pageIndex, pageSize],
+    [
+      allRoles,
+      canManageAccount,
+      canManageRole,
+      isSuperAdmin,
+      onEdit,
+      ownEmail,
+      pageIndex,
+      pageSize,
+    ],
   );
 
   return (

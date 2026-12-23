@@ -10,6 +10,10 @@ interface Options<T> {
   initialPageSize?: number;
   /** More dropdown filters, by name: what each compares with its chosen value. */
   filterBy?: Record<string, (row: T) => unknown>;
+  /** Starting values, such as filters from the page's URL. */
+  initialStatus?: string;
+  initialSearch?: string;
+  initialFilters?: Record<string, string>;
 }
 
 /**
@@ -21,14 +25,17 @@ export default function useTableFilters<T extends { status?: unknown }>({
   filterStatusLocally = true,
   initialPageSize = 10,
   filterBy,
+  initialStatus = ALL,
+  initialSearch = "",
+  initialFilters = {},
 }: Options<T>) {
   const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
     pageIndex: 0,
     pageSize: initialPageSize,
   });
-  const [status, setStatus] = useState(ALL);
-  const [search, setSearch] = useState("");
-  const [chosen, setChosen] = useState<Record<string, string>>({});
+  const [status, setStatus] = useState(initialStatus);
+  const [search, setSearch] = useState(initialSearch);
+  const [chosen, setChosen] = useState<Record<string, string>>(initialFilters);
   const setFilter = useCallback(
     (name: string, value: string) =>
       setChosen((current) => ({ ...current, [name]: value })),

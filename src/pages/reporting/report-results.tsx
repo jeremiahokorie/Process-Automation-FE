@@ -14,7 +14,15 @@ import DataTableSSR from "@/components/ui/table/datatable-ssr";
 import useFileAction from "@/hooks/use-file-action";
 import { getErrorMessage } from "@/lib/api-error";
 import { downloadFile, openFile } from "@/lib/download-utils";
-import { formatCell, formatTotal, isMoney, isStatus } from "./format-cell";
+import { Link } from "react-router-dom";
+import useAccess from "@/hooks/use-access";
+import {
+  demandNoticeRef,
+  formatCell,
+  formatTotal,
+  isMoney,
+  isStatus,
+} from "./format-cell";
 import { REPORT_SOURCES } from "./report-filters";
 
 const DOWNLOAD_URL = `/api/reporting/download`;
@@ -44,6 +52,8 @@ export default function ReportResults({ filters, isAdmin }: IProps) {
     pageSize: 20,
   });
   const { runFileAction, pendingKey } = useFileAction();
+  const { canOpen } = useAccess();
+  const staffNotices = canOpen("/demand-notices");
   const { data, isLoading, isFetching, error, refetch } = useGetReportPreview(
     filters,
     pagination.pageIndex,
@@ -63,6 +73,25 @@ export default function ReportResults({ filters, isAdmin }: IProps) {
           meta: { className: isNumeric ? "text-right" : undefined },
           cell: ({ row }) => {
             const value = row.original[index];
+            const notice = demandNoticeRef(
+              data?.columns ?? [],
+              row.original,
+              index,
+            );
+            if (notice) {
+              return (
+                <Link
+                  to={
+                    staffNotices
+                      ? `/demand-notices?search=${encodeURIComponent(notice)}`
+                      : `/my-demand-notices/${encodeURIComponent(notice)}`
+                  }
+                  className="text-blue-600 underline"
+                >
+                  {notice}
+                </Link>
+              );
+            }
             return isStatus(name) && value ? (
               <StatusBadge status={String(value)} />
             ) : (
@@ -71,7 +100,7 @@ export default function ReportResults({ filters, isAdmin }: IProps) {
           },
         };
       }),
-    [data],
+    [data, staffNotices],
   );
 
   if (error) {

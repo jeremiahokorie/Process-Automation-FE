@@ -1,0 +1,373 @@
+import React, { useMemo, useState, useEffect } from "react";
+import { format } from "date-fns";
+import { toast } from "sonner";
+import {
+  Filter,
+  Search,
+  AlertCircle,
+  CheckCircle2,
+  Clock,
+  MapPin,
+  User,
+  Calendar,
+  MoreVertical,
+  ArrowRight,
+  LayoutDashboard,
+  FileText
+} from "lucide-react";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Cell,
+} from "recharts";
+import { motion, AnimatePresence } from "framer-motion";
+
+import useGetWardActivityReports from "@/api/ward-activity/use-get-reports";
+import useGetWardActivitySummary from "@/api/ward-activity/use-get-dashboard-summary";
+import useGetWards from "@/api/ward-activity/use-get-wards";
+import useMutateWardActivityReport from "@/api/ward-activity/use-mutate-report";
+import useAuthStore from "@/stores/user-store";
+import {
+  WardActivityCategory,
+  WardActivityStatus,
+} from "@/api/ward-activity/types";
+import { Button } from "@/components/ui/button";
+import FloatingSelectField from "@/components/ui/forms/floating-select-field";
+import { useForm } from "react-hook-form";
+
+const statusColors: Record<WardActivityStatus, { bg: string; text: string; icon: any }> = {
+  COMPLETED: { bg: "bg-emerald-100", text: "text-emerald-700", icon: CheckCircle2 },
+  ONGOING: { bg: "bg-blue-100", text: "text-blue-700", icon: Clock },
+  NEEDS_ATTENTION: { bg: "bg-rose-100", text: "text-rose-700", icon: AlertCircle },
+};
+
+const statusOptions = [
+  { id: "", name: "All Statuses" },
+  ...Object.values(WardActivityStatus).map((item) => ({
+    id: item,
+    name: item.replace(/_/g, " "),
+  })),
+];
+
+const categoryOptions = [
+  { id: "", name: "All Categories" },
+  ...Object.values(WardActivityCategory).map((item) => ({
+    id: item,
+    name: item.replace(/_/g, " "),
+  })),
+];
+
+export default function WardsDashboardPage() {
+  const { role, wardId: userWardId } = useAuthStore();
+  const [selectedWardId, setSelectedWardId] = useState("");
+  const { updateReport } = useMutateWardActivityReport();
+  const { data: summary = [], isLoading: isSummaryLoading } = useGetWardActivitySummary();
+  const { data: wards = [] } = useGetWards();
+
+  useEffect(() => {
+    if (role === "USER" && userWardId) {
+      setSelectedWardId(userWardId);
+    }
+  }, [role, userWardId]);
+
+  const filterForm = useForm<{ status: string; category: string }>({
+    defaultValues: { status: "", category: "" },
+  });
+
+  const status = filterForm.watch("status");
+  const category = filterForm.watch("category");
+
+  const {
+    data: reports = [],
+    isLoading: isReportsLoading,
+    refetch,
+  } = useGetWardActivityReports({
+    wardId: selectedWardId || undefined,
+    status: (status as WardActivityStatus) || undefined,
+    category: (category as WardActivityCategory) || undefined,
+  });
+
+  const safeReports = Array.isArray(reports) ? reports : [];
+
+  const wardNameMap = useMemo(() => {
+    const map: Record<string, string> = {};
+    wards.forEach((w) => {
+      map[String(w.id)] = w.name;
+    });
+    return map;
+  }, [wards]);
+
+  const handleStatusUpdate = async (id: number, nextStatus: WardActivityStatus) => {
+    try {
+      await updateReport.mutateAsync({
+        id,
+        payload: { status: nextStatus },
+      });
+      toast.success("Report status updated");
+      refetch();
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || "Unable to update status");
+    }
+  };
+
+  const chartData = useMemo(() => {
+    return summary.map(item => ({
+      name: item.wardName,
+      reports: item.reportCount,
+      flagged: item.flaggedCount
+    }));
+  }, [summary]);
+
+  return (
+    <div className="min-h-screen bg-slate-50 p-4 md:p-8 space-y-8">
+      {/* Header Section */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-3">
+            <LayoutDashboard className="w-8 h-8 text-blue-600" />
+            Ward Activity Command Center
+          </h1>
+          <p className="text-slate-500 font-medium mt-1">
+            Monitoring and managing reports across all administrative wards.
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          <div className="bg-white px-4 py-2 rounded-2xl shadow-sm border border-slate-200 flex items-center gap-2">
+            <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+            <span className="text-sm font-semibold text-slate-600">Live System</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Analytics Overview */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Summary Chart */}
+        <div className="lg:col-span-2 bg-white rounded-3xl shadow-sm border border-slate-100 p-6">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <FileText className="w-5 h-5 text-blue-600" />
+              Ward Distribution Analytics
+            </h2>
+          </div>
+          <div className="h-[300px] w-full">
+            {isSummaryLoading ? (
+              <div className="h-full flex items-center justify-center text-slate-400">Loading analytics...</div>
+            ) : summary.length === 0 ? (
+              <div className="h-full flex items-center justify-center text-slate-400">No data available.</div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={chartData}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                  <XAxis
+                    dataKey="name"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fill: '#64748b', fontSize: 12 }}
+                  />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} />
+                  <Tooltip
+                    cursor={{ fill: '#f8fafc' }}
+                    contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)' }}
+                  />
+                  <Bar dataKey="reports" fill="#3b82f6" radius={[4, 4, 0, 0]} barSize={30} />
+                  <Bar dataKey="flagged" fill="#ef4444" radius={[4, 4, 0, 0]} barSize={30} />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
+          </div>
+        </div>
+
+        {/* Ward Selection Panel */}
+        <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-6">
+          <h2 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+            <MapPin className="w-5 h-5 text-blue-600" />
+            Ward Selector
+          </h2>
+          <div className="space-y-3 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
+            {isSummaryLoading ? (
+              <p className="text-sm text-slate-500">Loading wards...</p>
+            ) : summary.length === 0 ? (
+              <p className="text-sm text-slate-500">No wards available.</p>
+            ) : (
+              summary.map((item, idx) => (
+                <motion.button
+                  key={`${item.wardId}-${idx}`}
+                  whileHover={{ x: 5 }}
+                  onClick={() => {
+                    if (role === "USER") return;
+                    setSelectedWardId(item.wardId);
+                  }}
+                  className={`w-full flex items-center justify-between p-3 rounded-2xl border transition-all ${
+                    selectedWardId === item.wardId
+                      ? "border-blue-600 bg-blue-50 shadow-sm"
+                      : "bg-white border-slate-100 hover:bg-slate-50"
+                  }`}
+                >
+                  <div className="text-left">
+                    <p className="text-sm font-bold text-slate-900">{item.wardName}</p>
+                    <p className="text-xs text-slate-500">{item.reportCount} reports</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {item.flaggedCount > 0 && (
+                      <span className="px-2 py-1 rounded-full bg-rose-100 text-rose-600 text-[10px] font-bold">
+                        {item.flaggedCount} Alerts
+                      </span>
+                    )}
+                    <ArrowRight className={`w-4 h-4 transition-colors ${selectedWardId === item.wardId ? "text-blue-600" : "text-slate-300"}`} />
+                  </div>
+                </motion.button>
+              ))
+            )}
+          </div>
+          {selectedWardId && role !== "USER" && (
+            <div className="mt-6">
+              <Button
+                type="button"
+                label={`Reset Filter: ${wardNameMap[selectedWardId] || "Ward"}`}
+                onClick={() => setSelectedWardId("")}
+                className="w-full bg-slate-100 text-slate-600 hover:bg-slate-200 border-none"
+              />
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Reports Table Section */}
+      <div className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+        <div className="p-6 border-b border-slate-100">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+              <FileText className="w-6 h-6 text-blue-600" />
+              Activity Ledger
+            </h2>
+            <div className="flex flex-wrap gap-3">
+              <FloatingSelectField
+                name="status"
+                label="Status"
+                control={filterForm.control}
+                options={statusOptions}
+                optionLabel="name"
+                optionValue="id"
+              />
+              <FloatingSelectField
+                name="category"
+                label="Category"
+                control={filterForm.control}
+                options={categoryOptions}
+                optionLabel="name"
+                optionValue="id"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="p-6">
+          {isReportsLoading ? (
+            <div className="h-64 flex flex-col items-center justify-center space-y-3">
+              <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
+              <p className="text-slate-500 font-medium">Fetching reports...</p>
+            </div>
+          ) : safeReports.length === 0 ? (
+            <div className="h-64 flex flex-col items-center justify-center text-center space-y-3">
+              <div className="p-4 bg-slate-100 rounded-full">
+                <Search className="w-8 h-8 text-slate-400" />
+              </div>
+              <p className="text-slate-500 font-medium">No reports found matching the filters.</p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-left">
+                <thead>
+                  <tr className="text-slate-500 border-b border-slate-100">
+                    <th className="px-4 py-4 font-semibold">Date</th>
+                    <th className="px-4 py-4 font-semibold">Details</th>
+                    <th className="px-4 py-4 font-semibold">Category</th>
+                    <th className="px-4 py-4 font-semibold">Ward</th>
+                    <th className="px-4 py-4 font-semibold">Submitted By</th>
+                    <th className="px-4 py-4 font-semibold">Status</th>
+                    <th className="px-4 py-4 font-semibold text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-50">
+                  <AnimatePresence>
+                    {safeReports.map((item) => {
+                      const statusConfig = statusColors[item.status as WardActivityStatus] || {
+                        bg: "bg-slate-100",
+                        text: "text-slate-600",
+                        icon: Clock
+                      };
+                      return (
+                        <motion.tr
+                          key={item.id}
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          className="hover:bg-slate-50 transition-colors group"
+                        >
+                          <td className="px-4 py-4 whitespace-nowrap">
+                            <div className="flex items-center gap-2 text-slate-600">
+                              <Calendar className="w-4 h-4" />
+                              {item.date && !Number.isNaN(new Date(item.date).getTime())
+                                ? format(new Date(item.date), "dd MMM yyyy")
+                                : "-"}
+                            </div>
+                          </td>
+                          <td className="px-4 py-4">
+                            <div className="font-bold text-slate-900">{item.title || "-"}</div>
+                            <div className="text-xs text-slate-500 line-clamp-1 max-w-xs">{item.description || "-"}</div>
+                          </td>
+                          <td className="px-4 py-4">
+                            <span className="px-2 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-medium">
+                              {item.category ? item.category.replace(/_/g, " ") : "-"}
+                            </span>
+                          </td>
+                          <td className="px-4 py-4">
+                            <div className="flex items-center gap-1 text-slate-600">
+                              <MapPin className="w-3 h-3" />
+                              {item.wardName || "-"}
+                            </div>
+                          </td>
+                          <td className="px-4 py-4">
+                            <div className="flex items-center gap-2">
+                              <div className="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-600">
+                                {item.submittedByName?.[0] || "U"}
+                              </div>
+                              <span className="text-slate-600">{item.submittedByName || "-"}</span>
+                            </div>
+                          </td>
+                          <td className="px-4 py-4">
+                            <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold ${statusConfig.bg} ${statusConfig.text}`}>
+                              <statusConfig.icon className="w-3 h-3" />
+                              {item.status ? item.status.replace(/_/g, " ") : "UNKNOWN"}
+                            </div>
+                          </td>
+                          <td className="px-4 py-4 text-right">
+                            {item.status === WardActivityStatus.NEEDS_ATTENTION ? (
+                              <Button
+                                type="button"
+                                label="Resolve"
+                                isLoading={updateReport.isPending}
+                                onClick={() => handleStatusUpdate(item.id, WardActivityStatus.COMPLETED)}
+                                className="bg-emerald-600 text-white hover:bg-emerald-700 px-3 py-1 text-xs h-8"
+                              />
+                            ) : (
+                              <span className="text-xs text-slate-400 italic">Processed</span>
+                            )}
+                          </td>
+                        </motion.tr>
+                      );
+                    })}
+                  </AnimatePresence>
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

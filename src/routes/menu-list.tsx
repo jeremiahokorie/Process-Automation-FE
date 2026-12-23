@@ -16,6 +16,11 @@ import {
   Tags,
   BadgeCheck,
   Settings,
+  FileWarning,
+  Gauge,
+  Files,
+  FilePlus2,
+  Gavel,
 } from "lucide-react";
 
 const SIDENAV_ITEMS: SideNavItemGroup[] = [
@@ -36,6 +41,12 @@ const SIDENAV_ITEMS: SideNavItemGroup[] = [
         title: "My Payments",
         path: "/payments",
         icon: <Receipt size={20} />,
+      },
+      {
+        // Shown only to payers who have a notice; see `sidebar.tsx`.
+        title: "My Demand Notices",
+        path: "/my-demand-notices",
+        icon: <FileWarning size={20} />,
       },
       {
         title: "My reports",
@@ -81,6 +92,37 @@ const SIDENAV_ITEMS: SideNavItemGroup[] = [
         title: "Reports",
         path: "/reports",
         icon: <FileText size={20} />,
+      },
+    ],
+  },
+  {
+    title: "Demand Notices",
+    menuList: [
+      {
+        title: "Notices Dashboard",
+        path: "/demand-notices/dashboard",
+        icon: <Gauge size={20} />,
+      },
+      {
+        title: "All Notices",
+        path: "/demand-notices",
+        icon: <Files size={20} />,
+      },
+      {
+        title: "New Notice",
+        path: "/demand-notices/new",
+        icon: <FilePlus2 size={20} />,
+      },
+    ],
+  },
+  {
+    title: "Approvals",
+    menuList: [
+      {
+        // The sidebar adds the count of decisions waiting.
+        title: "Demand Notice Approvals",
+        path: "/approvals/demand-notices",
+        icon: <Gavel size={20} />,
       },
     ],
   },

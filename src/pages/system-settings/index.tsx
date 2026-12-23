@@ -2,7 +2,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import BrandingSettings from "./branding-settings";
 import PaymentSettings from "./payment-settings";
 
-/** Super admins only (see routes/access.ts): branding and payment provider settings. */
+/** Global admins only (see routes/access.ts): branding and payment provider settings. */
 export default function SystemSettingsPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-4 p-6">

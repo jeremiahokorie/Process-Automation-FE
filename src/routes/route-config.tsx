@@ -50,6 +50,13 @@ import TrackingDetailsPage from "@/pages/tracking/details";
 import PaymentSummaryPage from "@/pages/payment/summary";
 import PaymentCallbackPage from "@/pages/payment/callback";
 import PaymentHistoryPage from "@/pages/payment/history";
+import DemandNoticesPage from "@/pages/demand-notices";
+import DemandNoticeDashboardPage from "@/pages/demand-notices/dashboard";
+import DemandNoticeDetailPage from "@/pages/demand-notices/detail";
+import DemandNoticeEditorPage from "@/pages/demand-notices/editor";
+import DemandNoticeApprovalsPage from "@/pages/demand-notices/approvals";
+import MyDemandNoticesPage from "@/pages/demand-notices/my-notices";
+import MyDemandNoticePage from "@/pages/demand-notices/my-notice";
 
 // New Government Service Pages
 import HealthPage from "@/pages/Health";
@@ -126,6 +133,39 @@ const routeConfig = [
           {
             path: "/payments",
             element: <PaymentHistoryPage />,
+          },
+          // Demand notices: staff (DN_R, DN_W), approvals (super admins), payers.
+          {
+            path: "/demand-notices",
+            element: <DemandNoticesPage />,
+          },
+          {
+            path: "/demand-notices/dashboard",
+            element: <DemandNoticeDashboardPage />,
+          },
+          {
+            path: "/demand-notices/new",
+            element: <DemandNoticeEditorPage />,
+          },
+          {
+            path: "/demand-notices/:id",
+            element: <DemandNoticeDetailPage />,
+          },
+          {
+            path: "/demand-notices/:id/edit",
+            element: <DemandNoticeEditorPage />,
+          },
+          {
+            path: "/approvals/demand-notices",
+            element: <DemandNoticeApprovalsPage />,
+          },
+          {
+            path: "/my-demand-notices",
+            element: <MyDemandNoticesPage />,
+          },
+          {
+            path: "/my-demand-notices/:noticeNumber",
+            element: <MyDemandNoticePage />,
           },
           {
             path: "/dashboard",

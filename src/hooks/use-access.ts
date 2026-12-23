@@ -1,5 +1,11 @@
 import { useMemo } from "react";
-import { can, isSuperAdmin } from "@/lib/access";
+import {
+  can,
+  canManageAccount,
+  canManageRole,
+  isGlobalAdmin,
+  isSuperAdmin,
+} from "@/lib/access";
 import { canOpen } from "@/routes/access";
 import useAuthStore from "@/stores/user-store";
 
@@ -11,10 +17,17 @@ export default function useAccess() {
     const access = { roles, permissions };
     return {
       access,
-      /** For what no permission covers: final approval, and changing users and roles. */
+      /** For what no permission covers: final approval, fees, and changing users. True for global admins too. */
       isSuperAdmin: isSuperAdmin(access),
+      /** Roles and permissions, system settings, and the top admin accounts. */
+      isGlobalAdmin: isGlobalAdmin(access),
       can: (...wanted: string[]) => can(access, ...wanted),
       canOpen: (pathname: string) => canOpen(access, pathname),
+      canManageRole: (roleValue: string) => canManageRole(access, roleValue),
+      canManageAccount: (
+        target: { roles?: string[] | null },
+        isOwnAccount: boolean,
+      ) => canManageAccount(access, target, isOwnAccount),
     };
   }, [roles, permissions]);
 }

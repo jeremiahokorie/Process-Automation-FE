@@ -13,6 +13,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import useAuthStore from "@/stores/user-store";
 import { useNavigate } from "react-router-dom";
 import ProfileAvatar from "./profile-avatar";
+import { roleLabels } from "@/lib/access";
 // import Link from "next/link";
 
 export default function UserNav() {
@@ -21,6 +22,7 @@ export default function UserNav() {
   const firstName = localStorage.getItem("firstName")!;
   const lastName = localStorage.getItem("lastName")!;
   const roles = useAuthStore((state) => state.roles);
+  const labels = roleLabels(roles);
 
   return (
     <DropdownMenu>
@@ -46,7 +48,7 @@ export default function UserNav() {
               {email}
             </p> */}
             <p className="text-xs leading-none text-muted-foreground">
-              {roles.length > 1 ? "Roles" : "Role"}: {roles.join(", ")}
+              {labels.length > 1 ? "Roles" : "Role"}: {labels.join(", ")}
             </p>
           </div>
         </DropdownMenuLabel>
@@ -59,6 +61,9 @@ export default function UserNav() {
         </DropdownMenuGroup> */}
         <DropdownMenuItem onClick={() => navigate("/profile")}>
           My profile
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => navigate("/my-demand-notices")}>
+          My Demand Notices
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => navigate("/change-password")}>
           Change Password

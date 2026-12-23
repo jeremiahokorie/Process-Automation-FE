@@ -64,6 +64,8 @@ interface DataTableProps<TData, TValue> {
   /** Filters shown beside the search box. */
   toolbar?: React.ReactNode;
   searchPlaceholder?: string;
+  /** What the search box starts with, such as a search from the page's URL. */
+  initialSearch?: string;
 }
 
 export default function DataTableSSR<TData, TValue>({
@@ -89,8 +91,9 @@ export default function DataTableSSR<TData, TValue>({
   numOfSkeletonRows = 14,
   toolbar,
   searchPlaceholder = "Search...",
+  initialSearch,
 }: DataTableProps<TData, TValue>) {
-  const [globalFilter, setGlobalFilter] = useState("");
+  const [globalFilter, setGlobalFilter] = useState(initialSearch ?? "");
 
   const table = useReactTable({
     data,

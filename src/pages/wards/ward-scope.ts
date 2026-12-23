@@ -1,5 +1,5 @@
 /** These see every ward in every local government. */
-const ALL_WARDS_ROLES = ["SUPERADMIN", "ADMIN"];
+const ALL_WARDS_ROLES = ["GLOBALADMIN", "SUPERADMIN", "ADMIN"];
 /** These see only the ward their account is linked to. */
 const OWN_WARD_ROLES = ["REPRESENTATIVE", "WARD_LEADER"];
 

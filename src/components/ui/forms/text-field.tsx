@@ -51,7 +51,7 @@ export default function TextField(props: InputProps) {
   return (
     <>
       {label && (
-        <label htmlFor="username" className="input-label">
+        <label htmlFor={others.id ?? name} className="input-label">
           {label}
           {asterik && <span className="mr-[6px] text-[#DB1813]">*</span>}
         </label>

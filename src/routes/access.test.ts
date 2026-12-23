@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { canOpen, getVisibleMenu } from "./access";
+import { canOpen, findActivePath, getVisibleMenu } from "./access";
 import SIDENAV_ITEMS from "./menu-list";
 
 const CITIZEN = [
@@ -20,6 +20,7 @@ const CITIZEN_MENU = [
   "Dashboard",
   "Government Services",
   "My Payments",
+  "My Demand Notices",
   "My reports",
 ];
 
@@ -59,19 +60,51 @@ it("offers one kind of report", () => {
 
 it("does not decide by role name, except for super admins", () => {
   expect(menu([], "ADMIN")).toEqual([...CITIZEN_MENU, "Ward Dashboard"]);
-  expect(menu([], "SUPERADMIN")).toHaveLength(17);
+  expect(menu([], "SUPERADMIN")).toHaveLength(20);
+  expect(menu([], "GLOBALADMIN")).toHaveLength(22);
   expect(canOpen(user(["USER_R", "ROLE_R"], "ADMIN"), "/roles")).toBe(false);
   expect(canOpen(user(["SYS_CFG"], "ADMIN"), "/revenue")).toBe(false);
   expect(canOpen(user([], "SUPERADMIN"), "/revenue")).toBe(true);
 });
 
-it("opens system settings to super admins only", () => {
-  const everything = ["SYS_CFG", "USER_R", "USER_W", "ROLE_R", "INSP_A"];
-  expect(canOpen(user(everything, "ADMIN"), "/system-settings")).toBe(false);
+it("opens system settings and roles to global admins only", () => {
+  const everything = [
+    "SYS_CFG",
+    "USER_R",
+    "USER_W",
+    "ROLE_R",
+    "ROLE_W",
+    "INSP_A",
+  ];
+  for (const path of ["/system-settings", "/roles"]) {
+    expect(canOpen(user(everything, "ADMIN"), path)).toBe(false);
+    expect(canOpen(user(everything, "SUPERADMIN"), path)).toBe(false);
+    expect(canOpen(user([], "GLOBALADMIN"), path)).toBe(true);
+    expect(canOpen(user([], "GLOBALADMIN", "SUPERADMIN"), path)).toBe(true);
+  }
   expect(canOpen(user([]), "/System-Settings")).toBe(false);
-  expect(canOpen(user([], "SUPERADMIN"), "/system-settings")).toBe(true);
-  expect(menu(everything, "ADMIN")).not.toContain("System Settings");
-  expect(menu([], "SUPERADMIN")).toContain("System Settings");
+  expect(menu([], "SUPERADMIN")).not.toContain("System Settings");
+  expect(menu([], "SUPERADMIN")).not.toContain("Roles and Permission");
+  expect(menu([], "GLOBALADMIN")).toContain("System Settings");
+  expect(menu([], "GLOBALADMIN")).toContain("Roles and Permission");
+});
+
+it("lets a global admin alone open every super-admin page", () => {
+  const globalOnly = user([], "GLOBALADMIN");
+  for (const path of [
+    "/revenue",
+    "/users",
+    "/inspection",
+    "/permits",
+    "/wards/dashboard",
+    "/lga-wards",
+    "/mda",
+  ]) {
+    expect(canOpen(globalOnly, path)).toBe(true);
+  }
+  expect(menu([], "GLOBALADMIN")).toEqual(
+    menu([], "SUPERADMIN", "GLOBALADMIN"),
+  );
 });
 
 it("uses the rule of the most specific page", () => {
@@ -85,4 +118,72 @@ it("guards sub-paths and other spellings, but not look-alikes", () => {
   expect(canOpen(user([]), "/MDA/")).toBe(false);
   expect(canOpen(user([]), "/BASEPA/apply-permit")).toBe(false);
   expect(canOpen(user([]), "/users-guide")).toBe(true);
+});
+
+it("opens demand notices to staff with DN_R or DN_W, and preparing them to DN_W only", () => {
+  const reader = user(["DN_R"], "OFFICER");
+  const writer = user(["DN_W"], "OFFICER");
+  expect(menu(["DN_R"], "OFFICER")).toEqual([
+    ...CITIZEN_MENU,
+    "Notices Dashboard",
+    "All Notices",
+  ]);
+  expect(menu(["DN_W"], "OFFICER")).toContain("New Notice");
+  expect(canOpen(reader, "/demand-notices/12")).toBe(true);
+  expect(canOpen(reader, "/demand-notices/12/edit")).toBe(true);
+  expect(canOpen(reader, "/demand-notices/new")).toBe(false);
+  expect(canOpen(writer, "/demand-notices/new")).toBe(true);
+  // Officers prepare notices but never approve them.
+  expect(canOpen(writer, "/approvals/demand-notices")).toBe(false);
+  expect(menu(["DN_W"], "OFFICER")).not.toContain("Demand Notice Approvals");
+});
+
+it("keeps citizens out of the staff demand notice pages, but not their own", () => {
+  const citizen = user(CITIZEN);
+  expect(canOpen(citizen, "/demand-notices")).toBe(false);
+  expect(canOpen(citizen, "/demand-notices/dashboard")).toBe(false);
+  expect(canOpen(citizen, "/approvals/demand-notices")).toBe(false);
+  expect(canOpen(citizen, "/my-demand-notices")).toBe(true);
+  expect(canOpen(citizen, "/my-demand-notices/CDN-2026-000001")).toBe(true);
+});
+
+it("opens demand notice approvals to super admins and global admins", () => {
+  for (const role of ["SUPERADMIN", "GLOBALADMIN"]) {
+    expect(canOpen(user([], role), "/approvals/demand-notices")).toBe(true);
+    expect(menu([], role)).toContain("Demand Notice Approvals");
+  }
+});
+
+it("hides menu entries it is asked to", () => {
+  expect(
+    getVisibleMenu(SIDENAV_ITEMS, user(CITIZEN), [
+      "/my-demand-notices",
+    ]).flatMap(({ menuList }) => menuList.map(({ title }) => title)),
+  ).not.toContain("My Demand Notices");
+});
+
+it("highlights the most specific menu entry", () => {
+  const paths = [
+    "/dashboard",
+    "/demand-notices",
+    "/demand-notices/new",
+    "/demand-notices/dashboard",
+    "/my-demand-notices",
+    "/approvals/demand-notices",
+    "/wards/dashboard",
+  ];
+  expect(findActivePath("/demand-notices/new", paths)).toBe(
+    "/demand-notices/new",
+  );
+  expect(findActivePath("/demand-notices/12/edit", paths)).toBe(
+    "/demand-notices",
+  );
+  expect(findActivePath("/my-demand-notices/DN-2026-000001", paths)).toBe(
+    "/my-demand-notices",
+  );
+  expect(findActivePath("/approvals/demand-notices", paths)).toBe(
+    "/approvals/demand-notices",
+  );
+  expect(findActivePath("/wards/dashboard", paths)).toBe("/wards/dashboard");
+  expect(findActivePath("/tracking/TRK-1", paths)).toBeUndefined();
 });

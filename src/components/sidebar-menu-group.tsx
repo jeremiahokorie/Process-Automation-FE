@@ -4,7 +4,14 @@ import SideBarMenuItem from "./sidebar-menu-item";
 import { SideNavItemGroup } from "@/types/type";
 // import { SideNavItemGroup } from "@/types/areas";
 
-function SideBarMenuGroup({ menuGroup }: { menuGroup: SideNavItemGroup }) {
+function SideBarMenuGroup({
+  menuGroup,
+  activePath,
+}: {
+  menuGroup: SideNavItemGroup;
+  /** The one menu path to highlight. */
+  activePath?: string;
+}) {
   const { toggleCollapse } = useSideBarToggle();
 
   const menuGroupTitleSyle = classNames(
@@ -19,7 +26,13 @@ function SideBarMenuGroup({ menuGroup }: { menuGroup: SideNavItemGroup }) {
         {!toggleCollapse ? menuGroup.title : "..."}
       </h3>
       {menuGroup.menuList?.map((item: any, index: any) => {
-        return <SideBarMenuItem key={index} item={item} />;
+        return (
+          <SideBarMenuItem
+            key={index}
+            item={item}
+            isActive={item.path === activePath}
+          />
+        );
       })}
     </>
   );

@@ -30,6 +30,7 @@ import useGetDashboardSummary from "@/api/dashboard/use-get-dashboard";
 import { useNavigate } from "react-router-dom";
 import useAccess from "@/hooks/use-access";
 import useBranding from "@/hooks/use-branding";
+import { roleLabels } from "@/lib/access";
 import { motion } from "framer-motion";
 import ProcessBanner from "@/components/dashboard/ProcessBanner";
 import {
@@ -43,6 +44,8 @@ import { summariseAllApplications } from "./dashboard-stats";
 import StatCard from "./stat-card";
 import TransactionCards from "./transaction-cards";
 import UserOverview from "./user-overview";
+import { NoticeBanner, NoticePromptDialog } from "./notice-prompt";
+import usePayerNoticePrompt from "./use-payer-notice-prompt";
 
 interface QuickActionProps {
   title: string;
@@ -93,12 +96,19 @@ export default function GovernmentDashboard() {
   const { data, isLoading } = useGetDashboardSummary({}, canViewSummary);
   const [isQuickAccessOpen, setIsQuickAccessOpen] = useState(false);
   const navigate = useNavigate();
+  const noticePrompt = usePayerNoticePrompt();
 
   useEffect(() => {
     if (!canViewSummary) {
       setIsQuickAccessOpen(true);
     }
   }, [canViewSummary]);
+
+  // Notices owed come first: the services pop-up waits for them and is not
+  // stacked on top of the notice prompt.
+  useEffect(() => {
+    if (noticePrompt.open) setIsQuickAccessOpen(false);
+  }, [noticePrompt.open]);
 
   const chartData = useMemo(() => {
     if (!data) return [];
@@ -166,7 +176,15 @@ export default function GovernmentDashboard() {
 
   return (
     <div className="min-h-screen bg-slate-50/50 p-6 lg:p-10">
-      <Dialog open={isQuickAccessOpen} onOpenChange={setIsQuickAccessOpen}>
+      <NoticePromptDialog
+        notices={noticePrompt.notices}
+        open={noticePrompt.open}
+        onClose={noticePrompt.close}
+      />
+      <Dialog
+        open={isQuickAccessOpen && noticePrompt.ready && !noticePrompt.open}
+        onOpenChange={setIsQuickAccessOpen}
+      >
         <DialogContent className="max-w-2xl p-0 overflow-hidden border-none shadow-2xl">
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
@@ -268,10 +286,12 @@ export default function GovernmentDashboard() {
             </div>
             <div className="bg-blue-600 text-white px-4 py-2 rounded-2xl shadow-md text-sm font-bold flex items-center">
               <ShieldCheck className="w-4 h-4 mr-2" />
-              {access.roles.join(", ")}
+              {roleLabels(access.roles).join(", ")}
             </div>
           </div>
         </header>
+
+        <NoticeBanner notices={noticePrompt.notices} />
 
         <ProcessBanner />
 

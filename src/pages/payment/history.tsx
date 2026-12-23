@@ -7,7 +7,7 @@ import {
 import { format } from "date-fns";
 import { Link } from "react-router-dom";
 import useGetMyPayments from "@/api/payment/use-get-my-payments";
-import { Payment } from "@/api/payment/types";
+import { Payment, paymentTargetPath } from "@/api/payment/types";
 import PaymentStatusBadge from "@/components/payment/payment-status-badge";
 import { Button } from "@/components/ui/button";
 import DataTableSSR from "@/components/ui/table/datatable-ssr";
@@ -23,10 +23,10 @@ const columns: ColumnDef<Payment>[] = [
   { accessorKey: "serviceName", header: "Service" },
   {
     accessorKey: "trackingReference",
-    header: "Application",
+    header: "Application or notice",
     cell: ({ row }) => (
       <Link
-        to={`/tracking/${row.original.trackingReference}`}
+        to={paymentTargetPath(row.original)}
         className="text-blue-600 underline"
       >
         {row.original.trackingReference}

@@ -39,7 +39,8 @@ Code is organised by domain across parallel folders: `src/api/<domain>` (TanStac
 - Some API builds answer 403, not 401, when a token has expired, so the interceptor checks the token's `exp` as well. Login returns no refresh token, so an expired session goes to `/login`. `getPostLoginPath` sends users back only to `/payment/*` and `/reports` URLs; everyone else goes to `/dashboard`.
 - `mustChangePassword` (from login, or a 403 with `code: "PASSWORD_CHANGE_REQUIRED"`) is kept in the store. While it is set, `ProtectedRoute` sends every page to `/new-password`, because the API refuses everything else.
 - Users edit their own profile on `/profile` (the same `UserForm` as Manage Users). A ward leader or representative who is not a super admin sees their local government and ward read-only, and the update still sends the current ids from the store; the API returns 403 if they change.
-- Access follows **permissions, not role names**: `useAccess()` gives `can('INSP_R', ...)` (any one of them; super admins hold all), `canOpen(path)` and `isSuperAdmin`, the latter only for every approval (Inspection and Certificate of Occupancy), fees (`/revenue`), and changing users and roles. Officers may still review and reject. The store's `roles` and `permissions` start from the token, then `useGetMe()` replaces them from `GET /auth/me` on page load and the interceptor does so after a 403. A 403 does not sign the user out.
+- Access follows **permissions, not role names**: `useAccess()` gives `can('INSP_R', ...)` (any one of them; super admins hold all), `canOpen(path)` and `isSuperAdmin`, the latter only for every approval (Inspection and Certificate of Occupancy), fees (`/revenue`), and changing users.
+- `GLOBALADMIN` is above `SUPERADMIN`, and `isSuperAdmin` is true for it too, even without `SUPERADMIN` in its roles. Only `isGlobalAdmin` opens Roles and Permission and System Settings, gives or removes the two top roles (`canManageRole`), and edits or deletes a top admin's account (`canManageAccount`). Show roles with `roleLabels`, which lists a global admin who also keeps `SUPERADMIN` as "Global Admin" only. Officers may still review and reject. The store's `roles` and `permissions` start from the token, then `useGetMe()` replaces them from `GET /auth/me` on page load and the interceptor does so after a 403. A 403 does not sign the user out.
 
 ### Routes and role access
 
@@ -76,6 +77,15 @@ Most list endpoints take only `page` and `size`, with no search or status filter
 - Permits for every type open through `useViewPermit()`.
 - Use `getErrorMessage()` from `src/lib/api-error.ts` to show API errors.
 
+### Demand notices
+
+Bills to a payer for liabilities, each with its legal basis; `CONSOLIDATED` (a CDN) bundles several MDAs or revenue items. Staff pages are `/demand-notices/*` (`DN_R` reads, `DN_W` prepares), decisions are on `/approvals/demand-notices` (super admins), and payers use `/my-demand-notices/:noticeNumber`.
+
+- Buttons come from the notice's `actions` array, never from the status. After a step, show the notice the API returns (`use-notice-step.ts`); don't predict the next status.
+- Nobody decides on their own work. The UI disables Approve and Reject when `createdBy`, a `SUBMITTED` history entry or `requestedBy` matches the signed-in user's name (`isOwnWork`); the API refuses with 403 anyway.
+- Payments use the application Paystack flow. The callback sends `serviceType === "DEMAND_NOTICE"` back to the notice; there `trackingReference` is the notice number.
+- Rules, labels, limits and the enforcement blocker messages are in `src/lib/demand-notices.ts`, and the schemas are in `src/validations/demand-notice-schema.ts`.
+
 ### Files and reports
 
 - Fetch every PDF, spreadsheet or CSV with `openFile` / `downloadFile` from `src/lib/download-utils.ts`, run through `useFileAction()`. The API needs the auth header, so plain links and `window.open(apiUrl)` fail.
@@ -102,4 +112,4 @@ The business, school, lesson centre and health facility forms require an LGA and
 
 ### Branding and system settings
 
-The application name, tagline, logo and favicon come from `GET /api/settings/branding` (public), through `useBranding()`, which fills in defaults from `src/lib/branding.ts`. Don't hardcode the name or `/abia_logo.png` in pages. `BrandingEffects` keeps the tab title and favicon in step. Super admins change branding and the Paystack keys and URLs on `/system-settings`. The API never returns the saved secret key, only `secretKeySet` and `secretKeyHint`.
+The application name, tagline, logo and favicon come from `GET /api/settings/branding` (public), through `useBranding()`, which fills in defaults from `src/lib/branding.ts`. Don't hardcode the name or `/abia_logo.png` in pages. `BrandingEffects` keeps the tab title and favicon in step. Global admins change branding and the Paystack keys and URLs on `/system-settings`. The API never returns the saved secret key, only `secretKeySet` and `secretKeyHint`.

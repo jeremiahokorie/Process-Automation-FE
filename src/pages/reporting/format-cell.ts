@@ -28,3 +28,20 @@ export function formatCell(column: string, value: ReportCell): string {
   }
   return String(value);
 }
+
+/**
+ * The notice number in a payments report row for a demand notice, when this
+ * cell is its "Application" column, so the cell can link to the notice.
+ */
+export function demandNoticeRef(
+  columns: string[],
+  row: ReportCell[],
+  index: number,
+): string | undefined {
+  if (columns[index] !== "Application") return undefined;
+  const service = row[columns.indexOf("Service")];
+  const value = row[index];
+  return service === "Demand Notice" && typeof value === "string" && value
+    ? value
+    : undefined;
+}

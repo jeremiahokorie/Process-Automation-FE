@@ -11,6 +11,7 @@ import { refreshAccess } from "@/lib/http-client";
 import { RequestMethod } from "@/types/enum";
 import { RoleInputs, RoleSchema } from "@/validations/role-schema";
 import { BUILT_IN_ROLES, Role } from "@/api/roles/types";
+import { isTopRole } from "@/lib/access";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   ColumnDef,
@@ -191,6 +192,8 @@ const Roles = () => {
   const permissionsError = roleForm.formState.errors.permissions;
   const isBuiltIn =
     !!selectedRole && BUILT_IN_ROLES.includes(selectedRole.value);
+  // The server sets these roles' permissions, so they are shown read only.
+  const hasAllPermissions = !!selectedRole && isTopRole(selectedRole.value);
 
   return (
     <div className="space-y-6">
@@ -234,9 +237,11 @@ const Roles = () => {
 
           <fieldset className="space-y-3">
             <legend className="text-sm font-medium">Permissions</legend>
-            {selectedRole?.value === "SUPERADMIN" && (
+            {hasAllPermissions && (
               <p className="text-xs text-slate-500">
-                A super admin always has every permission.
+                {selectedRole?.value === "GLOBALADMIN"
+                  ? "A global admin always has every permission."
+                  : "The server decides a super admin's permissions."}
               </p>
             )}
             {permissionsLoading && (
@@ -249,7 +254,7 @@ const Roles = () => {
                   title={title}
                   name="permissions"
                   control={roleForm.control}
-                  disabled={selectedRole?.value === "SUPERADMIN"}
+                  disabled={hasAllPermissions}
                   options={group.map(({ id, name, value }) => ({
                     value: String(id),
                     label: `${name} (${value})`,

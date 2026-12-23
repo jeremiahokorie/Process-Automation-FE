@@ -9,12 +9,14 @@ import useAssignRole from "@/api/users/use-assign-role";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/forms";
 import Modal from "@/components/ui/modal";
+import useAccess from "@/hooks/use-access";
 import useGlobalProvider from "@/hooks/use-global-provider";
 import { getErrorMessage } from "@/lib/api-error";
 import { getTokenEmail } from "@/lib/auth-token";
 import { refreshAccess } from "@/lib/http-client";
 import useAuthStore from "@/stores/user-store";
 import { EntityType } from "@/types/enum";
+import { TOP_ROLE_CONFIRMATIONS } from "./top-roles";
 
 interface IProps {
   user: User;
@@ -25,24 +27,25 @@ function AssignRoleForm({ user, onClose }: IProps) {
   const queryClient = useQueryClient();
   const ownEmail = getTokenEmail(useAuthStore((state) => state.token));
   const { data: roles } = useGetRoles();
+  const { canManageRole } = useAccess();
   const { mutate: assignRole, isPending, error } = useAssignRole();
   const { control, handleSubmit, watch } = useForm({
     defaultValues: { roleId: "" },
   });
 
   const options = (roles ?? [])
-    .filter(({ value }) => !user.roles?.includes(value))
+    .filter(({ value }) => !user.roles?.includes(value) && canManageRole(value))
     .map(({ id, name }) => ({ value: String(id), label: name }));
   const roleId = watch("roleId");
-  const isSuperAdminRole =
-    roles?.find(({ id }) => String(id) === roleId)?.value === "SUPERADMIN";
+  const chosen = roles?.find(({ id }) => String(id) === roleId)?.value;
+  const confirmation = chosen ? TOP_ROLE_CONFIRMATIONS[chosen] : undefined;
 
   // Asking again is only for the role that was chosen when they confirmed.
   const [isConfirming, setIsConfirming] = useState(false);
   useEffect(() => setIsConfirming(false), [roleId]);
 
   const processForm = () => {
-    if (isSuperAdminRole && !isConfirming) {
+    if (confirmation && !isConfirming) {
       setIsConfirming(true);
       return;
     }
@@ -78,10 +81,12 @@ function AssignRoleForm({ user, onClose }: IProps) {
           placeholder="Choose a role"
         />
       </div>
-      {isConfirming && (
+      {isConfirming && confirmation && (
         <p role="alert" className="text-sm text-amber-700">
-          <strong>Make {user.email} a super admin?</strong> This gives them full
-          control of the portal, including every user, role and approval.
+          <strong>
+            Make {user.email} a {confirmation.title}?
+          </strong>{" "}
+          {confirmation.detail}
         </p>
       )}
       {error && (
@@ -99,7 +104,11 @@ function AssignRoleForm({ user, onClose }: IProps) {
         />
         <Button
           type="submit"
-          label={isConfirming ? "Make super admin" : "Assign role"}
+          label={
+            isConfirming && confirmation
+              ? `Make ${confirmation.title}`
+              : "Assign role"
+          }
           className="bg-green-700 text-white hover:bg-green-700"
           isLoading={isPending}
           disabled={isPending || !roleId}
