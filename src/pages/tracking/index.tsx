@@ -30,6 +30,8 @@ import PermitActions from "@/components/tracking/permit-actions";
 import UnpaidActions from "@/components/payment/unpaid-actions";
 import DescriptionText from "@/components/declaration/description-text";
 import StatusBadge from "@/components/status-badge";
+import { ApplicationProgressBar } from "@/components/tracking/application-progress";
+import { applicationProgress } from "@/lib/application-progress";
 
 const STATUS_FILTERS = [
   { id: "ALL", label: "All" },
@@ -197,7 +199,7 @@ const TrackingPage = () => {
                   <SelectContent>
                     <SelectItem value="all">All Services</SelectItem>
                     <SelectItem value="permit">Building Permit</SelectItem>
-                    <SelectItem value="id">Abia ID</SelectItem>
+                    <SelectItem value="id">Wap ID</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -295,8 +297,13 @@ const TrackingPage = () => {
                     <div className="col-span-1 text-sm text-slate-500">
                       {app.updatedAt}
                     </div>
-                    <div className="col-span-1 flex justify-center">
+                    <div className="col-span-1 flex flex-col items-center gap-1.5">
                       <StatusBadge status={app.status} />
+                      <div className="w-full max-w-[9rem]">
+                        <ApplicationProgressBar
+                          progress={applicationProgress(app)}
+                        />
+                      </div>
                     </div>
                     <div className="col-span-1 flex justify-center">
                       <PaymentStatusBadge status={app.paymentStatus} />

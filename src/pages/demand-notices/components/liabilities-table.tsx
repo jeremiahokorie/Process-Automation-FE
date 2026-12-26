@@ -9,7 +9,7 @@ export default function LiabilitiesTable({ notice }: { notice: DemandNotice }) {
   const paid = notice.lines.reduce((sum, line) => sum + line.paid, 0);
   return (
     <div className="overflow-x-auto rounded-md border">
-      <table className="w-full min-w-[900px] text-sm [&_td.text-right]:whitespace-nowrap">
+      <table className="w-full min-w-[820px] text-sm [&_td.text-right]:whitespace-nowrap">
         <caption className="sr-only">Liabilities</caption>
         <thead className="bg-slate-50 text-left text-xs uppercase text-slate-600">
           <tr>
@@ -46,7 +46,7 @@ export default function LiabilitiesTable({ notice }: { notice: DemandNotice }) {
           {notice.lines.map((line) => (
             <tr key={line.lineNo} className="align-top">
               <td className="p-2">{line.lineNo}</td>
-              <td className="min-w-64 max-w-80 p-2">
+              <td className="min-w-44 max-w-64 p-2">
                 <p className="font-medium">{line.mdaName}</p>
                 <p className="text-xs text-slate-600">
                   {line.revenueHeadName}{" "}

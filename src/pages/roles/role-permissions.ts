@@ -6,8 +6,9 @@ const byName = (a: Permission, b: Permission) =>
 
 /** The role's permissions, by name. Top roles have every permission. */
 export const permissionsOf = (role: Role, permissions: Permission[]) =>
+  // Copied before sorting: `permissions` is the cached API response.
   (isTopRole(role.value)
-    ? permissions
+    ? [...permissions]
     : permissions.filter(({ id }) => role.permissionIds?.includes(id))
   ).sort(byName);
 

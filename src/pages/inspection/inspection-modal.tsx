@@ -21,6 +21,10 @@ import { Inspection, InspectionStatusPayload } from "@/api/inspection/types";
 import QueryKeys from "@/api/query-keys";
 import PaymentStatusBadge from "@/components/payment/payment-status-badge";
 import DescriptionText from "@/components/declaration/description-text";
+import {
+  OverriddenBadge,
+  OverrideDetails,
+} from "@/components/approval/override-info";
 import useAccess from "@/hooks/use-access";
 import { getReviewOptions } from "./review-options";
 import {
@@ -135,6 +139,12 @@ export default function InspectionModal({
               <DescriptionText value={selectedInspection?.description} />
             </div>
           </div>
+          {selectedInspection && (
+            <>
+              <OverriddenBadge inspection={selectedInspection} />
+              <OverrideDetails inspection={selectedInspection} />
+            </>
+          )}
           {isUnpaid && (
             <p className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-700">
               <strong>Awaiting payment.</strong> This application can be

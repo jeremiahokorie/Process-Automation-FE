@@ -21,6 +21,7 @@ import {
   Files,
   FilePlus2,
   Gavel,
+  Hourglass,
 } from "lucide-react";
 
 const SIDENAV_ITEMS: SideNavItemGroup[] = [
@@ -123,6 +124,12 @@ const SIDENAV_ITEMS: SideNavItemGroup[] = [
         title: "Demand Notice Approvals",
         path: "/approvals/demand-notices",
         icon: <Gavel size={20} />,
+      },
+      {
+        // Global admins; the sidebar adds the number waiting.
+        title: "Pending approvals",
+        path: "/approvals/pending",
+        icon: <Hourglass size={20} />,
       },
     ],
   },

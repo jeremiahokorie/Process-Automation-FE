@@ -44,6 +44,7 @@ import { summariseAllApplications } from "./dashboard-stats";
 import StatCard from "./stat-card";
 import TransactionCards from "./transaction-cards";
 import UserOverview from "./user-overview";
+import PendingApprovalsCard from "./pending-approvals-card";
 import { NoticeBanner, NoticePromptDialog } from "./notice-prompt";
 import usePayerNoticePrompt from "./use-payer-notice-prompt";
 
@@ -87,7 +88,7 @@ const QuickAction: React.FC<QuickActionProps> = ({
 };
 
 export default function GovernmentDashboard() {
-  const { access, isSuperAdmin, can, canOpen } = useAccess();
+  const { access, isSuperAdmin, isGlobalAdmin, can, canOpen } = useAccess();
   const { appName, tagline } = useBranding();
   const canViewSummary = can("DASH_ACCESS");
   // The payments report covers everyone's payments only with REPORT_GEN.
@@ -296,6 +297,8 @@ export default function GovernmentDashboard() {
         <ProcessBanner />
 
         {canViewTransactions && <TransactionCards />}
+
+        {isGlobalAdmin && <PendingApprovalsCard />}
 
         {/* KPI Grid */}
         {canViewSummary && (

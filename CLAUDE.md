@@ -73,7 +73,7 @@ Most list endpoints take only `page` and `size`, with no search or status filter
 - Flow: submit a form, `/payment/:trackingReference` (summary), Paystack, `/payment/callback`. After a successful submission, forms call `useGoToPayment()` with the response body; `usePayNow()` starts or resumes a payment.
 - Only the API decides whether something is paid. Never send an amount with an application, and never treat the redirect from Paystack as proof.
 - `paymentStatus: null` means no online payment is needed, so it is neither paid nor unpaid.
-- Every paid application type is reviewed and approved on `/inspection` with `PUT /inspection/{id}/status`. Other tables link there with `ReviewLink`. Only super admins may approve.
+- Every paid application type is reviewed and approved on `/inspection` with `PUT /inspection/{id}/status`. `/inspection/:id/review` is the summary officers read before deciding: every submitted field, the documents and the history, from `GET /inspection/{id}/review`. On a server without that endpoint (404), it shows only what the review list has. Other tables link there with `ReviewLink`. Only super admins may approve.
 - Permits for every type open through `useViewPermit()`.
 - Use `getErrorMessage()` from `src/lib/api-error.ts` to show API errors.
 
@@ -90,9 +90,12 @@ Bills to a payer for liabilities, each with its legal basis; `CONSOLIDATED` (a C
 
 - Fetch every PDF, spreadsheet or CSV with `openFile` / `downloadFile` from `src/lib/download-utils.ts`, run through `useFileAction()`. The API needs the auth header, so plain links and `window.open(apiUrl)` fail.
 - `permitAvailable` from the tracking endpoints decides whether a permit is offered (`PermitActions`), not the status.
+- The tracking details response has no `timeline`. The applicant's stages (submitted, payment, documents reviewed, inspection completed, permit issued) are worked out in `src/lib/application-progress.ts` from `status`, `currentStage`, `paymentStatus`, the permit fields and `history`. The list has no history, so it never guesses where a rejection happened.
+- "Pending on" for global admins (`pendingOn` in `src/lib/approval-pipeline.ts`) is the officer in `assignedTo` while under review. Otherwise it is everyone whose role grants `INSP_W` or `INSP_A`, or the super and global admins for final approval: the API assigns no one.
 - `/permits` lists every issued permit from `GET /api/permits`. Officers (`INSP_W`/`INSP_A`) flag one; only super admins dismiss flags, suspend, reinstate or revoke, and revoking is final. Tracking responses carry `permitStatus` and `permitStatusReason` so applicants see why their permit was withdrawn.
 - `/reports` is one page for everyone. The API decides whose records are included; `can('REPORT_GEN')` only picks the menu entry, sources and filters. Sources and their statuses are in `src/pages/reporting/report-filters.ts`.
 - The report URL holds the last generated filters, and downloads use those, not the unsaved form.
+- Global admins decide paid, undecided applications on `/approvals/pending` (`src/pages/pending-approvals`). The list, its order and the counts come from `GET /inspection/pending-approval` and `/summary`, so don't filter or sort again. An override is `POST /inspection/{id}/override` with a decision and a reason, in one step without officer review, and it exists only on that page: don't add it to `PUT /inspection/{id}/status`. Waiting time is `stageEnteredAt`, falling back to `createdAt`, and a request is flagged after `DELAY_DAYS` (`src/lib/approval-pipeline.ts`). Staff views show `OverriddenBadge` and `OverrideDetails` from `src/components/approval/override-info.tsx`.
 - The dashboard has no payments endpoint of its own. Its transaction totals (today, this month, all time) are the `PAYMENTS` report preview's "Total received" for each date range, shown only to super admins and admins with `REPORT_GEN`, because without it the API counts only the user's own payments. A citizen's application counts come from `GET /api/tracking/summary` (`statusCounts`).
 
 ### API hook conventions
@@ -105,6 +108,8 @@ Bills to a payer for liabilities, each with its legal basis; `CONSOLIDATED` (a C
 ### Forms
 
 Use the inputs in `src/components/ui/forms`, which take React Hook Form's `control` and `name`. Schemas use Zod; Yup is installed but unused.
+
+React Hook Form 7.54's `useForm()` returns a new object whenever the form state changes. Never list that whole object in an effect's dependencies: list its functions (`reset`, `setValue`, `control`) instead. An effect that calls `reset()` with the form object as a dependency re-renders without end and freezes the page.
 
 Every application form ends, just above its submit button, with `<ApplicationDeclaration control={control} />` (`src/components/declaration`): a required description and the declaration checkbox. Spread `declarationFields` (`src/validations/declaration-schema.ts`) into the schema and `DECLARATION_DEFAULTS` into `defaultValues`. Disable submit until `useGetDeclaration()` succeeds, since the text comes from `GET /api/declaration`, and call `showDeclarationError(err, setError)` on a failed submit. JSON bodies carry `description` and `declarationAccepted`; multipart forms add them with `appendDeclaration`. Show a saved description with `DescriptionText`, which shows "Not provided" for older applications.
 

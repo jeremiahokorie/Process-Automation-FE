@@ -64,6 +64,8 @@ const PAGE_ACCESS: Record<string, Rule> = {
   "/demand-notices/new": anyOf("DN_W"),
   // Approving notices, reductions and enforcement, and deciding objections.
   "/approvals": isSuperAdmin,
+  // Paid applications waiting for a decision, and the one-step override.
+  "/approvals/pending": isGlobalAdmin,
   // Creating and changing roles and permissions, and branding and the payment
   // provider's keys, are for global admins only.
   "/roles": isGlobalAdmin,

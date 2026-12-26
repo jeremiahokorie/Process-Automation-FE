@@ -4,13 +4,14 @@ import {
   PaginationState,
   VisibilityState,
 } from "@tanstack/react-table";
-import { View } from "lucide-react";
+import { FileSearch, View } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import useGetInspection from "@/api/inspection/use-get-inspectation";
 import { format } from "date-fns";
-import { ApprovalStatus } from "@/lib/constants";
 import InspectionModal from "./inspection-modal";
+import { OverriddenBadge } from "@/components/approval/override-info";
+import StatusText from "@/components/ui/table/status-text";
 import { Inspection } from "@/api/inspection/types";
 import PaymentStatusBadge from "@/components/payment/payment-status-badge";
 import { Button } from "@/components/ui/button";
@@ -172,24 +173,12 @@ const InspectionTable = () => {
       {
         accessorKey: "status",
         header: "Status",
-        cell: ({ row }) =>
-          row.original.status === ApprovalStatus.approved ? (
-            <span style={{ color: "#10B981" }}>APPROVED</span>
-          ) : row.original.status === ApprovalStatus.pending ? (
-            <span style={{ color: "#FFA500" }}>PENDING</span>
-          ) : row.original.status === ApprovalStatus.rejected ? (
-            <span style={{ color: "#EF4444" }}>REJECTED</span>
-          ) : row.original.status === ApprovalStatus.under_review ? (
-            <span style={{ color: "#3B82F6" }}>UNDER REVIEW</span>
-          ) : row.original.status === ApprovalStatus.cancelled ? (
-            <span style={{ color: "#6B7280" }}>CANCELLED</span>
-          ) : row.original.status === ApprovalStatus.reviewed ? (
-            <span style={{ color: "#7C3AED" }}>REVIEWED</span>
-          ) : row.original.status === ApprovalStatus.verified ? (
-            <span style={{ color: "#047857" }}>VERIFIED</span>
-          ) : (
-            ""
-          ),
+        cell: ({ row }) => (
+          <div className="flex flex-col items-start gap-1">
+            <StatusText status={row.original.status} />
+            <OverriddenBadge inspection={row.original} />
+          </div>
+        ),
       },
       {
         accessorKey: "paymentStatus",
@@ -209,13 +198,24 @@ const InspectionTable = () => {
         id: "action",
         cell: ({ row }) => {
           return (
-            <button
-              type="button"
-              aria-label={`Open ${row.original.applicantName}`}
-              onClick={() => handleApprovalModal(row.original)}
-            >
-              <View color="green" size={20} className="text-royal" />
-            </button>
+            <div className="flex items-center gap-3">
+              <Link
+                to={`/inspection/${row.original.id}/review`}
+                aria-label={`Summary of ${row.original.applicantName}'s application`}
+                title="Review everything submitted"
+                className="inline-flex items-center gap-1 whitespace-nowrap text-sm font-medium text-blue-600 hover:underline"
+              >
+                <FileSearch size={18} /> Summary
+              </Link>
+              <button
+                type="button"
+                aria-label={`Open ${row.original.applicantName}`}
+                title="Change status"
+                onClick={() => handleApprovalModal(row.original)}
+              >
+                <View color="green" size={20} className="text-royal" />
+              </button>
+            </div>
           );
         },
       },

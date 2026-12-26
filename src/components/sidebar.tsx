@@ -8,6 +8,7 @@ import { findActivePath, getVisibleMenu } from "@/routes/access";
 import { useLocation } from "react-router-dom";
 import useGetDemandNoticeDashboard from "@/api/demand-notices/use-get-demand-notice-dashboard";
 import useGetMyDemandNotices from "@/api/demand-notices/use-get-my-demand-notices";
+import useGetPendingApprovalSummary from "@/api/inspection/use-get-pending-approval-summary";
 import IdleTimerModal from "./idle-timer-modal";
 import useAccess from "@/hooks/use-access";
 import useBranding from "@/hooks/use-branding";
@@ -16,11 +17,13 @@ import { splitAppName } from "@/lib/branding";
 function SideBar() {
   // const { modalIsOpen } = useGlobalProvider();
   const { toggleCollapse } = useSideBarToggle();
-  const { access, isSuperAdmin } = useAccess();
+  const { access, isSuperAdmin, isGlobalAdmin } = useAccess();
   const { pathname } = useLocation();
   // "My Demand Notices" shows only to payers who have one.
   const { data: myNotices } = useGetMyDemandNotices({ page: 0, size: 1 });
   const { data: noticeDashboard } = useGetDemandNoticeDashboard(isSuperAdmin);
+  const { data: pendingApprovals } =
+    useGetPendingApprovalSummary(isGlobalAdmin);
   const waitingDecisions = noticeDashboard
     ? noticeDashboard.pendingApprovals +
       noticeDashboard.pendingAdjustments +
@@ -35,7 +38,9 @@ function SideBar() {
     menuList: group.menuList.map((item) =>
       item.path === "/approvals/demand-notices"
         ? { ...item, badge: waitingDecisions }
-        : item,
+        : item.path === "/approvals/pending"
+          ? { ...item, badge: pendingApprovals?.total ?? 0 }
+          : item,
     ),
   }));
   const activePath = findActivePath(

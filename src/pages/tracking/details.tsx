@@ -12,7 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useGetTrackingDetails } from "@/api/tracking/use-get-tracking-details";
-import TrackingTimeline from "@/components/tracking/Timeline";
+import { ApplicationProgressSteps } from "@/components/tracking/application-progress";
+import { applicationProgress } from "@/lib/application-progress";
 import PaymentStatusBadge from "@/components/payment/payment-status-badge";
 import DescriptionText from "@/components/declaration/description-text";
 import PermitActions from "@/components/tracking/permit-actions";
@@ -55,16 +56,15 @@ const TrackingDetailsPage = () => {
     trackingReference: ref,
     mdaName,
     status,
-    currentStage,
     submittedAt,
     lastUpdatedAt,
-    timeline,
     actionRequired,
     actionType,
     actionMessage,
     paymentStatus,
     permitAvailable,
   } = data;
+  const progress = applicationProgress(data);
   const isUnpaid = paymentStatus === "UNPAID";
   const unpaidMessage =
     "Pay the application fee so that your application can be reviewed.";
@@ -189,7 +189,7 @@ const TrackingDetailsPage = () => {
               </CardTitle>
             </CardHeader>
             <CardContent className="p-8">
-              <TrackingTimeline events={timeline} />
+              <ApplicationProgressSteps progress={progress} />
             </CardContent>
           </Card>
 
@@ -201,8 +201,9 @@ const TrackingDetailsPage = () => {
               <div className="space-y-2">
                 <h3 className="text-xl font-bold">Current Status: {status}</h3>
                 <p className="text-blue-100 text-lg">
-                  Stage:{" "}
-                  <span className="font-bold text-white">{currentStage}</span>
+                  <span className="font-bold text-white">
+                    {progress.headline}
+                  </span>
                 </p>
               </div>
               <div className="bg-blue-700/50 p-4 rounded-xl border border-blue-400/30">

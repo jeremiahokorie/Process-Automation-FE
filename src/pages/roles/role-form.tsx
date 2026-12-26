@@ -46,9 +46,12 @@ export default function RoleForm({
     defaultValues: emptyRole,
   });
 
+  // Only `reset` here: `useForm()` returns a new object whenever the form
+  // changes, so depending on it would reset in an endless loop.
+  const { reset } = roleForm;
   useEffect(() => {
     setRoleError("");
-    roleForm.reset(
+    reset(
       selectedRole
         ? {
             name: selectedRole.name ?? "",
@@ -58,7 +61,7 @@ export default function RoleForm({
           }
         : emptyRole,
     );
-  }, [selectedRole, roleForm]);
+  }, [selectedRole, reset]);
 
   const permissionGroups = useMemo(
     () => groupPermissions(permissions ?? []),

@@ -13,8 +13,10 @@ import { TextArea, TextField } from "@/components/ui/forms";
 import { getErrorMessage } from "@/lib/api-error";
 import {
   formatNaira,
+  isLive,
   isWithdrawn,
   outstanding,
+  STATUS_LABELS,
   toAmount,
   TYPE_LABELS,
 } from "@/lib/demand-notices";
@@ -38,6 +40,13 @@ import PaymentsList from "./components/payments-list";
 import Section from "./components/section";
 import FormDialog from "./dialogs/form-dialog";
 import usePayNotice, { useReloadMyNotices } from "./use-pay-notice";
+
+/** What the header says once nothing more is owed. */
+const CLOSED_TEXT: Partial<Record<DemandNotice["status"], string>> = {
+  SETTLED: "Paid in full",
+  CANCELLED: "This notice was cancelled",
+  SUPERSEDED: "Replaced by a revised notice",
+};
 
 const payerLink = (ref: { noticeNumber: string | null }) =>
   ref.noticeNumber
@@ -109,18 +118,29 @@ function MyNotice({ notice }: { notice: DemandNotice }) {
           <p className="text-4xl font-bold text-slate-900">
             {formatNaira(outstanding(notice))}
           </p>
-          <p
-            className={
-              notice.overdue ? "font-semibold text-red-700" : "text-slate-700"
-            }
-          >
-            {notice.dueDate
-              ? `Pay by ${formatDay(notice.dueDate)}`
-              : "The payment period starts when the notice is served on you"}
-          </p>
-          {notice.objectionDeadline && (
-            <p className="text-sm text-slate-600">
-              Object by {formatDay(notice.objectionDeadline)}
+          {isLive(notice.status) ? (
+            <>
+              <p
+                className={
+                  notice.overdue
+                    ? "font-semibold text-red-700"
+                    : "text-slate-700"
+                }
+              >
+                {notice.dueDate
+                  ? `Pay by ${formatDay(notice.dueDate)}`
+                  : "The payment period starts when the notice is served on you"}
+              </p>
+              {notice.objectionDeadline && (
+                <p className="text-sm text-slate-600">
+                  Object by {formatDay(notice.objectionDeadline)}
+                </p>
+              )}
+            </>
+          ) : (
+            // The dates stay under Key dates.
+            <p className="font-semibold text-slate-700">
+              {CLOSED_TEXT[notice.status] ?? STATUS_LABELS[notice.status]}
             </p>
           )}
         </div>

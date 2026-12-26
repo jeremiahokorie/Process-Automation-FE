@@ -33,6 +33,7 @@ import ReportsPage from "@/pages/reporting";
 import BIRS from "@/pages/BIRS";
 import OAGBauchi from "@/pages/OAGBauchi";
 import Inspection from "@/pages/inspection";
+import ApplicationReviewPage from "@/pages/inspection/review";
 import LandStatutory from "@/pages/land/statutory/statutory";
 import Customary from "@/pages/land/statutory/customary";
 import ProfilePage from "@/pages/profile";
@@ -55,6 +56,7 @@ import DemandNoticeDashboardPage from "@/pages/demand-notices/dashboard";
 import DemandNoticeDetailPage from "@/pages/demand-notices/detail";
 import DemandNoticeEditorPage from "@/pages/demand-notices/editor";
 import DemandNoticeApprovalsPage from "@/pages/demand-notices/approvals";
+import PendingApprovalsPage from "@/pages/pending-approvals";
 import MyDemandNoticesPage from "@/pages/demand-notices/my-notices";
 import MyDemandNoticePage from "@/pages/demand-notices/my-notice";
 
@@ -158,6 +160,10 @@ const routeConfig = [
           {
             path: "/approvals/demand-notices",
             element: <DemandNoticeApprovalsPage />,
+          },
+          {
+            path: "/approvals/pending",
+            element: <PendingApprovalsPage />,
           },
           {
             path: "/my-demand-notices",
@@ -283,6 +289,10 @@ const routeConfig = [
           {
             path: "/inspection",
             element: <Inspection />,
+          },
+          {
+            path: "/inspection/:id/review",
+            element: <ApplicationReviewPage />,
           },
           {
             path: "/lga-wards",

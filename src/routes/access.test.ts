@@ -61,7 +61,7 @@ it("offers one kind of report", () => {
 it("does not decide by role name, except for super admins", () => {
   expect(menu([], "ADMIN")).toEqual([...CITIZEN_MENU, "Ward Dashboard"]);
   expect(menu([], "SUPERADMIN")).toHaveLength(20);
-  expect(menu([], "GLOBALADMIN")).toHaveLength(22);
+  expect(menu([], "GLOBALADMIN")).toHaveLength(23);
   expect(canOpen(user(["USER_R", "ROLE_R"], "ADMIN"), "/roles")).toBe(false);
   expect(canOpen(user(["SYS_CFG"], "ADMIN"), "/revenue")).toBe(false);
   expect(canOpen(user([], "SUPERADMIN"), "/revenue")).toBe(true);
@@ -76,7 +76,7 @@ it("opens system settings and roles to global admins only", () => {
     "ROLE_W",
     "INSP_A",
   ];
-  for (const path of ["/system-settings", "/roles"]) {
+  for (const path of ["/system-settings", "/roles", "/approvals/pending"]) {
     expect(canOpen(user(everything, "ADMIN"), path)).toBe(false);
     expect(canOpen(user(everything, "SUPERADMIN"), path)).toBe(false);
     expect(canOpen(user([], "GLOBALADMIN"), path)).toBe(true);
@@ -87,6 +87,16 @@ it("opens system settings and roles to global admins only", () => {
   expect(menu([], "SUPERADMIN")).not.toContain("Roles and Permission");
   expect(menu([], "GLOBALADMIN")).toContain("System Settings");
   expect(menu([], "GLOBALADMIN")).toContain("Roles and Permission");
+  // Pending approvals: global admins only, though other approvals are for super admins.
+  expect(menu([], "SUPERADMIN")).not.toContain("Pending approvals");
+  expect(menu(everything, "OFFICER")).not.toContain("Pending approvals");
+  expect(menu([], "GLOBALADMIN")).toContain("Pending approvals");
+  expect(canOpen(user([], "SUPERADMIN"), "/approvals/demand-notices")).toBe(
+    true,
+  );
+  expect(canOpen(user(everything, "OFFICER"), "/approvals/pending")).toBe(
+    false,
+  );
 });
 
 it("lets a global admin alone open every super-admin page", () => {
