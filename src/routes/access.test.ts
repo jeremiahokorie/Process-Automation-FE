@@ -53,6 +53,26 @@ it("needs both permissions for a list of everyone's records", () => {
   expect(menu(["INSP_R"])).not.toContain("Manage ASEPA");
 });
 
+it("opens vehicle licences by TRN_ permissions", () => {
+  const citizen = user([...CITIZEN, "TRN_R", "TRN_W"]);
+  expect(canOpen(citizen, "/vehicle-licence")).toBe(true);
+  expect(canOpen(citizen, "/vehicle-licence/apply")).toBe(true);
+  expect(canOpen(citizen, "/vehicle-licence/renew/4")).toBe(true);
+  expect(canOpen(citizen, "/vehicle-licence/4")).toBe(true);
+  // Everyone's licences are for staff only.
+  expect(canOpen(citizen, "/vehicle-licences")).toBe(false);
+  expect(menu([...CITIZEN, "TRN_R", "TRN_W"])).toEqual(CITIZEN_MENU);
+
+  const readOnly = user(["TRN_R"]);
+  expect(canOpen(readOnly, "/vehicle-licence")).toBe(true);
+  expect(canOpen(readOnly, "/vehicle-licence/apply")).toBe(false);
+  expect(canOpen(readOnly, "/vehicle-licence/renew/4")).toBe(false);
+  expect(canOpen(user(CITIZEN), "/vehicle-licence")).toBe(false);
+
+  expect(menu(["INSP_R", "TRN_R"])).toContain("Vehicle Licences");
+  expect(menu(["TRN_R"])).not.toContain("Vehicle Licences");
+});
+
 it("offers one kind of report", () => {
   expect(menu(["REPORT_GEN"])).toContain("Reports");
   expect(menu(["REPORT_GEN"])).not.toContain("My reports");
@@ -60,8 +80,8 @@ it("offers one kind of report", () => {
 
 it("does not decide by role name, except for super admins", () => {
   expect(menu([], "ADMIN")).toEqual([...CITIZEN_MENU, "Ward Dashboard"]);
-  expect(menu([], "SUPERADMIN")).toHaveLength(20);
-  expect(menu([], "GLOBALADMIN")).toHaveLength(23);
+  expect(menu([], "SUPERADMIN")).toHaveLength(21);
+  expect(menu([], "GLOBALADMIN")).toHaveLength(24);
   expect(canOpen(user(["USER_R", "ROLE_R"], "ADMIN"), "/roles")).toBe(false);
   expect(canOpen(user(["SYS_CFG"], "ADMIN"), "/revenue")).toBe(false);
   expect(canOpen(user([], "SUPERADMIN"), "/revenue")).toBe(true);

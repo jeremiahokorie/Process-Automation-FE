@@ -41,6 +41,12 @@ const PAGE_ACCESS: Record<string, Rule> = {
   "/apply-land/certificate-of-occupancy": anyOf("COO_W"),
   "/apply-land/statutory-allocation": anyOf("STAT_ALLOC_W"),
   "/apply-land/grand-rent": anyOf("GR_W"),
+  // Ministry of Transportation. Citizens see their own licences, staff
+  // everyone's on /vehicle-licences; only super admins approve.
+  "/vehicle-licence": anyOf("TRN_R"),
+  "/vehicle-licence/apply": anyOf("TRN_W"),
+  "/vehicle-licence/renew": anyOf("TRN_W"),
+  "/vehicle-licences": staffWith("TRN_R"),
   "/all-business": staffWith("BUS_REG_R"),
   "/asepa-table": staffWith("ENV_R"),
   "/ministries/cof0": staffWith("COO_R"),

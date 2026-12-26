@@ -49,7 +49,7 @@ function saveBlob(blob: Blob, fileName: string) {
 }
 
 /**
- * Opens a PDF from the API in a new tab, to view or print. Call it directly from
+ * Opens a PDF or an image from the API in a new tab, to view or print. Call it directly from
  * a click handler: browsers block tabs that open after a wait. Rejects with the
  * request's error; show it with `getBlobErrorMessage`.
  */
@@ -60,13 +60,16 @@ export async function openFile(
   const tab = window.open("", "_blank");
   try {
     const { blob, headerName } = await fetchFile(url, params);
-    const pdf = new Blob([blob], { type: "application/pdf" });
+    // An uploaded photo stays an image; anything else is shown as a PDF.
+    const file = blob.type.startsWith("image/")
+      ? blob
+      : new Blob([blob], { type: "application/pdf" });
     if (!tab) {
       // The browser blocked the tab, so save the file instead.
-      saveBlob(pdf, fileName ?? headerName ?? fallbackName ?? "document.pdf");
+      saveBlob(file, fileName ?? headerName ?? fallbackName ?? "document.pdf");
       return;
     }
-    const objectUrl = URL.createObjectURL(pdf);
+    const objectUrl = URL.createObjectURL(file);
     if (!tab.closed) tab.location.href = objectUrl;
     setTimeout(() => URL.revokeObjectURL(objectUrl), REVOKE_DELAY);
   } catch (error) {

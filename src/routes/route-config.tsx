@@ -59,6 +59,11 @@ import DemandNoticeApprovalsPage from "@/pages/demand-notices/approvals";
 import PendingApprovalsPage from "@/pages/pending-approvals";
 import MyDemandNoticesPage from "@/pages/demand-notices/my-notices";
 import MyDemandNoticePage from "@/pages/demand-notices/my-notice";
+import MyVehicleLicencesPage from "@/pages/transport";
+import VehicleLicencesStaffPage from "@/pages/transport/staff";
+import ApplyVehicleLicencePage from "@/pages/transport/apply";
+import RenewVehicleLicencePage from "@/pages/transport/renew";
+import VehicleLicenceDetailsPage from "@/pages/transport/details";
 
 // New Government Service Pages
 import HealthPage from "@/pages/Health";
@@ -172,6 +177,27 @@ const routeConfig = [
           {
             path: "/my-demand-notices/:noticeNumber",
             element: <MyDemandNoticePage />,
+          },
+          // Ministry of Transportation: commercial vehicle licences.
+          {
+            path: "/vehicle-licence",
+            element: <MyVehicleLicencesPage />,
+          },
+          {
+            path: "/vehicle-licence/apply",
+            element: <ApplyVehicleLicencePage />,
+          },
+          {
+            path: "/vehicle-licence/renew/:id",
+            element: <RenewVehicleLicencePage />,
+          },
+          {
+            path: "/vehicle-licence/:id",
+            element: <VehicleLicenceDetailsPage />,
+          },
+          {
+            path: "/vehicle-licences",
+            element: <VehicleLicencesStaffPage />,
           },
           {
             path: "/dashboard",

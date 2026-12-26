@@ -24,8 +24,8 @@ export const GOVERNMENT_SERVICES: ServiceConfig[] = [
   },
   {
     id: "business",
-    name: "Business Registration",
-    description: "Register a new business or renew existing business permits and certificates.",
+    name: "Business Premises Registration",
+    description: "Register a new business, or renew your existing business permits and certificates, under the ministry of commerce.",
     icon: "BriefcaseBusiness",
     path: "/registered-business",
     color: "bg-emerald-500",
@@ -33,10 +33,18 @@ export const GOVERNMENT_SERVICES: ServiceConfig[] = [
   {
     id: "basepa",
     name: "Environmental Permit",
-    description: "Apply for Environmental permits and certifications.",
+    description: "Apply for Environmental Clearance Certificates, Sanitation permits, or Waste-disposal Authorizations under Ministry of Environment.",
     icon: "Factory",
     path: "/BASEPA",
     color: "bg-amber-500",
+  },
+  {
+    id: "vehicle-licence",
+    name: "Commercial Vehicle Licence",
+    description: "License a taxi, bus, tricycle, truck or other vehicle that carries passengers or goods for hire, and renew it every year, under the Ministry of Transportation.",
+    icon: "Truck",
+    path: "/vehicle-licence",
+    color: "bg-sky-600",
   },
   {
     id: "abia-id",
@@ -78,8 +86,8 @@ export const GOVERNMENT_SERVICES: ServiceConfig[] = [
   },
   {
     id: "education",
-    name: "Education Services",
-    description: "School and lesson centre registration for educational institutions.",
+    name: "Ministry of Education",
+    description: "Private Schools Unit / Department of Quality Assurance. Application for Operational Permit.",
     icon: "GraduationCap",
     path: "/services/education",
     color: "bg-indigo-500",

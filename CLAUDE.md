@@ -77,6 +77,14 @@ Most list endpoints take only `page` and `size`, with no search or status filter
 - Permits for every type open through `useViewPermit()`.
 - Use `getErrorMessage()` from `src/lib/api-error.ts` to show API errors.
 
+### Commercial vehicle licences
+
+Ministry of Transportation, in `src/pages/transport` (rules in `src/lib/vehicle-licence.ts`, schemas in `src/validations/vehicle-licence-schema.ts`). Citizens use `/vehicle-licence/*` (`TRN_R` reads, `TRN_W` applies and renews), and staff use `/vehicle-licences` (`INSP_R` and `TRN_R`). Decisions are on the licence page: officers mark it as reviewed, `TRN_A` rejects, and super admins approve.
+
+- Apply and renew send a JSON `data` part plus one part per document, named by its id (`toMultipart`). Each document's check sits on its own field, because Zod skips a whole-form refinement when any field fails its type check.
+- Licence responses carry `payment` only straight after apply or renew, so Pay elsewhere goes to My Applications. Inspection rows don't link back to the licence, so staff reach review through the inspection queue.
+- The list API refuses `size` over 100, so `useGetVehicleLicences` loads every record for a search 100 at a time.
+
 ### Demand notices
 
 Bills to a payer for liabilities, each with its legal basis; `CONSOLIDATED` (a CDN) bundles several MDAs or revenue items. Staff pages are `/demand-notices/*` (`DN_R` reads, `DN_W` prepares), decisions are on `/approvals/demand-notices` (super admins), and payers use `/my-demand-notices/:noticeNumber`.

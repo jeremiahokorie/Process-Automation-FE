@@ -22,6 +22,7 @@ import {
   FilePlus2,
   Gavel,
   Hourglass,
+  Truck,
 } from "lucide-react";
 
 const SIDENAV_ITEMS: SideNavItemGroup[] = [
@@ -93,6 +94,16 @@ const SIDENAV_ITEMS: SideNavItemGroup[] = [
         title: "Reports",
         path: "/reports",
         icon: <FileText size={20} />,
+      },
+    ],
+  },
+  {
+    title: "Ministry of Transportation",
+    menuList: [
+      {
+        title: "Vehicle Licences",
+        path: "/vehicle-licences",
+        icon: <Truck size={20} />,
       },
     ],
   },

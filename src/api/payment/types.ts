@@ -9,6 +9,8 @@ export type ServiceType =
   | "RESEARCH_ETHICS"
   | "LANDS_CUSTOMARY"
   | "LANDS_STATUTORY"
+  | "TRANSPORT_VEHICLE_LICENCE"
+  | "TRANSPORT_VEHICLE_LICENCE_RENEWAL"
   /** A demand notice payment: not an application, and it has no fee. `trackingReference` is the notice number. */
   | "DEMAND_NOTICE";
 

@@ -17,6 +17,8 @@ import PaymentStatusBadge from "@/components/payment/payment-status-badge";
 import { nairaFormat } from "@/lib/helpers";
 import { summariseMyApplications } from "./dashboard-stats";
 import StatCard from "./stat-card";
+import VehicleLicencePanel from "./vehicle-licence-panel";
+import useAccess from "@/hooks/use-access";
 
 const formatDate = (value?: string | null) =>
   value ? format(new Date(value), "d MMM yyyy") : "";
@@ -58,6 +60,7 @@ const Rows = () => (
 
 /** The signed-in user's own applications and payments. */
 export default function UserOverview() {
+  const { can } = useAccess();
   const summary = useGetTrackingSummary();
   const applications = useGetMyApplications({ page: 0, size: 5 });
   const payments = useGetMyPayments({ page: 0, size: 3 });
@@ -129,6 +132,8 @@ export default function UserOverview() {
           </Link>
         )}
       </section>
+
+      {can("TRN_R") && <VehicleLicencePanel />}
 
       <Panel
         title="Recent applications"
