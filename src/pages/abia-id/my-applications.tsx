@@ -56,7 +56,7 @@ const MyAbiaIdApplicationsPage = () => {
           <CardContent>
             {applications.length === 0 ? (
               <div className="rounded-md border border-dashed p-6 text-center text-gray-600">
-                No Abia ID applications found.
+                No WAP ID applications found.
               </div>
             ) : (
               <>
@@ -65,7 +65,7 @@ const MyAbiaIdApplicationsPage = () => {
                     <thead className="bg-gray-100">
                       <tr>
                         <th className="text-left text-xs font-semibold text-gray-700 px-4 py-3">
-                          Abia ID Number
+                          WAP ID Number
                         </th>
                         <th className="text-left text-xs font-semibold text-gray-700 px-4 py-3">
                           Full Name
@@ -164,7 +164,7 @@ const MyAbiaIdApplicationsPage = () => {
                       key={`${item.abiaIdNumber}-${index}`}
                       className="border rounded-md bg-white p-4"
                     >
-                      <p className="text-xs text-gray-500">Abia ID Number</p>
+                      <p className="text-xs text-gray-500">Wap ID Number</p>
                       <p className="text-sm font-medium text-gray-800 mb-2">
                         {item.abiaIdNumber || "-"}
                       </p>

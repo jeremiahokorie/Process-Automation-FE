@@ -7,7 +7,6 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { useVerifyAbsin } from "@/api/verification/use-verify-absin";
-import { VerificationResponse } from "@/api/verification/types";
 
 const AbsinVerification = () => {
   const [abiaId, setAbiaId] = useState("");
@@ -18,7 +17,7 @@ const AbsinVerification = () => {
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (!abiaId.trim()) {
-      toast.warning("Please enter your Abia ID number");
+      toast.warning("Please enter your Wap ID number");
       return;
     }
     setSearchQuery(abiaId.trim());
@@ -29,18 +28,24 @@ const AbsinVerification = () => {
       <Card className="border-blue-100 bg-white shadow-sm">
         <CardContent className="p-6 space-y-6">
           <div className="text-center space-y-2">
-            <h4 className="text-lg font-bold text-slate-900">Verify Your Abia ID</h4>
+            <h4 className="text-lg font-bold text-slate-900">
+              Verify Your Wap ID
+            </h4>
             <p className="text-sm text-slate-500">
-              Check the status and authenticity of your Abia State Identification Number.
+              Check the status and authenticity of your Abia State
+              Identification Number.
             </p>
           </div>
 
           <form onSubmit={handleSearch} className="flex gap-2">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+              <Search
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                size={18}
+              />
               <Input
                 type="text"
-                placeholder="Enter Abia ID Number..."
+                placeholder="Enter Wap ID Number..."
                 className="pl-10 h-10"
                 value={abiaId}
                 onChange={(e) => setAbiaId(e.target.value)}
@@ -51,7 +56,11 @@ const AbsinVerification = () => {
               className="bg-blue-600 hover:bg-blue-700 text-white px-4"
               disabled={isLoading}
             >
-              {isLoading ? <Loader2 className="animate-spin mr-2" size={16} /> : "Verify"}
+              {isLoading ? (
+                <Loader2 className="animate-spin mr-2" size={16} />
+              ) : (
+                "Verify"
+              )}
             </Button>
           </form>
 
@@ -75,11 +84,15 @@ const AbsinVerification = () => {
                       <div className="grid grid-cols-2 gap-4 text-sm">
                         <div>
                           <span className="text-slate-500">Holder:</span>{" "}
-                          <span className="font-medium text-slate-900">{data.holderName}</span>
+                          <span className="font-medium text-slate-900">
+                            {data.holderName}
+                          </span>
                         </div>
                         <div>
                           <span className="text-slate-500">Type:</span>{" "}
-                          <span className="font-medium text-slate-900">{data.documentType}</span>
+                          <span className="font-medium text-slate-900">
+                            {data.documentType}
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -88,7 +101,9 @@ const AbsinVerification = () => {
                       <XCircle size={18} className="mt-0.5" />
                       <div>
                         <p className="font-bold text-sm">Verification Failed</p>
-                        <p className="text-xs">The provided Abia ID is invalid or not found.</p>
+                        <p className="text-xs">
+                          The provided Wap ID is invalid or not found.
+                        </p>
                       </div>
                     </div>
                   )}
@@ -96,7 +111,14 @@ const AbsinVerification = () => {
               )}
               {searchQuery && !isLoading && isError && (
                 <div className="p-4 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm text-center">
-                  An error occurred during verification. <Button variant="link" className="p-0 h-auto text-red-700" onClick={() => refetch()}>Retry</Button>
+                  An error occurred during verification.{" "}
+                  <Button
+                    variant="link"
+                    className="p-0 h-auto text-red-700"
+                    onClick={() => refetch()}
+                  >
+                    Retry
+                  </Button>
                 </div>
               )}
             </AnimatePresence>

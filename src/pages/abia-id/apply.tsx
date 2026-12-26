@@ -85,7 +85,7 @@ const ApplyAbiaIdPage = () => {
     } catch (err: any) {
       showDeclarationError(err, setError);
       const message =
-        err?.response?.data?.message || "Failed to submit Abia ID application";
+        err?.response?.data?.message || "Failed to submit Wap ID application";
       toast.error(message);
     }
   };
@@ -242,10 +242,10 @@ const ApplyAbiaIdPage = () => {
             {generatedAbiaId ? (
               <div className="rounded-md border border-green-200 bg-green-50 p-4">
                 <p className="text-sm text-green-800">
-                  Your Abia ID application was submitted successfully.
+                  Your Wap ID application was submitted successfully.
                 </p>
                 <p className="text-base font-semibold text-green-900 mt-1">
-                  Abia ID Number: {generatedAbiaId}
+                  Wap ID Number: {generatedAbiaId}
                 </p>
               </div>
             ) : null}
@@ -255,7 +255,7 @@ const ApplyAbiaIdPage = () => {
                 to="/services/abia-id/my-applications"
                 className="text-sm text-blue-600 hover:text-blue-800"
               >
-                View My Abia ID Applications
+                View My Wap ID Applications
               </Link>
             </div>
           </CardContent>
