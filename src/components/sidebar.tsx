@@ -54,7 +54,7 @@ function SideBar() {
   // const lastName = localStorage.getItem("lastName")!;
 
   const asideStyle = classNames(
-    "overflow-y-auto overflow-x-auto h-screen fixed bg-sidebar shadow-sm shadow-slate-500/40 transition duration-300 ease-in-out z-[50]",
+    "flex flex-col overflow-y-auto overflow-x-auto h-screen fixed bg-sidebar shadow-sm shadow-slate-500/40 transition duration-300 ease-in-out z-[50]",
     {
       "w-[16rem]": !toggleCollapse,
       "sm:w-[5.4rem] sm:left-0 left-[-100%]": toggleCollapse,
@@ -88,7 +88,7 @@ function SideBar() {
       </div>
       <nav
         className={classNames(
-          "flex flex-col gap-2 pt-20 transition duration-300 ease-in-out",
+          "flex flex-1 flex-col gap-2 pt-20 transition duration-300 ease-in-out",
           // {
           //   "bg-black/80 h-screen": modalIsOpen,
           // },
@@ -104,6 +104,17 @@ function SideBar() {
           ))}
         </div>
       </nav>
+      <div className="flex flex-col items-center gap-2 border-t border-white/15 px-4 py-5 text-center">
+        <img src={logoUrl} alt="" className="h-12 w-12 object-contain" />
+        <p
+          className={cn(
+            "text-xs leading-snug text-white/80",
+            toggleCollapse && "hidden",
+          )}
+        >
+          State Government for a better state in Nigeria
+        </p>
+      </div>
       <IdleTimerModal />
     </aside>
   );
