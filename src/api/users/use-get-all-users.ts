@@ -7,6 +7,10 @@ export interface UserSummary {
   firstName?: string;
   lastName?: string;
   email?: string;
+  /** Role values, e.g. ["STAFF"]. */
+  roles?: string[] | null;
+  /** For display, e.g. "Administrator, Staff". */
+  roleName?: string | null;
 }
 
 const url = `/auth/users`;
