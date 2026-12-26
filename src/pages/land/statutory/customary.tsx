@@ -43,6 +43,11 @@ import { downloadFile } from "@/lib/download-utils";
 import ApplicationFee from "@/components/payment/application-fee";
 import useGoToPayment from "@/hooks/use-go-to-payment";
 import { getErrorMessage } from "@/lib/api-error";
+import ApplicationDeclaration from "@/components/declaration/application-declaration";
+import useGetDeclaration from "@/api/declaration/use-get-declaration";
+import { DECLARATION_DEFAULTS, showDeclarationError } from "@/lib/declaration";
+import { declarationFields } from "@/validations/declaration-schema";
+import type { DeclarationValues } from "@/lib/declaration";
 
 const Customary = () => {
   const goToPayment = useGoToPayment();
@@ -51,16 +56,23 @@ const Customary = () => {
   const combinedSchema = z.object({
     ...CustomaryAllocationFormSchema.shape,
     ...CustomaryFileSchema.shape,
+    // Sent inside the JSON `data` part.
+    ...declarationFields,
   });
 
   const {
     control,
     handleSubmit,
     reset,
+    setError,
     formState: { errors },
-  } = useForm<CustomaryAllocationFormData & CustomaryFileInputs>({
+  } = useForm<
+    CustomaryAllocationFormData & CustomaryFileInputs & DeclarationValues
+  >({
     resolver: zodResolver(combinedSchema),
+    defaultValues: { ...DECLARATION_DEFAULTS },
   });
+  const { isSuccess: declarationReady } = useGetDeclaration();
 
   const { mutateAsync: mutateRegCustomary, isPending } = useMutateCustomary();
 
@@ -137,6 +149,7 @@ const Customary = () => {
           goToPayment(res?.data);
         },
         onError: (err: any) => {
+          showDeclarationError(err, setError);
           toast.error(getErrorMessage(err));
         },
       },
@@ -813,7 +826,11 @@ const Customary = () => {
               </CardContent>
             </Card>
 
+            <CustomaryFile control={control} />
+
             <ApplicationFee serviceType="LANDS_CUSTOMARY" />
+
+            <ApplicationDeclaration control={control} />
 
             {/* Submit Section */}
             <div className="flex justify-end space-x-4 pt-6">
@@ -823,10 +840,9 @@ const Customary = () => {
                 label="Submit Application"
                 // onClick={handleSubmit(processForm)}
                 isLoading={isPending}
-                disabled={isPending}
+                disabled={isPending || !declarationReady}
               />
             </div>
-            <CustomaryFile control={control} />
           </div>
         </form>
       </main>

@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { useGetTrackingDetails } from "@/api/tracking/use-get-tracking-details";
 import TrackingTimeline from "@/components/tracking/Timeline";
 import PaymentStatusBadge from "@/components/payment/payment-status-badge";
+import DescriptionText from "@/components/declaration/description-text";
 import PermitActions from "@/components/tracking/permit-actions";
 import UnpaidActions from "@/components/payment/unpaid-actions";
 import useAutoConfirmPayment from "@/hooks/use-auto-confirm-payment";
@@ -100,6 +101,15 @@ const TrackingDetailsPage = () => {
           </Badge>
         </div>
       </div>
+
+      <Card className="shadow-sm">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-lg">Description</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <DescriptionText value={data.description} />
+        </CardContent>
+      </Card>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Left Column: Summary Info */}

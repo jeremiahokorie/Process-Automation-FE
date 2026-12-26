@@ -33,14 +33,14 @@ export const GOVERNMENT_SERVICES: ServiceConfig[] = [
   {
     id: "basepa",
     name: "Environmental Permit",
-    description: "Apply for BASEPA environmental permits and certifications.",
+    description: "Apply for Environmental permits and certifications.",
     icon: "Factory",
     path: "/BASEPA",
     color: "bg-amber-500",
   },
   {
     id: "abia-id",
-    name: "Abia State ID",
+    name: "WAP ID",
     description: "Apply for or manage your official Abia State Digital Identity.",
     icon: "ShieldCheck",
     path: "/services/abia-id",
@@ -56,7 +56,7 @@ export const GOVERNMENT_SERVICES: ServiceConfig[] = [
   },
   {
     id: "health",
-    name: "Health Services",
+    name: "Ministry of Health",
     description: "Health facility registration and research ethical approvals.",
     icon: "Stethoscope",
     path: "/services/health",

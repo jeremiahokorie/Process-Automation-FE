@@ -20,6 +20,9 @@ import {
   AbiaIdApplicationInputs,
   AbiaIdApplicationSchema,
 } from "@/validations/abia-id-schema";
+import ApplicationDeclaration from "@/components/declaration/application-declaration";
+import useGetDeclaration from "@/api/declaration/use-get-declaration";
+import { DECLARATION_DEFAULTS, showDeclarationError } from "@/lib/declaration";
 
 const ApplyAbiaIdPage = () => {
   const { mutateAsync, isPending } = useMutateApplyAbiaId();
@@ -39,7 +42,8 @@ const ApplyAbiaIdPage = () => {
     [],
   );
 
-  const { control, handleSubmit, watch, setValue } =
+  const { isSuccess: declarationReady } = useGetDeclaration();
+  const { control, handleSubmit, watch, setValue, setError } =
     useForm<AbiaIdApplicationInputs>({
       resolver: zodResolver(AbiaIdApplicationSchema),
       mode: "all",
@@ -49,6 +53,7 @@ const ApplyAbiaIdPage = () => {
         wardId: "",
         dateOfBirth: "",
         nin: "",
+        ...DECLARATION_DEFAULTS,
       },
     });
 
@@ -67,6 +72,8 @@ const ApplyAbiaIdPage = () => {
       wardId: values.wardId,
       dateOfBirth: format(new Date(values.dateOfBirth), "yyyy-MM-dd"),
       nin: values.nin,
+      description: values.description,
+      declarationAccepted: values.declarationAccepted,
     };
 
     try {
@@ -76,6 +83,7 @@ const ApplyAbiaIdPage = () => {
       setGeneratedAbiaId(abiaIdNumber);
       toast.success("Application submitted successfully");
     } catch (err: any) {
+      showDeclarationError(err, setError);
       const message =
         err?.response?.data?.message || "Failed to submit Abia ID application";
       toast.error(message);
@@ -101,7 +109,7 @@ const ApplyAbiaIdPage = () => {
           <CardHeader>
             <CardTitle className="flex items-center text-green-700">
               <IdCard className="h-5 w-5 mr-2" />
-              Apply for Abia State Identification Number
+              Apply for WAP Identification Number
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
@@ -213,12 +221,19 @@ const ApplyAbiaIdPage = () => {
                     />
                   </div>
 
+                  <ApplicationDeclaration control={control} />
+
                   <Button
                     type="submit"
                     label="Submit Application"
                     isLoading={isPending}
                     className="w-full text-white bg-green-600 hover:bg-green-700"
-                    disabled={isPending || !selectedLgaId || !watch("wardId")}
+                    disabled={
+                      isPending ||
+                      !selectedLgaId ||
+                      !watch("wardId") ||
+                      !declarationReady
+                    }
                   />
                 </form>
               </>

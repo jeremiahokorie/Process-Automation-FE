@@ -4,6 +4,9 @@ import ApplicationFee from "@/components/payment/application-fee";
 import useGoToPayment from "@/hooks/use-go-to-payment";
 import useSubmitError from "@/hooks/use-submit-error";
 import LocationSection from "@/components/location/location-section";
+import ApplicationDeclaration from "@/components/declaration/application-declaration";
+import useGetDeclaration from "@/api/declaration/use-get-declaration";
+import { DECLARATION_DEFAULTS, showDeclarationError } from "@/lib/declaration";
 import { toast } from "sonner";
 import {
   Card,
@@ -27,6 +30,7 @@ const SchoolReg = () => {
   const { mutateAsync: register, isPending } = useRegisterSchool();
 
   const submitError = useSubmitError();
+  const { isSuccess: declarationReady } = useGetDeclaration();
 
   const methods = useForm<SchoolInputs>({
     resolver: zodResolver(SchoolSchema),
@@ -34,6 +38,7 @@ const SchoolReg = () => {
       localGovernmentId: "",
       wardId: "",
       schoolType: "Primary",
+      ...DECLARATION_DEFAULTS,
     },
   });
 
@@ -45,6 +50,7 @@ const SchoolReg = () => {
       goToPayment(result);
     } catch (error) {
       // The form keeps what was entered.
+      showDeclarationError(error, methods.setError);
       submitError.show(error);
     }
   };
@@ -128,11 +134,13 @@ const SchoolReg = () => {
 
               <ApplicationFee serviceType="SCHOOL_REG" />
 
+              <ApplicationDeclaration control={methods.control} />
+
               <div className="flex justify-center pt-6">
                 <Button
                   type="submit"
                   className="w-full md:w-auto px-12 py-6 text-lg font-bold bg-blue-600 hover:bg-blue-700 transition-all rounded-xl shadow-lg gap-2"
-                  disabled={isPending}
+                  disabled={isPending || !declarationReady}
                 >
                   {isPending && <Loader2 className="animate-spin" size={20} />}
                   Submit Application

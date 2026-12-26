@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { declarationFields } from "@/validations/declaration-schema";
 
 // Define permit types enum for type safety
 export const PermitTypes = {
@@ -125,6 +126,8 @@ export const ApplyPermitSchema = z.object({
       message: "A valid application date is required",
     })
     .transform((date) => new Date(date)),
+
+  ...declarationFields,
 });
 
 // Create a type from the schema for type safety in your components

@@ -110,7 +110,7 @@ export default function Login() {
           <Tabs defaultValue="email" className="w-full">
             <TabsList className="grid w-full grid-cols-2 mb-6">
               <TabsTrigger value="email">Email Login</TabsTrigger>
-              <TabsTrigger value="absin">ABSIN Login</TabsTrigger>
+              <TabsTrigger value="absin">WAPID Login</TabsTrigger>
             </TabsList>
 
             <TabsContent value="email">
@@ -152,7 +152,7 @@ export default function Login() {
                   control={absinControl}
                   icon={<Fingerprint size={18} />}
                   iconPosition="left"
-                  placeholder="Enter your ABSIN Number"
+                  placeholder="Enter your WAPID Number"
                   className="text-black"
                 />
                 <Button

@@ -4,6 +4,9 @@ import ApplicationFee from "@/components/payment/application-fee";
 import useGoToPayment from "@/hooks/use-go-to-payment";
 import useSubmitError from "@/hooks/use-submit-error";
 import LocationSection from "@/components/location/location-section";
+import ApplicationDeclaration from "@/components/declaration/application-declaration";
+import useGetDeclaration from "@/api/declaration/use-get-declaration";
+import { DECLARATION_DEFAULTS, showDeclarationError } from "@/lib/declaration";
 import { withOptionalLocation } from "@/lib/location";
 import { toast } from "sonner";
 import {
@@ -27,10 +30,15 @@ const ResearchApprovalReg = () => {
   const { mutateAsync: register, isPending } = useRegisterResearch();
 
   const submitError = useSubmitError();
+  const { isSuccess: declarationReady } = useGetDeclaration();
 
   const methods = useForm<ResearchInputs>({
     resolver: zodResolver(ResearchSchema),
-    defaultValues: { localGovernmentId: "", wardId: "" },
+    defaultValues: {
+      localGovernmentId: "",
+      wardId: "",
+      ...DECLARATION_DEFAULTS,
+    },
   });
 
   const onSubmit = async (data: ResearchInputs) => {
@@ -41,6 +49,7 @@ const ResearchApprovalReg = () => {
       goToPayment(result);
     } catch (error) {
       // The form keeps what was entered.
+      showDeclarationError(error, methods.setError);
       submitError.show(error);
     }
   };
@@ -101,11 +110,13 @@ const ResearchApprovalReg = () => {
 
               <ApplicationFee serviceType="RESEARCH_ETHICS" />
 
+              <ApplicationDeclaration control={methods.control} />
+
               <div className="flex justify-center pt-6">
                 <Button
                   type="submit"
                   className="w-full md:w-auto px-12 py-6 text-lg font-bold bg-purple-600 hover:bg-purple-700 transition-all rounded-xl shadow-lg gap-2"
-                  disabled={isPending}
+                  disabled={isPending || !declarationReady}
                 >
                   {isPending && <Loader2 className="animate-spin" size={20} />}
                   Submit Application

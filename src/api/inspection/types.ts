@@ -18,6 +18,8 @@ export interface Inspection {
   trackingReference: string | null;
   assignedTo: string | null;
   notes: string | null;
+  /** The applicant's description from the current submission; null on older applications. */
+  description?: string | null;
   createdAt: string;
   updatedAt: string;
 }

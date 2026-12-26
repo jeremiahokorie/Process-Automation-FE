@@ -521,14 +521,14 @@ export default function GovernmentDashboard() {
                   />
                 )}
                 <QuickAction
-                  title="Abia ID"
+                  title="Wap ID"
                   icon={DollarSign}
                   route="/services/abia-id"
                   color="bg-purple-600"
                   description="Identity number portal"
                 />
                 <QuickAction
-                  title="Health Services"
+                  title="Ministry of Health"
                   icon={Activity}
                   route="/services/health"
                   color="bg-red-600"

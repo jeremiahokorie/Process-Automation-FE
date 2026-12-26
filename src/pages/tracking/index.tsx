@@ -28,6 +28,7 @@ import { cn } from "@/lib/utils";
 import PaymentStatusBadge from "@/components/payment/payment-status-badge";
 import PermitActions from "@/components/tracking/permit-actions";
 import UnpaidActions from "@/components/payment/unpaid-actions";
+import DescriptionText from "@/components/declaration/description-text";
 import StatusBadge from "@/components/status-badge";
 
 const STATUS_FILTERS = [
@@ -280,8 +281,13 @@ const TrackingPage = () => {
                     <div className="col-span-1 font-mono font-bold text-blue-600">
                       {app.trackingReference}
                     </div>
-                    <div className="col-span-1 text-sm font-medium text-slate-900">
+                    <div className="col-span-1 min-w-0 text-sm font-medium text-slate-900">
                       {app.serviceName}
+                      <DescriptionText
+                        value={app.description}
+                        truncate
+                        className="mt-0.5 block text-xs font-normal"
+                      />
                     </div>
                     <div className="col-span-1 text-sm text-slate-500">
                       {app.mdaName}

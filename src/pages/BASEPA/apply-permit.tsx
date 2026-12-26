@@ -21,6 +21,9 @@ import ApplicationFee from "@/components/payment/application-fee";
 import useGoToPayment from "@/hooks/use-go-to-payment";
 import { getErrorMessage } from "@/lib/api-error";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import ApplicationDeclaration from "@/components/declaration/application-declaration";
+import useGetDeclaration from "@/api/declaration/use-get-declaration";
+import { DECLARATION_DEFAULTS, showDeclarationError } from "@/lib/declaration";
 
 const initialState = {
   result: {},
@@ -31,10 +34,12 @@ const initialState = {
 
 const ApplyPermit = () => {
   const goToPayment = useGoToPayment();
-  const { control, handleSubmit, watch, setValue, reset } =
+  const { control, handleSubmit, watch, setValue, reset, setError } =
     useForm<WastePermitInputs>({
       resolver: zodResolver(ApplyPermitSchema),
+      defaultValues: { ...DECLARATION_DEFAULTS },
     });
+  const { isSuccess: declarationReady } = useGetDeclaration();
 
   const [file, setFile] = useState<any>(initialState);
   const resetFile = () => setFile(initialState);
@@ -66,7 +71,7 @@ const ApplyPermit = () => {
         },
         onError: (err: any) => {
           console.log({ err });
-
+          showDeclarationError(err, setError);
           toast.error("Error", { description: getErrorMessage(err) });
         },
       },
@@ -375,6 +380,8 @@ const ApplyPermit = () => {
 
                 <ApplicationFee serviceType="BASEPA_ENV" />
 
+                <ApplicationDeclaration control={control} />
+
                 {/* Submit Button */}
                 <div className="flex justify-end">
                   <Button
@@ -383,7 +390,7 @@ const ApplyPermit = () => {
                     label="Submit Application"
                     onClick={handleSubmit(processForm)}
                     isLoading={isPending}
-                    disabled={isPending}
+                    disabled={isPending || !declarationReady}
                   />
                 </div>
               </div>

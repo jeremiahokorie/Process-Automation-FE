@@ -9,6 +9,15 @@ import { useNavigate } from "react-router-dom";
 import useMutateOccupancy from "@/api/land/use-mutate-cof0";
 import { RequestMethod } from "@/types/enum";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/api-error";
+import ApplicationDeclaration from "@/components/declaration/application-declaration";
+import useGetDeclaration from "@/api/declaration/use-get-declaration";
+import {
+  appendDeclaration,
+  DECLARATION_DEFAULTS,
+  showDeclarationError,
+} from "@/lib/declaration";
+import { declarationFields } from "@/validations/declaration-schema";
 
 interface FormState {
   district_head_letter: File | null;
@@ -34,18 +43,21 @@ interface FileRequirements {
 
 export const StatutorySchema = z.object({
   applicantName: z.string().min(5, { message: "Applicant name is required" }),
+  ...declarationFields,
 });
 
 export type StatutoryInputs = z.infer<typeof StatutorySchema>;
 
 const COF0 = () => {
   const navigate = useNavigate();
-  const { control, handleSubmit, reset } = useForm<StatutoryInputs>({
+  const { control, handleSubmit, reset, setError } = useForm<StatutoryInputs>({
     resolver: zodResolver(StatutorySchema),
     defaultValues: {
       applicantName: "",
+      ...DECLARATION_DEFAULTS,
     },
   });
+  const { isSuccess: declarationReady } = useGetDeclaration();
   const { mutateAsync: mutateOccupancy, isPending } = useMutateOccupancy();
 
   const [formState, setFormState] = useState<FormState>({
@@ -122,6 +134,7 @@ const COF0 = () => {
 
     const formData: any = new FormData();
     formData.append("applicantName", formattedData.applicantName);
+    appendDeclaration(formData, data);
     formData.append("district_head_letter", formattedData.district_head_letter);
     formData.append("sales_agreement", formattedData.sales_agreement);
     formData.append("declaration_of_age", formattedData.declaration_of_age);
@@ -150,8 +163,8 @@ const COF0 = () => {
         onError: (err: any) => {
           console.log({ err });
 
-          const { message } = err.response.data;
-          toast.error(message);
+          showDeclarationError(err, setError);
+          toast.error(getErrorMessage(err));
         },
       },
     );
@@ -274,6 +287,8 @@ const COF0 = () => {
             </div>
           </div>
 
+          <ApplicationDeclaration control={control} className="mt-8" />
+
           {/* Status message */}
           {submitStatus && (
             <div
@@ -303,7 +318,7 @@ const COF0 = () => {
             <button
               type="submit"
               onClick={handleSubmit(processForm)}
-              disabled={isPending}
+              disabled={isPending || !declarationReady}
               className="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:bg-blue-300 disabled:cursor-not-allowed transition-colors"
             >
               {isPending ? (

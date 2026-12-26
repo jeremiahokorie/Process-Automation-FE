@@ -2,6 +2,7 @@ import DataTableSSR from "@/components/ui/table/datatable-ssr";
 import { ColumnDef, VisibilityState } from "@tanstack/react-table";
 import { useCallback, useMemo, useState } from "react";
 import { format } from "date-fns";
+import DescriptionText from "@/components/declaration/description-text";
 import useAccess from "@/hooks/use-access";
 import useGetCof0 from "@/api/land/use-get-cof0";
 import { ThumbsDown, ThumbsUp } from "lucide-react";
@@ -76,6 +77,17 @@ const OccupancyTable = () => {
       {
         accessorKey: "applicantName",
         header: "Applicant Name ",
+      },
+      {
+        accessorKey: "description",
+        header: "Description",
+        cell: ({ row }) => (
+          <DescriptionText
+            value={row.original.description}
+            truncate
+            className="max-w-xs"
+          />
+        ),
       },
       {
         accessorKey: "districtHeadLetter",

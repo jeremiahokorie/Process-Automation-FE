@@ -13,6 +13,14 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/api-error";
+import ApplicationDeclaration from "@/components/declaration/application-declaration";
+import useGetDeclaration from "@/api/declaration/use-get-declaration";
+import {
+  appendDeclaration,
+  DECLARATION_DEFAULTS,
+  showDeclarationError,
+} from "@/lib/declaration";
 
 const initialState = {
   result: {},
@@ -23,15 +31,18 @@ const initialState = {
 
 const GrandRent = () => {
   const navigate = useNavigate();
-  const { control, handleSubmit, reset } = useForm<GrandRentSchemaInputs>({
-    resolver: zodResolver(GrandRentSchema),
-    defaultValues: {
-      landNo: "",
-      record: "",
-      baNo: "",
-      rent: "",
-    },
-  });
+  const { isSuccess: declarationReady } = useGetDeclaration();
+  const { control, handleSubmit, reset, setError } =
+    useForm<GrandRentSchemaInputs>({
+      resolver: zodResolver(GrandRentSchema),
+      defaultValues: {
+        landNo: "",
+        record: "",
+        baNo: "",
+        rent: "",
+        ...DECLARATION_DEFAULTS,
+      },
+    });
 
   const [file, setFile] = useState<any>(initialState);
   const resetFile = () => setFile(initialState);
@@ -48,6 +59,7 @@ const GrandRent = () => {
     formData.append("landNo", formattedData.landNo);
     formData.append("record", formattedData.record);
     formData.append("baNo", formattedData.baNo);
+    appendDeclaration(formData, data);
     formData.append("rent", formattedData.rent);
     formData.append("optionalFile", file.result);
 
@@ -67,8 +79,8 @@ const GrandRent = () => {
         },
         onError: (err: any) => {
           console.log({ err });
-          const { message } = err.response.data;
-          toast.error(message);
+          showDeclarationError(err, setError);
+          toast.error(getErrorMessage(err));
         },
       },
     );
@@ -149,6 +161,8 @@ const GrandRent = () => {
           </div>
         </div>
 
+        <ApplicationDeclaration control={control} />
+
         {/* Submit Button */}
         <div className="flex justify-end">
           <Button
@@ -157,6 +171,7 @@ const GrandRent = () => {
             label="Submit"
             onClick={handleSubmit(processForm)}
             isLoading={isPending}
+            disabled={isPending || !declarationReady}
           />
         </div>
       </form>

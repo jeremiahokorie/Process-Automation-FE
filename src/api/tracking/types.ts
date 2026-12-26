@@ -49,6 +49,8 @@ export interface ApplicationTracking {
   permitStatusReason?: string | null;
   /** Only in the details response, not in the list. */
   history?: TrackingHistoryEntry[];
+  /** What the applicant said they are applying for; null before descriptions were asked for. */
+  description?: string | null;
 }
 
 /** `GET /api/tracking/summary`: the signed-in user's own applications. */

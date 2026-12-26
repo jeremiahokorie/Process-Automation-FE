@@ -17,12 +17,20 @@ import { Link } from "react-router-dom";
 import ApplicationFee from "@/components/payment/application-fee";
 import useGoToPayment from "@/hooks/use-go-to-payment";
 import { getErrorMessage } from "@/lib/api-error";
+import ApplicationDeclaration from "@/components/declaration/application-declaration";
+import useGetDeclaration from "@/api/declaration/use-get-declaration";
+import { DECLARATION_DEFAULTS, showDeclarationError } from "@/lib/declaration";
 
 export default function RenewPermit() {
   const goToPayment = useGoToPayment();
-  const { control, handleSubmit, reset } = useForm<RenewPermitInputs>({
-    resolver: zodResolver(RenewPermitSchema),
-  });
+  const { control, handleSubmit, reset, setError } = useForm<RenewPermitInputs>(
+    {
+      resolver: zodResolver(RenewPermitSchema),
+      // A renewal has its own description, never the original one.
+      defaultValues: { ...DECLARATION_DEFAULTS },
+    },
+  );
+  const { isSuccess: declarationReady } = useGetDeclaration();
 
   const { mutateAsync: mutateRenewPermit, isPending } = useMutateRenewPermit();
 
@@ -46,6 +54,7 @@ export default function RenewPermit() {
         },
         onError: (err: any) => {
           console.log({ err });
+          showDeclarationError(err, setError);
           toast.error(getErrorMessage(err));
         },
       },
@@ -128,6 +137,8 @@ export default function RenewPermit() {
 
               <ApplicationFee serviceType="BASEPA_ENV_RENEWAL" />
 
+              <ApplicationDeclaration control={control} />
+
               {/* Submit Button */}
               <div className="pt-4">
                 <Button
@@ -136,7 +147,7 @@ export default function RenewPermit() {
                   label="Submit Renewal Application"
                   onClick={handleSubmit(processForm)}
                   isLoading={isPending}
-                  disabled={isPending}
+                  disabled={isPending || !declarationReady}
                 />
               </div>
             </div>

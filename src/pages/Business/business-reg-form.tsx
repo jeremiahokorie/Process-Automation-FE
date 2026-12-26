@@ -19,6 +19,9 @@ import { getErrorMessage } from "@/lib/api-error";
 import useGetLgaWards from "@/api/lga/use-get-lga-wards";
 import useGetBusinessCategories from "@/api/business/use-get-business-categories";
 import LocationFields from "@/components/location/location-fields";
+import ApplicationDeclaration from "@/components/declaration/application-declaration";
+import useGetDeclaration from "@/api/declaration/use-get-declaration";
+import { DECLARATION_DEFAULTS, showDeclarationError } from "@/lib/declaration";
 
 const initialState = {
   result: {},
@@ -34,9 +37,15 @@ const BusinessRegistrationForm = () => {
   const { control, handleSubmit, reset, watch, setValue, setError } =
     useForm<BusinessRegisterInputs>({
       resolver: zodResolver(BusinessRegisterSchema),
-      defaultValues: { localGovernmentId: "", wardId: "", businessTypeId: "" },
+      defaultValues: {
+        localGovernmentId: "",
+        wardId: "",
+        businessTypeId: "",
+        ...DECLARATION_DEFAULTS,
+      },
     });
   const [serverError, setServerError] = useState("");
+  const { isSuccess: declarationReady } = useGetDeclaration();
 
   const [file, setFile] = useState<any>(initialState);
   const resetFile = () => setFile(initialState);
@@ -97,6 +106,7 @@ const BusinessRegistrationForm = () => {
             setError("businessNumber", { message }, { shouldFocus: true });
             return;
           }
+          if (showDeclarationError(err, setError)) return;
           if (status === 400) {
             // For example, the category is no longer offered.
             reloadCategories();
@@ -275,6 +285,8 @@ const BusinessRegistrationForm = () => {
 
           <ApplicationFee serviceType="COMMERCE_BUSINESS" />
 
+          <ApplicationDeclaration control={control} />
+
           {serverError && (
             <p
               role="alert"
@@ -292,7 +304,7 @@ const BusinessRegistrationForm = () => {
               label="Submit Registration"
               onClick={handleSubmit(processForm)}
               isLoading={isPending}
-              disabled={isPending || hasNoWards}
+              disabled={isPending || hasNoWards || !declarationReady}
             />
             {/* <button
             type="submit"

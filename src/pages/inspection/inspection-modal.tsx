@@ -20,6 +20,7 @@ import useMutateInspection from "@/api/inspection/use-mutate-inspection";
 import { Inspection, InspectionStatusPayload } from "@/api/inspection/types";
 import QueryKeys from "@/api/query-keys";
 import PaymentStatusBadge from "@/components/payment/payment-status-badge";
+import DescriptionText from "@/components/declaration/description-text";
 import useAccess from "@/hooks/use-access";
 import { getReviewOptions } from "./review-options";
 import {
@@ -128,6 +129,12 @@ export default function InspectionModal({
               </div>
             )}
           </dl>
+          <div className="text-sm">
+            <p className="text-gray-500">Applicant's description</p>
+            <div className="mt-1 max-h-40 overflow-y-auto rounded-md border border-gray-200 bg-gray-50 p-3">
+              <DescriptionText value={selectedInspection?.description} />
+            </div>
+          </div>
           {isUnpaid && (
             <p className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-700">
               <strong>Awaiting payment.</strong> This application can be

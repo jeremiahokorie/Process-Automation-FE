@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { declarationFields } from "@/validations/declaration-schema";
 
 export const AbiaIdApplicationSchema = z.object({
   address: z
@@ -15,6 +16,7 @@ export const AbiaIdApplicationSchema = z.object({
   nin: z
     .string()
     .regex(/^\d{11}$/, { message: "NIN must be exactly 11 digits" }),
+  ...declarationFields,
 });
 
 export type AbiaIdApplicationInputs = z.infer<typeof AbiaIdApplicationSchema>;

@@ -4,6 +4,9 @@ export interface AbiaStateIdentificationApplyRequest {
   wardId: string;
   dateOfBirth: string;
   nin: string;
+  /** What the applicant is applying for, trimmed: 20 to 2000 characters. */
+  description: string;
+  declarationAccepted: boolean;
 }
 
 export interface AbiaStateIdentificationRecord {

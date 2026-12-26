@@ -17,6 +17,9 @@ import EventFileUpload from "@/components/upload/batch-file-upload";
 import ApplicationFee from "@/components/payment/application-fee";
 import useGoToPayment from "@/hooks/use-go-to-payment";
 import { getErrorMessage } from "@/lib/api-error";
+import ApplicationDeclaration from "@/components/declaration/application-declaration";
+import useGetDeclaration from "@/api/declaration/use-get-declaration";
+import { DECLARATION_DEFAULTS, showDeclarationError } from "@/lib/declaration";
 
 const initialState = {
   result: {},
@@ -28,9 +31,13 @@ const initialState = {
 const BusinessRenewal = () => {
   const goToPayment = useGoToPayment();
   const { mutateAsync: mutateRenewalBusiness, isPending } = useMutateRenewals();
-  const { control, handleSubmit, reset } = useForm<BusinessRenewalInputs>({
-    resolver: zodResolver(BusinessRenewalSchema),
-  });
+  const { control, handleSubmit, reset, setError } =
+    useForm<BusinessRenewalInputs>({
+      resolver: zodResolver(BusinessRenewalSchema),
+      // A renewal has its own description, never the original one.
+      defaultValues: { ...DECLARATION_DEFAULTS },
+    });
+  const { isSuccess: declarationReady } = useGetDeclaration();
 
   const [file, setFile] = useState<any>(initialState);
   const resetFile = () => setFile(initialState);
@@ -65,7 +72,7 @@ const BusinessRenewal = () => {
         },
         onError: (err: any) => {
           console.log({ err });
-
+          showDeclarationError(err, setError);
           toast.error(getErrorMessage(err));
         },
       },
@@ -76,12 +83,12 @@ const BusinessRenewal = () => {
     <div>
       <div className="p-6 max-w-4xl mx-auto">
         <Link
-                to="/registered-business"
-                className="flex items-center text-blue-600 hover:text-blue-800 mb-4"
-              >
-                <ArrowLeft className="h-4 w-4 mr-2" />
-                Back
-              </Link>
+          to="/registered-business"
+          className="flex items-center text-blue-600 hover:text-blue-800 mb-4"
+        >
+          <ArrowLeft className="h-4 w-4 mr-2" />
+          Back
+        </Link>
         <div className="mb-8">
           <h1
             className="text-2xl font-bold mb-2"
@@ -141,6 +148,8 @@ const BusinessRenewal = () => {
 
           <ApplicationFee serviceType="COMMERCE_BUSINESS_RENEWAL" />
 
+          <ApplicationDeclaration control={control} />
+
           {/* Submit Button */}
           <div className="flex justify-end">
             <Button
@@ -149,7 +158,7 @@ const BusinessRenewal = () => {
               label="Submit Renewal"
               // onClick={handleSubmit(processForm)}
               isLoading={isPending}
-              disabled={isPending}
+              disabled={isPending || !declarationReady}
             />
           </div>
         </form>

@@ -106,6 +106,8 @@ Bills to a payer for liabilities, each with its legal basis; `CONSOLIDATED` (a C
 
 Use the inputs in `src/components/ui/forms`, which take React Hook Form's `control` and `name`. Schemas use Zod; Yup is installed but unused.
 
+Every application form ends, just above its submit button, with `<ApplicationDeclaration control={control} />` (`src/components/declaration`): a required description and the declaration checkbox. Spread `declarationFields` (`src/validations/declaration-schema.ts`) into the schema and `DECLARATION_DEFAULTS` into `defaultValues`. Disable submit until `useGetDeclaration()` succeeds, since the text comes from `GET /api/declaration`, and call `showDeclarationError(err, setError)` on a failed submit. JSON bodies carry `description` and `declarationAccepted`; multipart forms add them with `appendDeclaration`. Show a saved description with `DescriptionText`, which shows "Not provided" for older applications.
+
 Business registration requires a local government area, a ward in it, and a category from `GET /business/categories`. Admins with `SYS_CFG` manage the categories on `/business-categories`, so never hardcode them. Businesses registered earlier have `null` for all three; show "Not recorded".
 
 The business, school, lesson centre and health facility forms require an LGA and ward; research approval takes them optionally (both or neither). All use `LocationFields` / `LocationSection` from `src/components/location`, with the rules and `formatLocation` in `src/lib/location.ts`. Education and health applications made earlier have `null` location fields; lists show "—".

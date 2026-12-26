@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { declarationFields } from "@/validations/declaration-schema";
 import {
   optionalLocation,
   requiredLocation,
@@ -18,6 +19,7 @@ export const HealthFacilitySchema = z.object({
   email: z.string().email("Invalid email address").min(1, "Email is required"),
   ownerName: z.string().min(1, "Owner name is required"),
   ...requiredLocation("the facility"),
+  ...declarationFields,
 });
 
 export const ResearchSchema = z
@@ -29,6 +31,7 @@ export const ResearchSchema = z
     institution: z.string().min(1, "Institution is required"),
     // Where the research takes place, if anywhere in particular.
     ...optionalLocation,
+    ...declarationFields,
   })
   .superRefine(requireWardWithLga("the research site"));
 
@@ -42,6 +45,7 @@ export const SchoolSchema = z.object({
   email: z.string().email("Invalid email address").min(1, "Email is required"),
   ownerName: z.string().min(1, "Owner name is required"),
   ...requiredLocation("the school"),
+  ...declarationFields,
 });
 
 export const LessonCentreSchema = z.object({
@@ -54,6 +58,7 @@ export const LessonCentreSchema = z.object({
   email: z.string().email("Invalid email address").min(1, "Email is required"),
   ownerName: z.string().min(1, "Owner name is required"),
   ...requiredLocation("the lesson centre"),
+  ...declarationFields,
 });
 
 export type HealthFacilityInputs = z.infer<typeof HealthFacilitySchema>;

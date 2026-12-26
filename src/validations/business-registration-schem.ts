@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { declarationFields } from "@/validations/declaration-schema";
 // import { emailSchema } from "./schema";
 
 export const BusinessRegisterSchema = z.object({
@@ -30,6 +31,7 @@ export const BusinessRegisterSchema = z.object({
     .string()
     .min(1, { message: "Email address is required" })
     .email({ message: "Please enter a valid email" }),
+  ...declarationFields,
 });
 
 export type BusinessRegisterInputs = z.infer<typeof BusinessRegisterSchema>;

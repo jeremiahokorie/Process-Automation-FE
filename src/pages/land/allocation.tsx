@@ -2,6 +2,7 @@ import DataTableSSR from "@/components/ui/table/datatable-ssr";
 import { ColumnDef } from "@tanstack/react-table";
 import { useMemo } from "react";
 import { format } from "date-fns";
+import DescriptionText from "@/components/declaration/description-text";
 import useGetAllocations from "@/api/land/use-get-allocations";
 import { useListFilter } from "@/hooks/use-client-filter";
 import useTableFilters from "@/hooks/use-table-filters";
@@ -50,6 +51,17 @@ const StatutoryTable = ({
         accessorKey: "applicantName",
         header: "Applicant Name",
         cell: ({ row }) => row.original.applicantName || "N/A",
+      },
+      {
+        accessorKey: "description",
+        header: "Description",
+        cell: ({ row }) => (
+          <DescriptionText
+            value={row.original.description}
+            truncate
+            className="max-w-xs"
+          />
+        ),
       },
       {
         accessorKey: "applicantEmail",

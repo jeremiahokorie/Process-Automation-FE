@@ -50,7 +50,7 @@ const MyAbiaIdApplicationsPage = () => {
           <CardHeader>
             <CardTitle className="flex items-center text-blue-700">
               <FileText className="h-5 w-5 mr-2" />
-              My Abia ID Applications
+              My WAP ID Applications
             </CardTitle>
           </CardHeader>
           <CardContent>

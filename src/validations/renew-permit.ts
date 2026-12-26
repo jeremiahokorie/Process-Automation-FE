@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { declarationFields } from "@/validations/declaration-schema";
 
 export const RenewPermitSchema = z.object({
   operationalLicenseNumber: z
@@ -10,6 +11,7 @@ export const RenewPermitSchema = z.object({
     .min(1, { message: "Email address is required" })
     .email({ message: "Please enter a valid email" }),
   comment: z.string(),
+  ...declarationFields,
 });
 
 export type RenewPermitInputs = z.infer<typeof RenewPermitSchema>;
