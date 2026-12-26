@@ -48,3 +48,35 @@ export interface PaymentTestResult {
   message: string;
   mode?: PaymentKeyMode | null;
 }
+
+/** An authority whose title is printed on permits and licences, and who signs them. */
+export type SignatoryKey =
+  | "COMMERCE"
+  | "ENVIRONMENT"
+  | "EDUCATION"
+  | "HEALTH"
+  | "LANDS"
+  | "TRANSPORTATION";
+
+/** `GET /api/settings/signatories`, global admins only. */
+export interface Signatory {
+  key: SignatoryKey;
+  /** "Ministry of Health". */
+  ministry: string;
+  /** Printed under the signature: "Honourable Commissioner for Health". */
+  title: string;
+  /** Printed above the title when set: "Dr. Ngozi Okafor". */
+  name: string | null;
+  /** API path of the signature image, with a `?v=` that changes on every upload; null when none. */
+  signatureUrl: string | null;
+  /** The permits and licences this authority signs, e.g. "Health Facility Licence". */
+  documents: string[];
+  updatedAt: string | null;
+  updatedBy: string | null;
+}
+
+export interface SignatoryPayload {
+  title: string;
+  /** Blank removes the name. */
+  name: string;
+}
