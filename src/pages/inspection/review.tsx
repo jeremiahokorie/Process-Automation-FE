@@ -2,7 +2,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
 import {
   ArrowLeft,
+  ClipboardList,
   ExternalLink,
+  Files,
   FileText,
   Gavel,
   History,
@@ -54,23 +56,43 @@ const fileSize = (bytes: number | null) =>
       ? `${Math.max(1, Math.round(bytes / 1024))} KB`
       : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
+const FIELDS_GRID =
+  "grid grid-cols-1 gap-x-6 gap-y-4 text-sm sm:grid-cols-2 lg:grid-cols-3";
+
 function Card({
+  id,
   title,
   icon,
   children,
 }: {
+  id?: string;
   title: string;
   icon?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-lg border bg-white p-5 shadow-sm">
-      <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold text-slate-900">
+    <section
+      id={id}
+      className="scroll-mt-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+    >
+      <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-slate-900">
         {icon}
         {title}
       </h2>
       {children}
     </section>
+  );
+}
+
+/** One submitted value under its label; an empty one shows a dash. */
+function Field({ label, value }: { label: string; value?: string | null }) {
+  return (
+    <div>
+      <dt className="text-slate-500">{label}</dt>
+      <dd className="whitespace-pre-line break-words font-medium text-slate-900">
+        {value?.trim() ? value : "—"}
+      </dd>
+    </div>
   );
 }
 
@@ -158,8 +180,11 @@ export default function ApplicationReviewPage() {
     });
   };
 
+  const sectionCount = data?.sections.length ?? 0;
+  const uploaded = data?.documents.filter((d) => d.available).length ?? 0;
+
   return (
-    <div className="mx-auto max-w-5xl space-y-5 p-6">
+    <div className="mx-auto max-w-6xl space-y-5 p-6">
       <Link
         to={`/inspection${inspection.trackingReference ? `?trackingReference=${encodeURIComponent(inspection.trackingReference)}` : ""}`}
         className="inline-flex items-center gap-1 text-blue-600 hover:underline"
@@ -167,53 +192,89 @@ export default function ApplicationReviewPage() {
         <ArrowLeft size={16} /> Back to applications
       </Link>
 
-      <header className="flex flex-wrap items-start justify-between gap-4 rounded-lg border bg-white p-5 shadow-sm">
+      <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
-          <p className="text-sm text-slate-500">Application summary</p>
-          <h1 className="text-2xl font-bold text-slate-900">
+          <p className="text-sm text-slate-500">
+            {[
+              data?.serviceLabel ||
+                inspection.sourceService?.replace(/_/g, " "),
+              inspection.applicationType,
+            ]
+              .filter(
+                (part, index, parts) => part && parts.indexOf(part) === index,
+              )
+              .join(" · ")}
+          </p>
+          <h1 className="text-3xl font-bold text-slate-900">
             {data?.applicant?.name || inspection.applicantName}
           </h1>
-          <p className="text-slate-700">
-            {data?.serviceLabel || inspection.applicationType}
-          </p>
           <p className="font-mono text-sm text-slate-500">
             {inspection.trackingReference || "—"}
           </p>
         </div>
-        <div className="flex flex-col items-end gap-2">
-          <div className="flex items-center gap-3 text-sm font-semibold">
-            <StatusText status={inspection.status} />
-            <OverriddenBadge inspection={inspection} />
-            <PaymentStatusBadge status={inspection.paymentStatus} />
-          </div>
-          {canDecide && pending && (
-            <Button
-              type="button"
-              label="Approve or reject"
-              icon={Gavel}
-              disabled={isUnpaid}
-              className="bg-green-700 text-white hover:bg-green-700"
-              onClick={() => setDeciding(true)}
-            />
-          )}
-          {isUnpaid && (
-            <p className="text-xs text-amber-700">
-              Awaiting payment: it can be reviewed once the applicant has paid.
-            </p>
-          )}
+        <div className="flex flex-wrap items-center gap-3 text-sm font-semibold">
+          <StatusText status={inspection.status} />
+          <OverriddenBadge inspection={inspection} />
+          <PaymentStatusBadge status={inspection.paymentStatus} />
         </div>
       </header>
 
-      {pending && !isUnpaid && (
-        <section className="rounded-lg border bg-white p-5 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <StageBar item={item} className="w-full sm:w-[420px]" />
-            <p className="text-sm text-slate-600">
-              Waiting on <strong>{item.waitingOn}</strong>:{" "}
-              {item.waitingOnDetail}
-            </p>
+      {pending && (
+        <section
+          aria-labelledby="decision-heading"
+          className="space-y-4 rounded-xl border border-blue-200 bg-blue-50 p-5"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h2
+                id="decision-heading"
+                className="mb-1 flex items-center gap-2 font-semibold text-slate-900"
+              >
+                <Gavel size={18} className="text-blue-700" /> Decision
+              </h2>
+              <p className="text-sm text-slate-600">
+                {isUnpaid
+                  ? "Awaiting payment: it can be reviewed once the applicant has paid."
+                  : "Read the form details and documents below first. Officers mark it as reviewed; a super admin gives final approval."}
+              </p>
+            </div>
+            {canDecide && (
+              <Button
+                type="button"
+                label="Decide"
+                icon={Gavel}
+                disabled={isUnpaid}
+                className="bg-green-700 text-white hover:bg-green-800"
+                onClick={() => setDeciding(true)}
+              />
+            )}
           </div>
+          {!isUnpaid && (
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-blue-200 pt-4">
+              <StageBar item={item} className="w-full sm:w-[420px]" />
+              <p className="text-sm text-slate-600">
+                Waiting on <strong>{item.waitingOn}</strong>:{" "}
+                {item.waitingOnDetail}
+              </p>
+            </div>
+          )}
         </section>
+      )}
+
+      {data && (
+        <nav
+          aria-label="On this page"
+          className="flex flex-wrap gap-2 text-sm text-slate-600"
+        >
+          <span>
+            {sectionCount} {sectionCount === 1 ? "section" : "sections"} of form
+            details
+          </span>
+          <span aria-hidden>·</span>
+          <a href="#documents" className="text-blue-600 hover:underline">
+            {uploaded} of {data.documents.length} documents uploaded
+          </a>
+        </nav>
       )}
 
       {notAvailable && (
@@ -228,166 +289,167 @@ export default function ApplicationReviewPage() {
         </p>
       )}
 
-      <Card title="What they are applying for" icon={<FileText size={18} />}>
+      <Card
+        title="Applicant"
+        icon={<User size={18} className="text-green-700" />}
+      >
+        <dl className={FIELDS_GRID}>
+          <Field
+            label="Name"
+            value={data?.applicant?.name || inspection.applicantName}
+          />
+          {data && (
+            <>
+              <Field label="Email" value={data.applicant?.email} />
+              <Field label="Phone" value={data.applicant?.phone} />
+            </>
+          )}
+        </dl>
+      </Card>
+
+      {data &&
+        (data.sections.length === 0 ? (
+          <Card title="Submitted details">
+            <p className="text-sm text-slate-500">
+              The server returned no form details for this application type.
+            </p>
+          </Card>
+        ) : (
+          data.sections.map((section) => (
+            <Card
+              key={section.title}
+              title={section.title}
+              icon={<ClipboardList size={18} className="text-green-700" />}
+            >
+              <dl className={FIELDS_GRID}>
+                {section.fields.map((field, index) => (
+                  <Field
+                    key={`${field.label}-${index}`}
+                    label={field.label}
+                    value={field.value}
+                  />
+                ))}
+              </dl>
+            </Card>
+          ))
+        ))}
+
+      <Card
+        title="What they are applying for"
+        icon={<FileText size={18} className="text-green-700" />}
+      >
         <DescriptionText value={inspection.description} />
       </Card>
 
-      <div className="grid gap-5 md:grid-cols-2">
-        <Card title="Applicant" icon={<User size={18} />}>
-          <dl className="space-y-2 text-sm">
-            <div>
-              <dt className="text-slate-500">Name</dt>
-              <dd className="font-medium">
-                {data?.applicant?.name || inspection.applicantName || "—"}
-              </dd>
-            </div>
-            {data && (
-              <>
-                <div>
-                  <dt className="text-slate-500">Email</dt>
-                  <dd>{data.applicant?.email || "—"}</dd>
-                </div>
-                <div>
-                  <dt className="text-slate-500">Phone</dt>
-                  <dd>{data.applicant?.phone || "—"}</dd>
-                </div>
-              </>
-            )}
-          </dl>
+      {data && (
+        <Card
+          id="documents"
+          title={`Uploaded documents (${uploaded} of ${data.documents.length})`}
+          icon={<Files size={18} className="text-green-700" />}
+        >
+          {data.documents.length === 0 ? (
+            <p className="text-sm text-slate-500">
+              This application type has no documents.
+            </p>
+          ) : (
+            <ul className="divide-y">
+              {data.documents.map((document) => (
+                <li
+                  key={document.id}
+                  className="flex flex-wrap items-center justify-between gap-3 py-3"
+                >
+                  <div className="min-w-0">
+                    <p className="font-medium text-slate-900">
+                      {document.label}
+                    </p>
+                    <p className="break-all text-xs text-slate-500">
+                      {document.available
+                        ? [document.fileName, fileSize(document.size)]
+                            .filter(Boolean)
+                            .join(" · ") || "Uploaded"
+                        : "Not uploaded"}
+                    </p>
+                  </div>
+                  {document.available && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      label="View"
+                      icon={ExternalLink}
+                      isLoading={pendingKey === document.id}
+                      disabled={!!pendingKey}
+                      onClick={() =>
+                        runFileAction(
+                          document.id,
+                          () =>
+                            openFile(reviewDocumentUrl(id, document.id), {
+                              fallbackName: document.fileName ?? document.label,
+                            }),
+                          "The document could not be opened.",
+                        )
+                      }
+                    />
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
         </Card>
-        <Card title="Review so far" icon={<Gavel size={18} />}>
-          <OverrideDetails inspection={inspection} className="mb-3" />
-          <dl className="space-y-2 text-sm">
-            <div>
-              <dt className="text-slate-500">Submitted</dt>
-              <dd>{moment(inspection.createdAt)}</dd>
-            </div>
-            <div>
-              <dt className="text-slate-500">Last action</dt>
-              <dd>
-                {inspection.assignedTo
-                  ? `${inspection.assignedTo}, ${moment(inspection.updatedAt)}`
-                  : "No officer has acted yet"}
-              </dd>
-            </div>
-            {inspection.notes && (
-              <div>
-                <dt className="text-slate-500">Last comment</dt>
-                <dd className="whitespace-pre-line">{inspection.notes}</dd>
-              </div>
-            )}
-          </dl>
-        </Card>
-      </div>
+      )}
+
+      <Card
+        title="Review so far"
+        icon={<Gavel size={18} className="text-green-700" />}
+      >
+        <OverrideDetails inspection={inspection} className="mb-3" />
+        <dl className={FIELDS_GRID}>
+          <Field label="Submitted" value={moment(inspection.createdAt)} />
+          <Field
+            label="Last action"
+            value={
+              inspection.assignedTo
+                ? `${inspection.assignedTo}, ${moment(inspection.updatedAt)}`
+                : "No officer has acted yet"
+            }
+          />
+          {inspection.notes && (
+            <Field label="Last comment" value={inspection.notes} />
+          )}
+        </dl>
+      </Card>
 
       {data && (
-        <>
-          {data.sections.length === 0 ? (
-            <Card title="Submitted details">
-              <p className="text-sm text-slate-500">
-                The server returned no form details for this application type.
-              </p>
-            </Card>
+        <Card
+          title="History"
+          icon={<History size={18} className="text-green-700" />}
+        >
+          {data.history.length === 0 ? (
+            <p className="text-sm text-slate-500">No history recorded.</p>
           ) : (
-            data.sections.map((section) => (
-              <Card key={section.title} title={section.title}>
-                <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
-                  {section.fields.map((field, index) => (
-                    <div key={`${field.label}-${index}`}>
-                      <dt className="text-slate-500">{field.label}</dt>
-                      <dd className="whitespace-pre-line break-words font-medium text-slate-900">
-                        {field.value?.trim() ? field.value : "—"}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </Card>
-            ))
+            <ol className="space-y-3 border-l pl-4">
+              {data.history.map((entry, index) => (
+                <li key={index} className="text-sm">
+                  <p className="font-medium text-slate-900">
+                    {stageLabel(entry.stage)}{" "}
+                    <span className="text-slate-500">
+                      ({entry.status.replace(/_/g, " ")})
+                    </span>
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    {moment(entry.changedAt)}
+                    {entry.changedBy ? ` · ${entry.changedBy}` : ""}
+                  </p>
+                  {entry.comment && (
+                    <p className="mt-1 whitespace-pre-line text-slate-700">
+                      {entry.comment}
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ol>
           )}
-
-          <Card
-            title={`Uploaded documents (${data.documents.filter((d) => d.available).length} of ${data.documents.length})`}
-            icon={<FileText size={18} />}
-          >
-            {data.documents.length === 0 ? (
-              <p className="text-sm text-slate-500">
-                This application type has no documents.
-              </p>
-            ) : (
-              <ul className="divide-y">
-                {data.documents.map((document) => (
-                  <li
-                    key={document.id}
-                    className="flex flex-wrap items-center justify-between gap-3 py-3"
-                  >
-                    <div>
-                      <p className="font-medium text-slate-900">
-                        {document.label}
-                      </p>
-                      <p className="text-xs text-slate-500">
-                        {document.available
-                          ? [document.fileName, fileSize(document.size)]
-                              .filter(Boolean)
-                              .join(" · ") || "Uploaded"
-                          : "Not uploaded"}
-                      </p>
-                    </div>
-                    {document.available && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        label="Open"
-                        icon={ExternalLink}
-                        isLoading={pendingKey === document.id}
-                        disabled={!!pendingKey}
-                        onClick={() =>
-                          runFileAction(
-                            document.id,
-                            () =>
-                              openFile(reviewDocumentUrl(id, document.id), {
-                                fallbackName:
-                                  document.fileName ?? document.label,
-                              }),
-                            "The document could not be opened.",
-                          )
-                        }
-                      />
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
-
-          <Card title="History" icon={<History size={18} />}>
-            {data.history.length === 0 ? (
-              <p className="text-sm text-slate-500">No history recorded.</p>
-            ) : (
-              <ol className="space-y-3 border-l pl-4">
-                {data.history.map((entry, index) => (
-                  <li key={index} className="text-sm">
-                    <p className="font-medium text-slate-900">
-                      {stageLabel(entry.stage)}{" "}
-                      <span className="text-slate-500">
-                        ({entry.status.replace(/_/g, " ")})
-                      </span>
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      {moment(entry.changedAt)}
-                      {entry.changedBy ? ` · ${entry.changedBy}` : ""}
-                    </p>
-                    {entry.comment && (
-                      <p className="mt-1 whitespace-pre-line text-slate-700">
-                        {entry.comment}
-                      </p>
-                    )}
-                  </li>
-                ))}
-              </ol>
-            )}
-          </Card>
-        </>
+        </Card>
       )}
 
       {canDecide && (

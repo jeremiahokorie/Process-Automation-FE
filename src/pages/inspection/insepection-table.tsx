@@ -4,12 +4,11 @@ import {
   PaginationState,
   VisibilityState,
 } from "@tanstack/react-table";
-import { FileSearch, View } from "lucide-react";
+import { FileSearch, Gavel } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import useGetInspection from "@/api/inspection/use-get-inspectation";
 import { format } from "date-fns";
-import InspectionModal from "./inspection-modal";
 import { OverriddenBadge } from "@/components/approval/override-info";
 import StatusText from "@/components/ui/table/status-text";
 import { Inspection } from "@/api/inspection/types";
@@ -17,6 +16,9 @@ import PaymentStatusBadge from "@/components/payment/payment-status-badge";
 import { Button } from "@/components/ui/button";
 import StatusFilter from "@/components/ui/table/status-filter";
 import useClientFilter from "@/hooks/use-client-filter";
+import useAccess from "@/hooks/use-access";
+import { isPendingRequest } from "@/lib/approval-pipeline";
+import { cn } from "@/lib/utils";
 import {
   ALL,
   matchesSearch,
@@ -39,9 +41,9 @@ const SEARCH_FIELDS: SearchField<Inspection>[] = [
 ];
 
 const InspectionTable = () => {
-  const [approvalModal, setApprovalModal] = useState(false);
-  const [selectedInspection, setSelectedInspection] =
-    useState<Inspection | null>(null);
+  const { can, isSuperAdmin } = useAccess();
+  // Officers review and super admins approve, on the review page.
+  const canDecide = can("INSP_W", "INSP_A") || isSuperAdmin;
   const [paymentFilter, setPaymentFilter] = useState(ALL);
   const [statusFilter, setStatusFilter] = useState(ALL);
   const [searchText, setSearchText] = useState("");
@@ -56,14 +58,6 @@ const InspectionTable = () => {
     pageIndex: 0,
     pageSize: 10,
   });
-
-  const handleApprovalModal = useCallback(
-    (data: any) => {
-      setApprovalModal(!approvalModal);
-      setSelectedInspection(data);
-    },
-    [approvalModal],
-  );
 
   const pagination = useMemo(() => {
     return {
@@ -193,34 +187,33 @@ const InspectionTable = () => {
         ),
       },
       {
-        // accessorKey: "approved",
-        header: "",
+        header: "Action",
         id: "action",
+        enableHiding: false,
         cell: ({ row }) => {
+          const inspection = row.original as Inspection;
+          // Paid and undecided: this user can act on it now.
+          const decide = canDecide && isPendingRequest(inspection);
           return (
-            <div className="flex items-center gap-3">
-              <Link
-                to={`/inspection/${row.original.id}/review`}
-                aria-label={`Summary of ${row.original.applicantName}'s application`}
-                title="Review everything submitted"
-                className="inline-flex items-center gap-1 whitespace-nowrap text-sm font-medium text-blue-600 hover:underline"
-              >
-                <FileSearch size={18} /> Summary
-              </Link>
-              <button
-                type="button"
-                aria-label={`Open ${row.original.applicantName}`}
-                title="Change status"
-                onClick={() => handleApprovalModal(row.original)}
-              >
-                <View color="green" size={20} className="text-royal" />
-              </button>
-            </div>
+            <Link
+              to={`/inspection/${inspection.id}/review`}
+              aria-label={`${decide ? "Review and decide" : "Review"} ${inspection.applicantName}'s application`}
+              title="Read the submitted form and documents"
+              className={cn(
+                "inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-1.5 text-sm font-medium",
+                decide
+                  ? "border-green-700 bg-green-700 text-white hover:bg-green-800"
+                  : "border-slate-300 text-slate-700 hover:bg-slate-50",
+              )}
+            >
+              {decide ? <Gavel size={16} /> : <FileSearch size={16} />}
+              {decide ? "Decide" : "Review"}
+            </Link>
           );
         },
       },
     ],
-    [handleApprovalModal, pageIndex, pageSize],
+    [canDecide, pageIndex, pageSize],
   );
 
   return (
@@ -274,11 +267,6 @@ const InspectionTable = () => {
           }
         />
       </section>
-      <InspectionModal
-        open={approvalModal}
-        selectedInspection={selectedInspection}
-        handleClose={() => setApprovalModal(false)}
-      />
     </div>
   );
 };
